@@ -116,7 +116,9 @@
   var banner = document.getElementById('banner'), endBtn = document.getElementById('endBtn'), halfLbl = document.getElementById('halfLbl');
   function showBanner(html, ms) { banner.innerHTML = html; banner.style.opacity = 1; if (ms) setTimeout(function () { banner.style.opacity = 0; }, ms); }
   var names = { h: document.querySelector('.team.home .name').textContent, a: document.querySelector('.team.away .name').textContent };
-  endBtn.onclick = function () { location.reload(); };
+  var embedded = window.parent !== window;
+  if (embedded) endBtn.textContent = 'تسجيل النتيجة والرجوع';
+  endBtn.onclick = function () { if (embedded) { try { window.parent.postMessage('kf-match-close', '*'); } catch (e) {} } else location.reload(); };
 
   function handleEvents() {
     var ev = sim.events; sim.events = [];
