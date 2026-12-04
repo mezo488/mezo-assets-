@@ -1230,11 +1230,11 @@
       var L = p.userData.live;
       if (!L) L = p.userData.live = { v: 0, ph: p.userData.phase / (Math.PI * 2), kickT: null, dive: null, cel: 0, crouch: 0 };
       L.v = g.v; L.ph += g.v * dt / gaitStride(g.v).len;
-      L.kickT = g.kickT; L.dive = g.dive; L.cel = g.cel; L.crouch = g.crouch;
-      p.rotation.y = g.yaw;
-      if (p.userData.isQuat) { var qo = QuatPlayer.pose(p, t, { v: g.v, dt: dt, kickT: g.kickT, dive: g.dive, cel: g.cel, crouch: g.crouch }); p.userData.dz = qo.dz; p.userData.dy = qo.dy; p.userData.roll = qo.roll; }
+      L.kickT = g.kickT; L.dive = g.dive; L.cel = g.cel; L.crouch = g.crouch; L.celDy = g.celDy || 0; L.celYaw = g.celYaw || 0; L.celOut = g.celOut || 0; L.celCalm = g.celCalm || 0;
+      p.rotation.y = g.yaw + (g.celYaw || 0);
+      if (p.userData.isQuat) { var qo = QuatPlayer.pose(p, t, { v: g.v, dt: dt, kickT: g.kickT, dive: g.dive, cel: g.cel, crouch: g.crouch, celOut: g.celOut || 0, celCalm: g.celCalm || 0 }); p.userData.dz = qo.dz; p.userData.dy = qo.dy; p.userData.roll = qo.roll; }
       else posePlayer(p, t);
-      p.position.x = g.x; p.position.z = g.z + p.userData.dz * (g.dive ? 1 : 0); p.position.y = p.userData.dy; p.rotation.z = p.userData.roll;
+      p.position.x = g.x; p.position.z = g.z + p.userData.dz * (g.dive ? 1 : 0); p.position.y = p.userData.dy + (g.celDy || 0); p.rotation.z = p.userData.roll;
     });
     var b = G.ball;
     ball.position.set(b.x, b.y, b.z); ball.rotation.x = b.spin * 0.9; ball.rotation.z = b.spin * 0.35;
@@ -1266,6 +1266,7 @@
       var u = (t - G.goalT) / 2.6, aa = Math.min(1, u / 0.1) * Math.min(1, (1 - u) / 0.2);
       elGoal.style.opacity = Math.max(0, aa).toFixed(3);
       elGoal.querySelector('.gl').textContent = G.goalText || ''; elGoal.querySelector('.gs').textContent = G.score[0] + ' - ' + G.score[1];
+      var gcE = elGoal.querySelector('.gc'); if (gcE) { gcE.textContent = G.celText || ''; gcE.style.opacity = (t - G.goalT > 0.8 && t - G.goalT < 2.6) ? '1' : '0'; }
     } else elGoal.style.opacity = '0';
     drawMinimap(t, b);
   }

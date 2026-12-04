@@ -123,6 +123,7 @@
     b.parent.getWorldQuaternion(ud.pq); ud.wq.copy(ud.pq).multiply(b.quaternion); ud.wq.premultiply(rotX);
     b.quaternion.copy(ud.pq).invert().multiply(ud.wq);
   }
+  var CEL_SGN = 1;
   function keyf(t, ks) {
     if (t <= ks[0][0]) return ks[0][1]; var n = ks.length; if (t >= ks[n - 1][0]) return ks[n - 1][1];
     for (var i = 0; i < n - 1; i++) if (t < ks[i + 1][0]) { var u = sstep((t - ks[i][0]) / (ks[i + 1][0] - ks[i][0])); return ks[i][1] + (ks[i + 1][1] - ks[i][1]) * u; }
@@ -175,7 +176,9 @@
         addX(ud, 'upperarm_l', -2.6, up); addX(ud, 'upperarm_r', -2.6, up);
       }
     }
-    // celebrate: arms up a little on top of the dance
+    // goal celebrations: arms wide ("siu") and the calm-down press ("calma")
+    if (L.celOut > 0.01) { var so = L.celOut; addZ(ud, 'upperarm_l', CEL_SGN * 1.25, so); addZ(ud, 'upperarm_r', -CEL_SGN * 1.25, so); addX(ud, 'spine_02', -0.1, so); }
+    if (L.celCalm > 0.01) { var sc = L.celCalm, pr = Math.sin(t * 7); addZ(ud, 'upperarm_l', CEL_SGN * (0.75 + 0.12 * pr), sc); addZ(ud, 'upperarm_r', -CEL_SGN * (0.75 + 0.12 * pr), sc); addX(ud, 'upperarm_l', -0.5 - 0.1 * pr, sc); addX(ud, 'upperarm_r', -0.5 - 0.1 * pr, sc); }
     return out;
   }
   window.QuatPlayer = { init: init, attach: attach, pose: pose };

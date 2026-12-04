@@ -127,6 +127,7 @@
     box-shadow:0 10px 30px rgba(0,0,0,0.5),0 0 22px rgba(226,56,43,0.25);
   }
   .goal .gt{font-size:28px;font-weight:900;color:#fff;line-height:1.1;}
+  .goal .gc{position:absolute;left:50%;top:100%;transform:translate(-50%,10px);white-space:nowrap;font-size:34px;font-weight:900;color:#ffd24d;text-shadow:0 2px 0 #7a4b00,0 0 18px rgba(255,200,60,.6);letter-spacing:1px;opacity:0;transition:opacity .15s}
   .goal .gl{font-size:14px;font-weight:600;color:#aeb9c7;margin-top:2px;}
   .goal .gs{font-size:20px;font-weight:800;color:#ff6a5c;margin-top:2px;letter-spacing:1px;}
   /* ---------- brand chip ---------- */
@@ -170,7 +171,7 @@
       <div class="btn skill"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg><span>مهارة</span></div>
     </div>
 
-    <div class="goal" id="goal"><div class="badge"><div class="gt">هدف!</div><div class="gl">رقم ١٠ · كيرا</div><div class="gs" dir="ltr">1 - 0</div></div></div>
+    <div class="goal" id="goal"><div class="badge"><div class="gt">هدف!</div><div class="gl">رقم ١٠ · كيرا</div><div class="gs" dir="ltr">1 - 0</div></div><div class="gc" id="gcel"></div></div>
   </div>
 </div>
 <script>window.addEventListener('error', function(e){ window.__err = (window.__err||'') + e.message + ' @' + (e.filename||'') + ':' + e.lineno + ' | '; });</script>

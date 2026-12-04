@@ -197,7 +197,7 @@
       }
     }
     if (this.state === 'goal') {
-      if (this.stateT > 3.2) { this.kickoff(this.concede, false); }
+      if (this.stateT > 3.4) { this.kickoff(this.concede, false); }
       else { this.celebrate(dt); this.updateBall(dt); this.syncHUD(); return; }
     }
     if (this.state === 'half') { if (this.stateT > 2.8) { this.half = 2; this.clock = 2700; this.kickoff('away', false); this.emit('kickoff'); } else { this.syncHUD(); return; } }
@@ -233,7 +233,12 @@
     var self = this, G = this.G;
     G.players.forEach(function (p) {
       self.tickTimers(p, dt);
-      if (p.id === self.scorer) { p.cel = sstep(self.stateT / 0.5); p.v *= 0.9; }
+      if (p.id === self.scorer) {
+        p.cel = sstep(self.stateT / 0.5); p.v *= 0.9; var T0 = self.stateT;
+        if (self.celKind === 'calm') { p.celCalm = sstep((T0 - 0.9) / 0.35) * (1 - sstep((T0 - 2.9) / 0.3)); p.cel = Math.min(p.cel, 1 - p.celCalm); p.celDy = 0; p.celYaw = 0; p.celOut = 0; }
+        else { var u = (T0 - 0.8) / 0.7; p.celDy = (u > 0 && u < 1) ? 1.15 * Math.sin(Math.PI * u) : 0; p.celYaw = Math.PI * sstep(u); p.celOut = sstep((T0 - 1.45) / 0.3); if (T0 > 1.45) p.cel = Math.max(0, 1 - p.celOut); p.celCalm = 0; }
+        p.yaw += 0;
+      }
       else if (p.team === self.scoringTeam && Math.hypot(p.x - G.byId[self.scorer].x, p.z - G.byId[self.scorer].z) < 20 && self.stateT > 0.6) {
         var s = G.byId[self.scorer], dx = s.x - p.x, dz = s.z - p.z, L = Math.hypot(dx, dz);
         if (L > 2.2) { p.vx += (dx / L * 6 - p.vx) * Math.min(1, dt * 4); p.vz += (dz / L * 6 - p.vz) * Math.min(1, dt * 4); } else { p.vx *= 0.9; p.vz *= 0.9; p.cel = sstep((self.stateT - 1.2) / 0.5) * 0.8; }
@@ -427,7 +432,7 @@
       else { var b = G.ball; tgt = Math.atan2(b.x - p.x, b.z - p.z); }
       if (p.dive) tgt = p.dive.face > 0 ? Math.PI / 2 : -Math.PI / 2;
       var diff = angDiff(tgt, p.yaw), st = clamp(diff * (1 - Math.exp(-dt * 9)), -8 * dt, 8 * dt); p.yaw += st;
-      if (p.cel > 0 && self.state !== 'goal') p.cel = 0;
+      if (self.state !== 'goal') { if (p.cel > 0) p.cel = 0; p.celDy = p.celYaw = p.celOut = p.celCalm = 0; }
     });
     // separation
     for (var i = 0; i < ps.length; i++) for (var j = i + 1; j < ps.length; j++) {
@@ -547,9 +552,9 @@
       var own = b.lastToucher && G.byId[b.lastToucher].team !== side;
       G.score[side === 'home' ? 0 : 1]++;
       if (b.shotBy) this.stats.onTarget[side === 'home' ? 0 : 1]++;
-      this.scorer = scorer.id; this.scoringTeam = side; this.concede = side === 'home' ? 'away' : 'home';
+      this.celKind = (this.goals ? this.goals.length : 0) % 2 ? 'calm' : 'siu'; this.scorer = scorer.id; this.scoringTeam = side; this.concede = side === 'home' ? 'away' : 'home';
       G.goalT = this.t; G.netT = this.t; G.netSide = b.x > 0 ? 1 : -1;
-      G.goalText = 'هدف! · رقم ' + scorer.num + (scorer.name ? ' ' + scorer.name : '');
+      G.goalText = 'هدف! · رقم ' + scorer.num + (scorer.name ? ' ' + scorer.name : ''); G.celText = this.celKind === 'calm' ? 'كالما كالما' : 'سييييي';
       var mins = Math.floor(this.clock / 60);
       this.goals = this.goals || []; this.goals.push({ min: mins, team: side, id: scorer.id, num: scorer.num });
       this.emit(b.shotT !== undefined && this.t - b.shotT > 0 && Math.hypot(b.x - 0, 0) > 0 && this.stats.shots[0] >= 0 && (scorer && Math.hypot(scorer.x - b.x, scorer.z - b.z) > 22) ? 'great_goal' : 'goal', { side: side });

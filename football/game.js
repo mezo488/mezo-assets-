@@ -246,7 +246,7 @@
       var dt = rdt * speed * slow; acc += dt;
       var n = 0; while (acc >= 1 / 60 && n++ < 8) { snapPrev(); sim.step(1 / 60); acc -= 1 / 60; record(); }
       handleEvents(); updStam();
-      if (sim.state === 'goal' && sim.stateT >= 1.5 && !REP.done && REP.buf.length > 60 && Q.get('replay') !== '0') startReplay();
+      if (sim.state === 'goal' && sim.stateT >= 3.0 && !REP.done && REP.buf.length > 60 && Q.get('replay') !== '0') startReplay();
       if (sim.state !== 'goal') REP.done = false;
       }
       if (cm) cm.tick();
