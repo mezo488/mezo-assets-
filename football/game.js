@@ -14,13 +14,13 @@
         var lu = side === 'home' ? KFSquad.load(tid, sq) : { form: '4-4-2', xi: KFSquad.autoPick(sq, '4-4-2') };
         if (side === 'home') homeForm = lu.form; else awayForm = lu.form;
         roster[side] = KFSquad.roster(sq, lu);
-        if (side === 'home' && homeId === 'dream') { try { var dm = JSON.parse(localStorage.getItem('kf_dream_match')); if (dm && dm.roster && dm.roster.length === 11) { roster.home = dm.roster; homeForm = dm.form; } } catch (e2) {} }
+        if (side === 'home' && homeId === 'dream') { try { var dm = JSON.parse(localStorage.getItem('kf_dream_match')); if (dm && dm.roster && dm.roster.length === 11) { roster.home = dm.roster; homeForm = dm.form; window.__tacH = dm.tac; } } catch (e2) {} }
       });
     }
   } catch (e) { window.__rosterErr = String(e); }
   var diff = parseFloat(Q.get('diff') || '0.5');
   var sim = new KFGame.Sim({ seed: parseInt(Q.get('seed') || String(Date.now() % 100000), 10), halfLen: parseFloat(Q.get('len') || '120'), human: auto ? null : 'home',
-    homeStr: strOf(homeId, 0.8), awayStr: strOf(awayId, 0.76), difficulty: diff, roster: roster, homeForm: homeForm, awayForm: awayForm });
+    homeStr: strOf(homeId, 0.8), awayStr: strOf(awayId, 0.76), difficulty: diff, tacH: window.__tacH, tacA: Q.get('atac') || 'balanced', roster: roster, homeForm: homeForm, awayForm: awayForm });
   window.__sim = sim; window.__G = sim.G;
 
   /* ---- fit the fixed 1280x720 stage to any screen ---- */

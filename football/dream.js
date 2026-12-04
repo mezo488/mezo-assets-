@@ -29,7 +29,7 @@
   function pick(r, rar, groupPos) { var l = pool.filter(function (c) { return rarOf(c.rating) === rar && (!groupPos || groupPos(c)); }); if (!l.length) l = pool; return l[(r() * l.length) | 0]; }
   function roll(r, w, min) { var tot = w.reduce(function (a, b) { return a + b; }, 0), x = r() * tot, k = 0; for (var i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) { k = i; break; } } return Math.max(k, min); }
   function fresh(seed) {
-    var st = { v: 1, seed: seed || (Date.now() % 1e9), coins: 3000, cards: {}, form: '4-4-2', xi: [], bench: [], level: 1, best: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0, streak: 0, packsOpened: 0, cleared: {}, log: [] };
+    var st = { v: 1, seed: seed || (Date.now() % 1e9), coins: 3000, cards: {}, form: '4-4-2', xi: [], bench: [], level: 1, best: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0, streak: 0, packsOpened: 0, cleared: {}, log: [], tac: 'balanced', lg: null, lgHist: [], mi: null };
     var r = rng(st.seed), need = { GK: 2, D: 6, M: 5, F: 4 }, G = window_KFSquad().GROUP;
     Object.keys(need).forEach(function (g) {
       var n = need[g], tries = 0;
@@ -39,7 +39,9 @@
   }
   var SQ = null; function window_KFSquad() { return SQ; }
   function init(squadMod, p) { SQ = squadMod; pool = p; }
-  function owned(st) { return Object.keys(st.cards).map(function (k) { return st.cards[k].c; }); }
+  function boost(e) { var lv = e.lv || 0; return lv ? Object.assign({}, e.c, { rating: e.c.rating + lv, base: e.c.rating, lv: lv }) : e.c; }
+  function owned(st) { return Object.keys(st.cards).map(function (k) { return boost(st.cards[k]); }); }
+  function cardOf(st, id) { return st.cards[id] ? boost(st.cards[id]) : null; }
   function autoXI(st) {
     var slots = SQ.FORMS[st.form], used = {}, xi = [];
     slots.forEach(function (sg) { var best = null; owned(st).forEach(function (c) { if (used[c.id]) return; var e = SQ.effective(c, sg); if (!best || e > best.e) best = { c: c, e: e }; }); if (best) { used[best.c.id] = 1; xi.push(best.c.id); } });
@@ -53,13 +55,13 @@
   }
   function roster(st) {
     var slots = SQ.FORMS[st.form], per = chem(st);
-    return st.xi.map(function (id, i) { var c = st.cards[id].c; return { name: c.name, number: c.number, rating: Math.min(99, SQ.effective(c, slots[i]) + per[i]), team: c.team }; });
+    return st.xi.map(function (id, i) { var c = boost(st.cards[id]); return { name: c.name, number: c.number, rating: Math.min(99, SQ.effective(c, slots[i]) + per[i]), team: c.team }; });
   }
   function teamRating(st) { var r = roster(st); return r.length ? Math.round(r.reduce(function (a, p) { return a + p.rating; }, 0) / r.length) : 0; }
   function valid(st) { return st.xi.length === 11 && new Set(st.xi).size === 11 && st.xi.every(function (i) { return st.cards[i]; }); }
   function openPack(st, packId, free) {
     var pk = PACKS.filter(function (p) { return p.id === packId; })[0]; if (!pk) return null; if (!free && st.coins < pk.price) return null;
-    if (!free) st.coins -= pk.price; st.packsOpened++;
+    if (!free) st.coins -= pk.price; st.packsOpened++; track(st, 'packs', 1);
     var r = rng(hash(st.seed + ':' + st.packsOpened + ':' + packId)), got = [];
     for (var i = 0; i < pk.cards; i++) { var rar = roll(r, pk.w, i === pk.cards - 1 ? pk.min : 0); got.push(pick(r, rar)); }
     // order cheap to rare so the best card is revealed last
@@ -83,11 +85,84 @@
     out.coins = (out.res === 'W' ? li.win : out.res === 'D' ? li.draw : li.loss) + gf * 50 + (ga === 0 ? 150 : 0);
     if (out.res === 'W') { st.wins++; st.streak++; if (st.streak >= 3) out.coins += 100 * Math.min(5, st.streak - 2); if (!st.cleared[level]) { st.cleared[level] = 1; out.pack = li.bonus; if (level === st.level && st.level < LEVELS) st.level++; } }
     else { if (out.res === 'D') st.draws++; else st.losses++; st.streak = 0; }
+    track(st, 'matches', 1); track(st, 'goals', gf); if (ga === 0) track(st, 'cs', 1); if (out.res === 'W') track(st, 'wins', 1);
     st.gf += gf; st.ga += ga; st.coins += out.coins; st.log.unshift({ l: level, gf: gf, ga: ga, c: out.coins }); st.log.length = Math.min(st.log.length, 10);
     return out;
+  }
+
+  // ---------- batch 1: tactics, upgrades, missions, league ----------
+  var TACS = [{ id: 'balanced', ar: 'متوازن' }, { id: 'press', ar: 'ضغط عالي' }, { id: 'deep', ar: 'دفاع متأخر' }, { id: 'counter', ar: 'هجمات مرتدة' }];
+  function aiTac(id) { return TACS[hash('tac' + id) % 4].id; }
+  function upgCost(e) { var lv = e.lv || 0, base = 400 * (lv + 1) * (lv + 1); return e.n > 1 ? Math.round(base / 2) : base; }
+  function upgrade(st, id) {
+    var e = st.cards[id]; if (!e) return { ok: false, why: 'no' }; var lv = e.lv || 0; if (lv >= 5) return { ok: false, why: 'max' };
+    var cost = upgCost(e); if (st.coins < cost) return { ok: false, why: 'coins', cost: cost };
+    st.coins -= cost; if (e.n > 1) e.n--; e.lv = lv + 1; track(st, 'upg', 1); return { ok: true, cost: cost, lv: e.lv };
+  }
+  var MIS = [
+    { id: 'd1', p: 'd', key: 'matches', t: 3, ar: 'العب 3 مباريات', coins: 600 },
+    { id: 'd2', p: 'd', key: 'goals', t: 4, ar: 'اسجل 4 أهداف', coins: 500 },
+    { id: 'd3', p: 'd', key: 'packs', t: 1, ar: 'افتح باكدج', coins: 300 },
+    { id: 'w1', p: 'w', key: 'wins', t: 8, ar: 'اكسب 8 مباريات', pack: 'silver' },
+    { id: 'w2', p: 'w', key: 'goals', t: 20, ar: 'اسجل 20 هدف', pack: 'gold' },
+    { id: 'w3', p: 'w', key: 'cs', t: 3, ar: 'نضّف شباكك 3 مرات', coins: 2000 },
+    { id: 'w4', p: 'w', key: 'upg', t: 2, ar: 'رقّي كارت مرتين', coins: 1500 }
+  ];
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function weekKey() { return String(Math.floor((Date.now() - new Date().getTimezoneOffset() * -60000 + 3 * 864e5) / (7 * 864e5))); }
+  function miSync(st) {
+    var m = st.mi; if (!m) m = st.mi = { d: dayKey(), w: weekKey(), pd: {}, pw: {}, cd: {}, cw: {} };
+    if (m.d !== dayKey()) { m.d = dayKey(); m.pd = {}; m.cd = {}; }
+    if (m.w !== weekKey()) { m.w = weekKey(); m.pw = {}; m.cw = {}; }
+    return m;
+  }
+  function track(st, key, n) { var m = miSync(st); m.pd[key] = (m.pd[key] || 0) + n; m.pw[key] = (m.pw[key] || 0) + n; }
+  function missions(st) {
+    var m = miSync(st); return MIS.map(function (x) { var pr = (x.p === 'd' ? m.pd : m.pw)[x.key] || 0, cl = !!(x.p === 'd' ? m.cd : m.cw)[x.id]; return Object.assign({}, x, { prog: Math.min(pr, x.t), done: pr >= x.t, claimed: cl }); });
+  }
+  function claim(st, id) {
+    var x = missions(st).filter(function (y) { return y.id === id; })[0]; if (!x || !x.done || x.claimed) return null;
+    (x.p === 'd' ? st.mi.cd : st.mi.cw)[id] = 1; if (x.coins) st.coins += x.coins; return { coins: x.coins || 0, pack: x.pack || null };
+  }
+  // league: 5 tiers (5 = lowest), 10 matches per season vs the tier's club band, top 3 of 11 promoted, bottom 3 relegated
+  var TIER_AR = { 5: 'الدرجة الخامسة', 4: 'الدرجة الرابعة', 3: 'الدرجة التالتة', 2: 'الدرجة التانية', 1: 'الدرجة الأولى' };
+  function bandOf(teams, tier) {
+    var ids = Object.keys(teams).sort(function (a, b) { return teams[a].strength - teams[b].strength || (a < b ? -1 : 1); }), n = ids.length, st0 = Math.round((5 - tier) / 4 * (n - 12));
+    return ids.slice(st0, st0 + 12);
+  }
+  function lgNew(st, teams, tier, season) {
+    var r = rng(hash(st.seed + ':lg:' + season + ':' + tier)), band = bandOf(teams, tier), arr = band.slice();
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    var opp = arr.slice(0, 10), lo = teams[band[0]].strength, hi = teams[band[band.length - 1]].strength || lo + 1;
+    var riv = opp.map(function (id) { var sn = (teams[id].strength - lo) / Math.max(0.001, hi - lo); return Math.max(2, Math.round(9 + 11 * sn + (r() - 0.5) * 8)); });
+    st.lg = { tier: tier, season: season, i: 0, pts: 0, gf: 0, ga: 0, opp: opp, riv: riv, res: [] };
+    return st.lg;
+  }
+  function lgInit(st, teams) { if (!st.lg) lgNew(st, teams, 5, 1); return st.lg; }
+  function lgInfo(tier) { return { tier: tier, ar: TIER_AR[tier], diff: Math.min(0.9, 0.2 + (5 - tier) * 0.15), win: 250 + (5 - tier) * 150, draw: 100 + (5 - tier) * 40, loss: 50, season: 800 * (6 - tier) }; }
+  function lgTable(st) {
+    var L = st.lg, k = L.i / 10, rows = L.opp.map(function (id, ix) { return { id: id, pts: Math.floor(L.riv[ix] * k), you: false }; });
+    rows.push({ id: 'you', pts: L.pts, you: true });
+    rows.sort(function (a, b) { return b.pts - a.pts || (a.you ? -1 : 1); }); return rows;
+  }
+  function lgResult(st, teams, gf, ga) {
+    var L = st.lg, li = lgInfo(L.tier), res = gf > ga ? 'W' : gf === ga ? 'D' : 'L', coins = (res === 'W' ? li.win : res === 'D' ? li.draw : li.loss) + gf * 30 + (ga === 0 ? 100 : 0);
+    L.pts += res === 'W' ? 3 : res === 'D' ? 1 : 0; L.gf += gf; L.ga += ga; L.i++; L.res.push([gf, ga]);
+    track(st, 'matches', 1); track(st, 'goals', gf); if (res === 'W') track(st, 'wins', 1); if (ga === 0) track(st, 'cs', 1);
+    st.gf += gf; st.ga += ga; if (res === 'W') st.wins++; else if (res === 'D') st.draws++; else st.losses++;
+    var out = { coins: coins, res: res, pack: null, note: null };
+    if (L.i >= 10) {
+      var rows = lgTable(st), pos = 1 + rows.filter(function (x) { return !x.you && x.pts > L.pts; }).length;
+      var move = pos <= 3 && L.tier > 1 ? 'up' : pos >= 9 && L.tier < 5 ? 'down' : 'stay', nt = move === 'up' ? L.tier - 1 : move === 'down' ? L.tier + 1 : L.tier;
+      out.coins += li.season + (pos === 1 ? 1500 : 0); if (pos === 1) out.pack = L.tier <= 2 ? 'elite' : L.tier <= 4 ? 'gold' : 'silver';
+      out.note = 'خلص الموسم ' + L.season + ': المركز ' + pos + ' من 11 برصيد ' + L.pts + ' نقطة. ' + (move === 'up' ? 'صعدت لـ ' + TIER_AR[nt] : move === 'down' ? 'هبطت لـ ' + TIER_AR[nt] : 'فضلت في ' + TIER_AR[nt]) + '. جايزة الموسم ' + (li.season + (pos === 1 ? 1500 : 0)) + ' كوين';
+      st.lgHist.unshift({ s: L.season, t: L.tier, pos: pos, pts: L.pts }); st.lgHist.length = Math.min(st.lgHist.length, 10);
+      st.coins += out.coins; lgNew(st, teams, nt, L.season + 1); return out;
+    }
+    st.coins += out.coins; return out;
   }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.cards) return s; } catch (e) {} return null; }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  return { RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
+  return { TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
 });

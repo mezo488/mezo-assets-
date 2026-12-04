@@ -29,6 +29,7 @@
     this.strH = opts.homeStr || 0.8; this.strA = opts.awayStr || 0.78;
     this.formH = FORM[opts.homeForm] || FORM['4-4-2']; this.formA = FORM[opts.awayForm] || FORM['4-4-2'];
     this.difficulty = opts.difficulty === undefined ? 0.5 : opts.difficulty;
+    this.tac = { home: opts.tacH || 'balanced', away: opts.tacA || 'balanced' }; // balanced | press | deep | counter
     this.roster = opts.roster || {};              // optional {home:[{number,name,rating}], away:[...]} by slot order
     this.t = 0; this.state = 'ready'; this.stateT = 0; this.half = 1; this.clock = 0; // clock = game seconds 0..5400
     this.events = []; this.stats = { shots: [0, 0], onTarget: [0, 0], passes: [0, 0], saves: [0, 0], tackles: [0, 0] };
@@ -275,14 +276,16 @@
         var bp3 = self.predictBall(0.5); tx = bp3.x; tz = bp3.z; speedMax = 'sprint';
       } else {
         var has = hasTeam === p.team;
-        var rel = p.base[0] + d * b.x * 0.42 + (has ? 9 : -3);
+        var tc = (self.tac && self.tac[p.team]) || 'balanced';
+        var rel = p.base[0] + d * b.x * 0.42 + (has ? ({ press: 10, deep: 6, counter: 5 }[tc] || 9) : ({ press: 3, deep: -9, counter: -7 }[tc] || -3));
+        if (tc === 'counter' && !has && p.role === 'F') rel = Math.max(rel, 4 + p.base[0] * 0.2);
         var lo = -46, hi = p.role === 'D' ? (has ? 16 : 2) : (p.role === 'M' ? (has ? 38 : 22) : 46);
         if (p.role === 'F' && has) rel = Math.max(rel, d * b.x + 10);
         rel = clamp(rel, lo, hi);
         tx = d * rel; tz = p.base[1] * (has ? 1.08 : 0.78) + b.z * (p.role === 'D' ? 0.3 : 0.2);
         if (has && owner && chasers[p.team][0] === p) { tx = owner.x + d * 9; tz = owner.z + (p.base[1] > 0 ? 9 : -9); }
         tz = clamp(tz, -HZ + 2, HZ - 2);
-        if (!has && hasTeam !== null && chasers[p.team][1] === p && p.role !== 'D') { tx = (owner.x + tx) * 0.5; tz = (owner.z + tz) * 0.5; }
+        if (!has && hasTeam !== null && chasers[p.team][1] === p && p.role !== 'D') { tx = (owner.x + tx) * 0.5; tz = (owner.z + tz) * 0.5; if (tc === 'press') { tx = owner.x; tz = owner.z; speedMax = 'sprint'; } }
         // pressing a loose ball when close
         if (hasTeam === null) { var dd2 = Math.hypot(b.x - p.x, b.z - p.z); if (dd2 < 7) { tx = b.x; tz = b.z; speedMax = 'sprint'; } }
       }

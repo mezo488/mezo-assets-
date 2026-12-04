@@ -107,7 +107,7 @@ body.home{background:#07090d;overflow-x:hidden}
 .pc.r0{background:linear-gradient(160deg,#d89a67,#8a5326)}.pc.r1{background:linear-gradient(160deg,#eef2f7,#8d99a8)}.pc.r2{background:linear-gradient(160deg,#ffe58a,#c79a1a)}
 .pc.r3{background:linear-gradient(160deg,#7ae6ff,#2d6fe0);color:#06163a}.pc.r4{background:linear-gradient(160deg,#ff7fe6,#6a2ad8);color:#fff;box-shadow:0 0 18px rgba(255,100,230,.8),inset 0 0 0 2px rgba(255,255,255,.6)}
 .pill.rr0{background:#8a5326}.pill.rr1{background:#6d7886}.pill.rr2{background:#a8821a}.pill.rr3{background:#2d6fe0}.pill.rr4{background:#6a2ad8}
-.dgrid{display:flex;flex-wrap:wrap;gap:8px}
+.pc .lvs{position:absolute;top:50%;left:4px;background:#000b;color:#ffe36b;border-radius:6px;padding:0 4px;font-size:10px;font-weight:900}.dgrid{display:flex;flex-wrap:wrap;gap:8px}
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .pack{border-radius:16px;padding:14px;text-align:center;border:2px solid rgba(255,255,255,.2);box-shadow:0 8px 20px rgba(0,0,0,.4)}.pack h3{margin:4px 0;color:#fff;font-size:17px}.pkart{font-size:44px;filter:drop-shadow(0 3px 4px #000a)}.pack button{margin-top:8px;width:100%;font-weight:900;font-size:16px}
 .pk-bronze{background:linear-gradient(160deg,#8a5326,#3a2210)}.pk-silver{background:linear-gradient(160deg,#6d7886,#2a3038)}.pk-gold{background:linear-gradient(160deg,#c79a1a,#5e440a)}.pk-elite{background:linear-gradient(160deg,#6a2ad8,#1a0a3a)}
@@ -153,7 +153,7 @@ function crest(id) {
 }
 function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
-function play(h, a, comp, lenOv, diffOv) { var df = diffOv || $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
+function play(h, a, comp, lenOv, diffOv, atac) { var df = diffOv || $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&atac=' + (atac || 'balanced') + '&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
 addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-open-squad') { $('closeMatch').click(); if (mode === 'dream') { tab = 'dsquad'; render(); } else $('squadBtn').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
 $('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; pendingDream = null; if (window.__dreamShow) { var ds = window.__dreamShow; window.__dreamShow = null; showDreamReward(ds); return; } if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
@@ -273,7 +273,7 @@ function setMode(m) { mode = m; try { localStorage.setItem('kf_mode', m); } catc
 function dreamPool() { return KFDream.buildPool(KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad); }
 KFDream.init(KFSquad, dreamPool());
 var dr = null, dSel = -1, dFilter = 'all', dView = null;
-function ensureDream() { if (!dr) { dr = KFDream.load(); if (!dr) { dr = KFDream.fresh(); KFDream.save(dr); } } return dr; }
+function ensureDream() { if (!dr) { dr = KFDream.load(); if (!dr) { dr = KFDream.fresh(); KFDream.save(dr); } } if (!dr.tac) dr.tac = 'balanced'; if (!dr.lgHist) dr.lgHist = []; KFDream.lgInit(dr, KF_TEAMS); return dr; }
 function toggleNames() {
   Identity.setRealNames(!Identity.realNames()); KFDream.init(KFSquad, dreamPool());
   var msg = Identity.realNames() ? 'اشتغلت الأسماء الحقيقية. المسيرة الجديدة والمباريات السريعة وفريق الأحلام هيستخدموها.' + (career ? ' (مسيرتك الحالية محتفظة بتشكيلتها)' : '') : 'رجعت الأسماء الافتراضية.';
@@ -286,7 +286,7 @@ function cardHTML(c, o) {
   o = o || {}; var r = KFDream.rarOf(c.rating), ph = Identity.photo(c.team, c.number), nm = cName(c), parts = nm.split(' '), short = parts.length > 1 ? parts[parts.length - 1] : nm;
   var pw = Identity.team(c.team, KF_TEAMS[c.team] || {});
   return '<div class="pc r' + r + (o.sel ? ' sel' : '') + (o.small ? ' sm' : '') + (o.xs ? ' xs' : '') + '" ' + (o.attr || '') + '><div class="pr">' + c.rating + '</div><div class="pp">' + c.pos + '</div>' + (o.chem != null ? '<div class="ch c' + o.chem + '">' + '●'.repeat(o.chem) + '</div>' : '') +
-    '<div class="pi">' + (ph ? '<img src="' + ph + '" alt="">' : '<b>' + c.number + '</b>') + '</div><div class="pn">' + short + '</div><div class="pt">' + crest(c.team) + '</div>' + (o.n > 1 ? '<div class="px">×' + o.n + '</div>' : '') + '</div>';
+    '<div class="pi">' + (ph ? '<img src="' + ph + '" alt="">' : '<b>' + c.number + '</b>') + '</div><div class="pn">' + short + '</div><div class="pt">' + crest(c.team) + '</div>' + (o.n > 1 ? '<div class="px">×' + o.n + '</div>' : '') + (c.lv ? '<div class="lvs">+' + c.lv + '</div>' : '') + '</div>';
 }
 function dreamTop() {
   var st = ensureDream(), tr = KFDream.teamRating(st);
@@ -294,7 +294,7 @@ function dreamTop() {
 }
 function renderDSquad(L, R) {
   var st = ensureDream(), lay = KFSquad.LAYOUT[st.form], slots = KFSquad.FORMS[st.form], per = KFDream.chem(st), h = '', hz = innerWidth > innerHeight * 1.3;
-  h += dreamTop() + '<div class="pillwrap">' + KFDream.FORMS.map(function (f) { return '<span class="pill ' + (st.form === f ? 'on' : '') + '" data-df="' + f + '">' + f + '</span>'; }).join('') + '<span class="pill" data-dauto="1">اختيار تلقائي أحسن 11</span></div>';
+  h += dreamTop() + '<div class="pillwrap">' + KFDream.FORMS.map(function (f) { return '<span class="pill ' + (st.form === f ? 'on' : '') + '" data-df="' + f + '">' + f + '</span>'; }).join('') + '<span class="pill" data-dauto="1">اختيار تلقائي أحسن 11</span></div><div class="pillwrap"><span class="muted">الخطة:</span>' + KFDream.TACS.map(function (t) { return '<span class="pill ' + (st.tac === t.id ? 'on' : '') + '" data-dtac="' + t.id + '">' + t.ar + '</span>'; }).join('') + '</div>';
   h += '<div class="dpitch' + (hz ? ' h' : '') + '">' + st.xi.map(function (id, i) { var c = st.cards[id].c; return '<div class="slot" style="left:' + (hz ? 100 - lay[i][1] : lay[i][0]) + '%;top:' + (hz ? lay[i][0] : lay[i][1]) + '%">' + cardHTML(c, { small: 1, xs: hz, sel: dSel === i, chem: per[i], attr: 'data-ds="' + i + '"' }) + '</div>'; }).join('') + '</div>';
   L.innerHTML = h;
   if (dSel < 0) { R.innerHTML = '<div class="card"><h3>إزاي تبدل لاعب</h3><div class="muted">دوس على أي كارت في الملعب وبعدين اختار بديله من القايمة. اللاعبين من نفس النادي بيدوا كيمياء، ولاعب في مركزه بياخد تقييمه كامل.</div></div>'; return; }
@@ -320,7 +320,7 @@ function renderDCol(L, R) {
   var nd = Object.keys(st.cards).filter(function (k) { return st.cards[k].n > 1; }).length;
   L.innerHTML = dreamTop() + '<div class="pillwrap">' + [['all', 'الكل'], ['GK', 'حراس'], ['D', 'دفاع'], ['M', 'وسط'], ['F', 'هجوم']].map(function (f) { return '<span class="pill ' + (dFilter === f[0] ? 'on' : '') + '" data-dfl="' + f[0] + '">' + f[1] + '</span>'; }).join('') + '</div><div class="dgrid">' + list.map(function (c) { return cardHTML(c, { small: 1, n: st.cards[c.id].n, sel: dView === c.id, attr: 'data-dv="' + c.id + '"' }); }).join('') + '</div>';
   var h = '<div class="card"><h3>المجموعة: ' + all.length + ' لاعب</h3>' + (nd ? '<button data-sdup="1">بيع كل المكرر</button>' : '<div class="muted">مفيش كروت مكررة</div>') + '</div>';
-  if (dView && st.cards[dView]) { var e = st.cards[dView], inx = st.xi.indexOf(dView) >= 0; h += '<div class="card dsel">' + cardHTML(e.c, { n: e.n }) + '<div><b>' + cName(e.c) + '</b><div class="muted">' + Identity.team(e.c.team, KF_TEAMS[e.c.team] || {}).name + ' · ' + KFDream.RAR[KFDream.rarOf(e.c.rating)].ar + '</div><button data-sell="' + dView + '"' + (inx && e.n <= 1 ? ' disabled' : '') + '>' + (inx && e.n <= 1 ? 'في التشكيلة' : 'بيع بـ 🪙 ' + fm(KFDream.sellValue(e.c))) + '</button></div></div>'; }
+  if (dView && st.cards[dView]) { var e = st.cards[dView], inx = st.xi.indexOf(dView) >= 0; h += '<div class="card dsel">' + cardHTML(e.c, { n: e.n }) + '<div><b>' + cName(e.c) + '</b><div class="muted">' + Identity.team(e.c.team, KF_TEAMS[e.c.team] || {}).name + ' · ' + KFDream.RAR[KFDream.rarOf(e.c.rating)].ar + '</div><button data-sell="' + dView + '"' + (inx && e.n <= 1 ? ' disabled' : '') + '>' + (inx && e.n <= 1 ? 'في التشكيلة' : 'بيع بـ 🪙 ' + fm(KFDream.sellValue(e.c))) + '</button> ' + ((st.cards[dView].lv || 0) < 5 ? '<button class="primary" data-upg="' + dView + '">ترقية +' + ((st.cards[dView].lv || 0) + 1) + ' · 🪙 ' + fm(KFDream.upgCost(st.cards[dView])) + (st.cards[dView].n > 1 ? ' (خصم للمكرر)' : '') + '</button>' : '<span class="muted">أعلى مستوى</span>') + '</div></div>'; }
   R.innerHTML = h;
 }
 function renderDPlay(L, R) {
@@ -333,24 +333,46 @@ function renderDPlay(L, R) {
   L.innerHTML = h;
   R.innerHTML = '<div class="card"><h3>سجلك</h3><div class="row2"><span>فوز</span><b>' + st.wins + '</b></div><div class="row2"><span>تعادل</span><b>' + st.draws + '</b></div><div class="row2"><span>خسارة</span><b>' + st.losses + '</b></div><div class="row2"><span>أهداف</span><b>' + st.gf + ' - ' + st.ga + '</b></div><div class="row2"><span>انتصارات متتالية</span><b>' + st.streak + '</b></div><div class="row2"><span>تقييم فريقك</span><b>' + tr + '</b></div></div>' + (st.log.length ? '<div class="card"><h3>آخر المباريات</h3>' + st.log.map(function (x) { return '<div class="fx"><span class="h">تحدي ' + x.l + '</span><span class="sc">' + x.gf + ' - ' + x.ga + '</span><span class="a">🪙 +' + x.c + '</span></div>'; }).join('') + '</div>' : '') + '<div class="card"><button data-dreset="1">ابدأ فريق أحلام جديد (يمسح التقدم)</button></div>';
 }
+
+function renderDLeague(L, R) {
+  var st = ensureDream(), lg = st.lg, li = KFDream.lgInfo(lg.tier), rows = KFDream.lgTable(st), ok = KFDream.valid(st), nxt = lg.opp[lg.i];
+  var h = dreamTop() + '<div class="card"><h3>' + li.ar + ' · الموسم ' + lg.season + '</h3><div class="muted">10 مباريات. أول 3 من 11 بيصعدوا وآخر 3 بيهبطوا. جايزة الموسم 🪙 ' + li.season + '</div>';
+  h += (nxt ? '<div class="fx"><span class="h">فريق الأحلام</span><span class="sc">ضد</span><span class="a">' + crest(nxt) + T(nxt).name + '</span></div><button class="primary" data-lgplay="1"' + (ok ? '' : ' disabled') + '>العب المباراة ' + (lg.i + 1) + ' من 10 · فوز 🪙 ' + li.win + '</button>' : '') + '</div>';
+  h += '<div class="card"><h3>نتايجك</h3>' + (lg.res.length ? lg.res.map(function (x, i) { return '<span class="pill ' + (x[0] > x[1] ? 'on' : '') + '">' + T(lg.opp[i]).short + ' ' + x[0] + '-' + x[1] + '</span>'; }).join(' ') : '<div class="muted">لسه ماتلعبتش مباريات</div>') + '</div>';
+  L.innerHTML = h;
+  var tb = '<table><tr><th>#</th><th>الفريق</th><th>نقاط</th></tr>' + rows.map(function (r, i) { return '<tr class="' + (r.you ? 'my' : (i < 3 && lg.tier > 1 ? 'up' : (i >= 8 && lg.tier < 5 ? 'down' : ''))) + '"><td>' + (i + 1) + '</td><td class="t">' + (r.you ? '⭐ فريق الأحلام' : crest(r.id) + T(r.id).short) + '</td><td>' + r.pts + '</td></tr>'; }).join('') + '</table>';
+  R.innerHTML = '<div class="card"><h3>الترتيب</h3>' + tb + '</div>' + (st.lgHist.length ? '<div class="card"><h3>المواسم اللي فاتت</h3>' + st.lgHist.map(function (x) { return '<div class="fx"><span class="h">موسم ' + x.s + '</span><span class="sc">' + x.pos + '</span><span class="a">' + KFDream.TIER_AR[x.t] + ' · ' + x.pts + ' نقطة</span></div>'; }).join('') + '</div>' : '');
+}
+function renderDMis(L, R) {
+  var st = ensureDream(), ms = KFDream.missions(st);
+  function card(x) { var rw = x.coins ? '🪙 ' + fm(x.coins) : '🎴 باكدج ' + KFDream.PACKS.filter(function (p) { return p.id === x.pack; })[0].ar; return '<div class="lv ' + (x.claimed ? 'done' : '') + '"><span class="lt">' + x.ar + '<small>' + x.prog + ' / ' + x.t + '</small></span><span class="lr">' + rw + '</span>' + (x.claimed ? '<span class="muted">✔</span>' : '<button class="primary" data-claim="' + x.id + '"' + (x.done ? '' : ' disabled') + '>استلم</button>') + '</div>'; }
+  L.innerHTML = dreamTop() + '<div class="card"><h3>مهام النهارده</h3><div class="muted">بتتجدد كل يوم</div></div>' + ms.filter(function (x) { return x.p === 'd'; }).map(card).join('');
+  R.innerHTML = '<div class="card"><h3>مهام الأسبوع</h3><div class="muted">بتتجدد كل أسبوع</div></div>' + ms.filter(function (x) { return x.p === 'w'; }).map(card).join('');
+}
+function playLeague() {
+  var st = ensureDream(); if (!KFDream.valid(st)) { toast('كمّل التشكيلة 11 لاعب'); return; }
+  var opp = st.lg.opp[st.lg.i], li = KFDream.lgInfo(st.lg.tier);
+  localStorage.setItem('kf_dream_match', JSON.stringify({ name: 'فريق الأحلام', form: st.form, tac: st.tac, roster: KFDream.roster(st), kit: { shirt: '#6a2ad8', shorts: '#f1f1ef', socks: '#6a2ad8' }, strength: (KFDream.teamRating(st) - 50) / 40 }));
+  pendingDream = { league: true }; window.myTeam = 'dream'; play('dream', opp, 'dream', 120, li.diff, KFDream.aiTac(opp));
+}
 var pendingDream = null;
 function playDream(level) {
   var st = ensureDream(); if (!KFDream.valid(st)) { toast('كمّل التشكيلة 11 لاعب'); return; }
   var opp = KFDream.ladder(KF_TEAMS)[level - 1], li = KFDream.levelInfo(level);
   var ro = KFDream.roster(st);
-  localStorage.setItem('kf_dream_match', JSON.stringify({ name: 'فريق الأحلام', form: st.form, roster: ro, kit: { shirt: '#6a2ad8', shorts: '#f1f1ef', socks: '#6a2ad8' }, strength: (KFDream.teamRating(st) - 50) / 40 }));
+  localStorage.setItem('kf_dream_match', JSON.stringify({ name: 'فريق الأحلام', form: st.form, tac: st.tac, roster: ro, kit: { shirt: '#6a2ad8', shorts: '#f1f1ef', socks: '#6a2ad8' }, strength: (KFDream.teamRating(st) - 50) / 40 }));
   pendingDream = { level: level }; window.myTeam = 'dream';
-  play('dream', opp, 'dream', 120, li.diff);
+  play('dream', opp, 'dream', 120, li.diff, KFDream.aiTac(opp));
 }
 addEventListener('message', function (e) {
   if (!e.data || e.data.type !== 'kf_result' || !pendingDream) return;
   var s = e.data.result.score, pd = pendingDream; pendingDream = null;
-  var st = ensureDream(), out = KFDream.result(st, pd.level, s[0], s[1]); KFDream.save(st); window.__dreamShow = { out: out, gf: s[0], ga: s[1], level: pd.level };
+  var st = ensureDream(), out = pd.league ? KFDream.lgResult(st, KF_TEAMS, s[0], s[1]) : KFDream.result(st, pd.level, s[0], s[1]); KFDream.save(st); window.__dreamShow = { out: out, gf: s[0], ga: s[1], level: pd.level };
   $('closeMatch').textContent = 'استلم المكافأة';
 });
 function showDreamReward(d) {
   var o = d.out, ov = document.createElement('div'); ov.className = 'rv';
-  ov.innerHTML = '<div class="rvt">' + (o.res === 'W' ? 'فوز! 🏆' : o.res === 'D' ? 'تعادل' : 'خسارة') + ' ' + d.gf + ' - ' + d.ga + '</div><div class="card" style="text-align:center;font-size:20px">🪙 +' + o.coins + (o.pack ? '<div style="margin-top:8px;color:#ffcf66">فتحت تحدي جديد + باكدج هدية</div>' : '') + '</div><div class="rvb"><button class="primary" id="rwOk">' + (o.pack ? 'افتح الباكدج' : 'تمام') + '</button></div>';
+  ov.innerHTML = '<div class="rvt">' + (o.res === 'W' ? 'فوز! 🏆' : o.res === 'D' ? 'تعادل' : 'خسارة') + ' ' + d.gf + ' - ' + d.ga + '</div><div class="card" style="text-align:center;font-size:20px">🪙 +' + o.coins + (o.note ? '<div style="margin-top:8px;font-size:15px;color:#ffcf66">' + o.note + '</div>' : '') + (o.pack ? '<div style="margin-top:8px;color:#ffcf66">باكدج هدية</div>' : '') + '</div><div class="rvb"><button class="primary" id="rwOk">' + (o.pack ? 'افتح الباكدج' : 'تمام') + '</button></div>';
   document.body.appendChild(ov);
   ov.querySelector('#rwOk').onclick = function () { ov.remove(); if (o.pack) { var st = ensureDream(), res = KFDream.openPack(st, o.pack, true); KFDream.save(st); revealPack(res, 'باكدج هدية'); } else render(); };
 }
@@ -380,6 +402,10 @@ document.addEventListener('click', function (e) {
   else if ((el = g('[data-dp]'))) { st = ensureDream(); if (dSel >= 0) { st.xi[dSel] = el.dataset.dp; KFDream.save(st); dSel = -1; render(); } }
   else if ((el = g('[data-ds]'))) { dSel = dSel === +el.dataset.ds ? -1 : +el.dataset.ds; render(); }
   else if ((el = g('[data-buy]'))) { st = ensureDream(); var r = KFDream.openPack(st, el.dataset.buy); if (r) { KFDream.save(st); revealPack(r, KFDream.PACKS.filter(function (p) { return p.id === el.dataset.buy; })[0].ar); } }
+  else if ((el = g('[data-dtac]'))) { st = ensureDream(); st.tac = el.dataset.dtac; KFDream.save(st); render(); }
+  else if (g('[data-lgplay]')) { playLeague(); }
+  else if ((el = g('[data-upg]'))) { st = ensureDream(); var u = KFDream.upgrade(st, el.dataset.upg); if (u.ok) { toast('اترقى الكارت لـ +' + u.lv); KFDream.save(st); } else toast(u.why === 'coins' ? 'محتاج ' + u.cost + ' كوين' : 'أعلى مستوى'); render(); }
+  else if ((el = g('[data-claim]'))) { st = ensureDream(); var cl = KFDream.claim(st, el.dataset.claim); KFDream.save(st); if (cl && cl.pack) { var pr = KFDream.openPack(st, cl.pack, true); KFDream.save(st); revealPack(pr, 'باكدج المهمة'); } else { if (cl) toast('استلمت ' + cl.coins + ' كوين'); render(); } }
   else if ((el = g('[data-dfl]'))) { dFilter = el.dataset.dfl; render(); }
   else if ((el = g('[data-dv]'))) { dView = dView === el.dataset.dv ? null : el.dataset.dv; render(); }
   else if ((el = g('[data-sell]'))) { st = ensureDream(); var gn = KFDream.sell(st, el.dataset.sell, false); if (gn > 0) { toast('بعت بـ ' + gn + ' كوين'); if (!st.cards[el.dataset.sell]) dView = null; } KFDream.save(st); render(); }
@@ -388,7 +414,7 @@ document.addEventListener('click', function (e) {
   else if (g('[data-dreset]')) { if (confirm('تمسح فريق الأحلام الحالي وتبدأ من الأول؟')) { KFDream.wipe(); dr = null; render(); } }
 });
 
-function dreamTabs() { return [['home', 'الرئيسية'], ['dsquad', 'فريقي'], ['dpacks', 'الباكدجات'], ['dcol', 'المجموعة'], ['dplay', 'التحديات']].map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }
+function dreamTabs() { return [['home', 'الرئيسية'], ['dsquad', 'فريقي'], ['dpacks', 'الباكدجات'], ['dcol', 'المجموعة'], ['dplay', 'التحديات'], ['dleague', 'الدوري'], ['dmis', 'المهام']].map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }
 function renderHome() {
   var c = career, feat = '';
   function row(a, b) { return '<div class="row"><span>' + a + '</span><b>' + b + '</b></div>'; }
@@ -408,7 +434,7 @@ function renderHome() {
     var st = ensureDream(), lad = KFDream.ladder(KF_TEAMS), lvl = Math.min(st.level, KFDream.LEVELS), opp = T(lad[lvl - 1]);
     feat = '<div class="fcard"><h4>فريق الأحلام</h4><div class="big">🪙 ' + fm(st.coins) + '</div>' + row('تقييم الفريق', KFDream.teamRating(st)) + row('الكروت', KFDream.owned(st).length) + row('فوز / تعادل / خسارة', st.wins + ' / ' + st.draws + ' / ' + st.losses) + '</div>' +
       '<div class="fcard"><h4>التحدي الجاي</h4><div class="vs"><span>تحدي ' + lvl + '</span><span class="s">' + opp.name + '</span></div><button class="cta" data-go="dplay">العب التحدي</button></div>';
-    tiles = [['dsquad', 'p1', '🧩', 'فريقي', 'رتب الـ 11'], ['dpacks', 'p3', '🎴', 'الباكدجات', 'افتح كروت'], ['dcol', 'p2', '🗂', 'المجموعة', 'كروتك وبيع'], ['dplay', 'p4', '⚔', 'التحديات', 'العب واكسب'], namesT, ['ident', '', '🖼', 'الأسماء والصور', 'اختياري'], ['settings', '', '⚙', 'الإعدادات', 'الصعوبة والوقت'], ['mode:career', '', '🏟', 'وضع المسيرة', 'الدوري والمسيرة']];
+    tiles = [['dsquad', 'p1', '🧩', 'فريقي', 'رتب الـ 11'], ['dpacks', 'p3', '🎴', 'الباكدجات', 'افتح كروت'], ['dcol', 'p2', '🗂', 'المجموعة', 'كروتك وبيع'], ['dplay', 'p4', '⚔', 'التحديات', 'العب واكسب'], ['dleague', 'p1', '🥇', 'الدوري', '5 درجات'], ['dmis', 'p3', '🎯', 'المهام', 'يومي وأسبوعي'], namesT, ['ident', '', '🖼', 'الأسماء والصور', 'اختياري'], ['settings', '', '⚙', 'الإعدادات', 'الصعوبة والوقت'], ['mode:career', '', '🏟', 'وضع المسيرة', 'الدوري والمسيرة']];
   }
   var sw = '<div class="modes"><button class="' + (mode === 'career' ? 'on' : '') + '" data-mode="career">🏟 وضع المسيرة</button><button class="' + (mode === 'dream' ? 'on' : '') + '" data-mode="dream">⭐ فريق الأحلام</button></div>';
   $('home').innerHTML = '<div class="logo"><div class="ball">⚽</div><div><b>كيرا فوتبول</b><small>' + (mode === 'dream' ? 'فريق الأحلام · كروت وباكدجات' : 'الدوري المصري · مسيرة كاملة') + '</small></div></div>' + sw + '<div class="feat">' + feat + '</div><div class="tiles t' + tiles.length + '">' + tiles.map(function (t) { return '<button class="tile ' + t[1] + '" data-go="' + t[0] + '"><i>' + t[2] + '</i>' + t[3] + '<small>' + t[4] + '</small></button>'; }).join('') + '</div>';
@@ -423,7 +449,7 @@ document.addEventListener('click', function (e) {
 });
 function render() {
   if (tab === 'home') { document.body.classList.add('home'); renderHome(); return; } document.body.classList.remove('home');
-  if (mode === 'dream' || /^d/.test(tab) && tab !== 'ident') { if (/^d/.test(tab)) { $('tabs').innerHTML = dreamTabs(); var DL = $('left'), DR = $('right'); ({ dsquad: renderDSquad, dpacks: renderDPacks, dcol: renderDCol, dplay: renderDPlay })[tab](DL, DR); return; } }
+  if (mode === 'dream' || /^d/.test(tab) && tab !== 'ident') { if (/^d/.test(tab)) { $('tabs').innerHTML = dreamTabs(); var DL = $('left'), DR = $('right'); ({ dsquad: renderDSquad, dpacks: renderDPacks, dcol: renderDCol, dplay: renderDPlay, dleague: renderDLeague, dmis: renderDMis })[tab](DL, DR); return; } }
   if (tab === 'ident') { $('tabs').innerHTML = (mode === 'dream' ? dreamTabs() : ''); renderIdent($('left'), $('right')); if (mode !== 'dream') $('tabs').innerHTML = '<button data-t="home">الرئيسية</button><button class="on">الأسماء والصور</button>'; return; }
   var tabs = [['home', 'الرئيسية'], ['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
