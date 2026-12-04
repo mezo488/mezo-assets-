@@ -71,7 +71,7 @@
     var k = this.team(team).filter(function (p) { return p.slot === 10; })[0];
     k.x = this.dirOf(team) * -0.6; k.z = 0;
     b.x = 0; b.z = 0; b.y = 0.11; b.vx = b.vy = b.vz = 0; b.owner = -1; b.lastTouch = team; b.shotBy = null;
-    this.giveBall(k); this.restart = { team: team, p: k.id, wait: 1.3 };
+    this.giveBall(k); this.restart = { team: team, p: k.id, wait: 1.3, arrived: true, yaw: k.yaw, targets: {} };
     this.setState('restart');
     if (first) this.emit('kickoff');
     if (this.human === team) this.setCtrl(k.id); else if (this.human) this.autoCtrl(true);
@@ -173,13 +173,25 @@
     var b = G.ball, self = this;
     if (this.state === 'ready' || this.state === 'ended') { this.syncHUD(); return; }
     if (this.state === 'restart') {
-      this.restart.wait -= dt;
-      var rp = G.byId[this.restart.p];
-      var humanTakes = this.human && rp.team === this.human;
-      if (this.restart.wait <= 0 && (!humanTakes || this.restart.wait < -2.5 || this.input.passPress || this.input.shootUp)) { this.setState('play'); }
+      var R = this.restart, rp = G.byId[R.p], humanTakes = this.human && rp.team === this.human;
+      G.players.forEach(function (p) {
+        if (p === rp && !R.arrived) return;
+        var tg = R.targets && R.targets[p.id];
+        if (tg) { self.seek(p, tg[0], tg[1], 'run', dt); } else { p.des = { vx: 0, vz: 0 }; }
+      });
+      if (!R.arrived) {
+        // the taker walks to the spot (no teleport); the ball waits there
+        self.seek(rp, R.spot[0], R.spot[1], 'sprint', dt); var dd0 = Math.hypot(rp.x - R.spot[0], rp.z - R.spot[1]), want = Math.min(15, Math.max(1.35 * Math.hypot(rp.des.vx, rp.des.vz), dd0 / 3)), cur = Math.hypot(rp.des.vx, rp.des.vz); if (cur > 0.01 && dd0 > 2) { rp.des.vx *= want / cur; rp.des.vz *= want / cur; }
+        b.x = R.spot[0]; b.z = R.spot[1]; b.y = 0.11; b.vx = b.vz = 0;
+        if (Math.hypot(rp.x - R.spot[0], rp.z - R.spot[1]) < 0.9 || this.stateT > 12) {
+          R.arrived = true; rp.yaw = R.yaw; rp.vx = rp.vz = 0; rp.des = { vx: 0, vz: 0 };
+          b.x = rp.x + Math.sin(rp.yaw) * 0.5; b.z = rp.z + Math.cos(rp.yaw) * 0.5; this.giveBall(rp);
+        }
+      } else { R.wait -= dt; b.x = rp.x + Math.sin(rp.yaw) * 0.5; b.z = rp.z + Math.cos(rp.yaw) * 0.5; b.y = 0.11; rp.des = { vx: 0, vz: 0 }; }
+      if (R.arrived && R.wait <= 0 && (!humanTakes || R.wait < -2.5 || this.input.passPress || this.input.shootUp)) { this.setState('play'); }
       else {
-        G.players.forEach(function (p) { p.v = p.v * 0.8; p.vx *= 0.8; p.vz *= 0.8; self.tickTimers(p, dt); self.faceBall(p, dt); });
-        b.x = rp.x + Math.sin(rp.yaw) * 0.5; b.z = rp.z + Math.cos(rp.yaw) * 0.5; b.y = 0.11;
+        G.players.forEach(function (p) { self.tickTimers(p, dt); });
+        this.movePlayers(dt); if (R.arrived) { rp.yaw = R.yaw; }
         this.input.passPress = this.input.shootUp = false; this.syncHUD(); return;
       }
     }
@@ -352,7 +364,13 @@
     var mx = inp.mx, mz = inp.mz, m = Math.hypot(mx, mz);
     G.stick = [mx, mz];
     if (m > 1) { mx /= m; mz /= m; m = 1; }
-    var vmax = this.maxSpeed(p, inp.sprint ? 'sprint' : 'run');
+    // stamina: sprint drains, walking/standing refills; at zero you are locked out of sprint until 25% is back
+    if (p.stam === undefined) p.stam = 1;
+    var wantSp = inp.sprint && m > 0.3 && !p.tired;
+    if (wantSp) p.stam = Math.max(0, p.stam - 0.2 * dt); else p.stam = Math.min(1, p.stam + (m > 0.3 ? 0.07 : 0.16) * dt);
+    if (p.stam <= 0.01) p.tired = true; else if (p.tired && p.stam > 0.25) p.tired = false;
+    G.stam = p.stam; G.tired = !!p.tired;
+    var vmax = this.maxSpeed(p, wantSp ? 'sprint' : 'run') * (p.tired ? 0.92 : 1);
     if (b.owner === p.idx) vmax *= 0.94;
     if (m > 0.15) p.des = { vx: mx * vmax * Math.min(1, m * 1.2), vz: mz * vmax * Math.min(1, m * 1.2) }; else p.des = { vx: 0, vz: 0 };
     if (p.pend) p.des = { vx: 0, vz: 0 };
@@ -409,9 +427,9 @@
     var G = this.G, b = G.ball;
     if (b.owner >= 0) {
       var o = G.players[b.owner];
-      var sp = o.v, off = 0.48 + 0.07 * Math.min(1, sp / 6);
+      var sp = o.v, off = 0.5 + 0.3 * Math.min(1, sp / 7);
       var tx = o.x + Math.sin(o.yaw) * off, tz = o.z + Math.cos(o.yaw) * off;
-      var k = 1 - Math.exp(-dt * 22);
+      var k = 1 - Math.exp(-dt * (sp > 5 ? 13 : 20));
       b.x += (tx - b.x) * k; b.z += (tz - b.z) * k;
       b.y = 0.11 + Math.abs(Math.sin(this.t * 9)) * 0.06 * Math.min(1, sp / 4);
       b.vx = o.vx; b.vz = o.vz; b.vy = 0;
@@ -538,18 +556,17 @@
     var cand = this.team(o.team).filter(function (p) { return o.type === 'goalkick' ? p.role === 'GK' : p.role !== 'GK'; });
     cand.sort(function (a, c) { return Math.hypot(a.x - o.x, a.z - o.z) - Math.hypot(c.x - o.x, c.z - o.z); });
     var taker = cand[0], d = this.dirOf(o.team);
-    taker.x = o.x - Math.sign(o.x) * (o.type === 'corner' || o.type === 'goalkick' ? 0.5 : 0); taker.z = o.z - Math.sign(o.z) * (o.type === 'throw' || o.type === 'corner' ? 0.5 : 0);
-    taker.vx = taker.vz = 0; taker.yaw = Math.atan2(-taker.x * 0.5 + (o.type === 'throw' ? 0 : 0), -taker.z * 0.0 + (o.type === 'throw' ? -Math.sign(o.z) : 0.01));
-    if (o.type === 'throw') taker.yaw = Math.atan2(d * 0.7, -Math.sign(o.z) * 0.7);
-    else taker.yaw = Math.atan2(-Math.sign(o.x) * 0.9, -Math.sign(o.z) * 0.3);
-    if (o.type === 'goalkick') taker.yaw = Math.atan2(d, 0);
-    b.vx = b.vy = b.vz = 0; b.x = taker.x + Math.sin(taker.yaw) * 0.5; b.z = taker.z + Math.cos(taker.yaw) * 0.5; b.y = 0.11; b.shotBy = null;
-    this.giveBall(taker);
+    var sx = o.x - Math.sign(o.x) * (o.type === 'corner' || o.type === 'goalkick' ? 0.5 : 0), sz = o.z - Math.sign(o.z) * (o.type === 'throw' || o.type === 'corner' ? 0.5 : 0), yaw;
+    if (o.type === 'throw') yaw = Math.atan2(d * 0.7, -Math.sign(o.z) * 0.7);
+    else if (o.type === 'goalkick') yaw = Math.atan2(d, 0);
+    else yaw = Math.atan2(-Math.sign(o.x) * 0.9, -Math.sign(o.z) * 0.3);
+    b.vx = b.vy = b.vz = 0; b.x = sx; b.z = sz; b.y = 0.11; b.shotBy = null; b.owner = -1;
+    var targets = {};
     if (o.type === 'corner') {
-      // push attackers forward into the box
-      this.team(o.team).forEach(function (p) { if (p.role === 'F' || (p.role === 'M' && p.slot % 2 === 0)) { p.x = Math.sign(o.x) * (HX - 8 - Math.random() * 6); p.z = (Math.random() - 0.5) * 12; } });
+      var k = 0; this.team(o.team).forEach(function (p) { if (p !== taker && (p.role === 'F' || (p.role === 'M' && p.slot % 2 === 0))) { targets[p.id] = [Math.sign(o.x) * (HX - 8 - (k % 3) * 3), (k - 1.5) * 3.2]; k++; } });
     }
-    this.restart = { team: o.team, p: taker.id, wait: o.type === 'throw' ? 0.8 : 1.2 };
+    taker.vx = taker.vz = 0;
+    this.restart = { team: o.team, p: taker.id, wait: o.type === 'throw' ? 0.8 : 1.0, spot: [sx, sz], yaw: yaw, arrived: false, targets: targets };
     this.setState('restart');
     if (this.human === o.team) this.setCtrl(taker.id); else if (this.human) this.autoCtrl(true);
   };

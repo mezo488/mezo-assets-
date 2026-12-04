@@ -120,6 +120,9 @@
   if (embedded) endBtn.textContent = 'تسجيل النتيجة والرجوع';
   endBtn.onclick = function () { if (embedded) { try { window.parent.postMessage('kf-match-close', '*'); } catch (e) {} } else location.reload(); };
 
+  var stamEl = document.createElement('div'); stamEl.style.cssText = 'position:absolute;left:50%;bottom:74px;width:180px;height:8px;margin-left:-90px;background:#0007;border-radius:5px;overflow:hidden;z-index:5;pointer-events:none';
+  var stamIn = document.createElement('div'); stamIn.style.cssText = 'height:100%;width:100%;background:#37e07a;transition:background .15s'; stamEl.appendChild(stamIn); stage.appendChild(stamEl);
+  function updStam() { var G = sim.G, v = G.stam === undefined ? 1 : G.stam; stamIn.style.width = Math.round(v * 100) + '%'; stamIn.style.background = G.tired ? '#e05a37' : v < 0.35 ? '#e0c437' : '#37e07a'; }
   function handleEvents() {
     var ev = sim.events; sim.events = [];
     ev.forEach(function (e) {
@@ -170,6 +173,37 @@
   }
   window.__skipReplay = function () { if (REP.on) REP.i = 1e9; };
   document.addEventListener('pointerdown', function () { window.__skipReplay(); });
+
+  /* ---- render interpolation: the sim steps at a fixed 60 Hz, the picture is blended between the last two steps ---- */
+  var PREV = { p: [], b: null };
+  function snapPrev() { var G = sim.G; PREV.p = G.players.map(function (p) { return [p.x, p.z, p.yaw]; }); var b = G.ball; PREV.b = [b.x, b.y, b.z]; }
+  function lerpState(a) {
+    var G = sim.G, ps = G.players; if (!PREV.b || PREV.p.length !== ps.length || a >= 0.999) return null;
+    var saved = ps.map(function (p) { return [p.x, p.z, p.yaw]; }), b = G.ball, sb = [b.x, b.y, b.z];
+    ps.forEach(function (p, i) { var q = PREV.p[i]; if (Math.abs(p.x - q[0]) + Math.abs(p.z - q[1]) > 3) return; p.x = q[0] + (p.x - q[0]) * a; p.z = q[1] + (p.z - q[1]) * a; var d = ((p.yaw - q[2] + Math.PI * 3) % (Math.PI * 2)) - Math.PI; p.yaw = q[2] + d * a; });
+    var pb = PREV.b; if (Math.abs(b.x - pb[0]) + Math.abs(b.z - pb[2]) <= 3) { b.x = pb[0] + (b.x - pb[0]) * a; b.y = pb[1] + (b.y - pb[1]) * a; b.z = pb[2] + (b.z - pb[2]) * a; }
+    return function () { ps.forEach(function (p, i) { p.x = saved[i][0]; p.z = saved[i][1]; p.yaw = saved[i][2]; }); b.x = sb[0]; b.y = sb[1]; b.z = sb[2]; };
+  }
+  /* ---- frame-time governor: if the phone cannot hold ~30 fps, drop render resolution, then shadows, step by step ---- */
+  var GOV = { lvl: 0, ema: 16, n: 0, lastT: 0, bad: 0, fps: 60, shown: Q.get('fps') === '1', el: null };
+  var RES = [1, 0.75, 0.6, 0.5];
+  function setLevel(l) {
+    GOV.lvl = l; var sc = window.__scene, r = sc.renderer;
+    var w = Math.round(1280 * RES[l]), h = Math.round(720 * RES[l]); r.setSize(w, h, false);
+    if (l >= 2 && r.shadowMap.enabled) { r.shadowMap.enabled = false; sc.scene.traverse(function (o) { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.needsUpdate = true; }); } }); }
+  }
+  window.__setQuality = setLevel;
+  function govern(now) {
+    if (!GOV.lastT) { GOV.lastT = now; return; }
+    var dt = now - GOV.lastT; GOV.lastT = now; if (dt > 1000) return; // tab was hidden
+    GOV.ema += (dt - GOV.ema) * 0.08; GOV.n++; GOV.fps = Math.round(1000 / GOV.ema);
+    if (GOV.shown) { if (!GOV.el) { GOV.el = document.createElement('div'); GOV.el.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99;color:#0f0;font:12px monospace;background:#0008;padding:2px 5px'; document.body.appendChild(GOV.el); } if (GOV.n % 20 === 0) GOV.el.textContent = GOV.fps + ' fps · q' + GOV.lvl; }
+    if (!running || REP.on || GOV.n < 90) return;
+    if (GOV.ema > 36) GOV.bad++; else GOV.bad = Math.max(0, GOV.bad - 1);
+    if (GOV.bad > 45 && GOV.lvl < 3) { GOV.bad = 0; GOV.ema = 20; setLevel(GOV.lvl + 1); }
+  }
+  var touchDev = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && Q.get('q') !== 'hi';
+  if (touchDev) setTimeout(function () { setLevel(1); }, 0);
   function loop(now) {
     requestAnimationFrame(loop);
     if (running) {
@@ -178,15 +212,19 @@
       else {
       var slow = (sim.state === 'goal' && sim.stateT < 1.5) ? 0.45 : 1;
       var dt = rdt * speed * slow; acc += dt;
-      var n = 0; while (acc >= 1 / 60 && n++ < 8) { sim.step(1 / 60); acc -= 1 / 60; record(); }
-      handleEvents();
+      var n = 0; while (acc >= 1 / 60 && n++ < 8) { snapPrev(); sim.step(1 / 60); acc -= 1 / 60; record(); }
+      handleEvents(); updStam();
       if (sim.state === 'goal' && sim.stateT >= 1.5 && !REP.done && REP.buf.length > 60 && Q.get('replay') !== '0') startReplay();
       if (sim.state !== 'goal') REP.done = false;
       }
       if (cm) cm.tick();
       halfLbl.textContent = sim.half === 1 ? 'الشوط الأول' : 'الشوط الثاني';
     }
-    window.__scene.render(REP.on && window.__replayG ? window.__replayG.simT : sim.t);
+    govern(now);
+    var rep = REP.on && window.__replayG, rest = null;
+    if (!rep && running) rest = lerpState(Math.min(1, acc * 60));
+    window.__scene.render(rep ? window.__replayG.simT : sim.t);
+    if (rest) rest();
   }
   window.__ready = true;
   requestAnimationFrame(loop);
