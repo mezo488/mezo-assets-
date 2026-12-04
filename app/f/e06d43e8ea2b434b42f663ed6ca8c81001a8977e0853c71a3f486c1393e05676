@@ -1,0 +1,652 @@
+<script>/* Kira Games - pure game engine (no DOM). Works in node and browser. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.ENGINE = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  const POS_LABEL = { GK: "حارس", DEF: "دفاع", MID: "وسط", FWD: "هجوم" };
+  const POS_GROUP = { "حراس": "GK", "دفاع": "DEF", "وسط": "MID", "هجوم": "FWD" };
+  let NEED = { GK: 1, DEF: 4, MID: 3, FWD: 3 };
+  function setNeed(n) { NEED = n; }
+  const DEFAULT_NEED = { GK: 1, DEF: 4, MID: 3, FWD: 3 };
+  const SQUAD_SIZE = 11;
+  const BUDGET = 200;
+
+  function tierOf(r) { return r >= 94 ? "أسطوري" : r >= 88 ? "ذهبي" : r >= 82 ? "فضي" : "برونزي"; }
+  function tierColor(t) {
+    return t === "أسطوري" ? "#ffd700" : t === "ذهبي" ? "#d4af37" : t === "فضي" ? "#c7c9d1" : "#cd7f32";
+  }
+  function shuffle(a) {
+    const x = a.slice();
+    for (let i = x.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  function countsOf(squad) {
+    const c = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+    for (const p of squad) c[p.pos] = (c[p.pos] || 0) + 1;
+    return c;
+  }
+  function slotsLeft(squad) { return SQUAD_SIZE - squad.length; }
+  function needsPos(squad, pos) { return (countsOf(squad)[pos] || 0) < NEED[pos]; }
+
+  /* stable per-player jitter so a legend is never randomly priced like a dud */
+  function hashJit(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997; return h / 997; }
+  /* base market value of a player in M */
+  /* القيمة السوقية من اللاعب نفسه: تقييمه + مستواه (برايم/أسطوري/ذهبي/فضي) + مركزه.
+     r60≈1M · r75≈5M · r85≈15M · r90≈30M · r95≈70M · برايم بيتضاعف */
+  function valueOf(p, isMystery) {
+    if (isMystery) return ri(12, 40);
+    const r = Math.max(40, Math.min(99, p.r || 70));
+    let v = Math.pow(1.115, r - 60);
+    const tier = tierOf(r);
+    v *= tier === "أسطوري" ? 1.35 : tier === "ذهبي" ? 1.15 : tier === "فضي" ? 1.0 : 0.9;
+    if (p.prime) v *= 1.8;
+    v *= p.pos === "FWD" ? 1.15 : p.pos === "MID" ? 1.0 : p.pos === "DEF" ? 0.95 : 0.85;
+    v *= 0.92 + hashJit(p.n) * 0.16;
+    return Math.max(1, Math.round(v));
+  }
+  /* سعر البداية: نسبة من القيمة السوقية، فمفيش لاعب محترم يبدأ بمليون */
+  function reserveOf(p) { return Math.max(1, Math.round(valueOf(p, false) * 0.35)); }
+  /* max a bot will pay for this player right now, per difficulty */
+  /* v3: auction order by position phases GK -> DEF -> MID -> FWD, random inside each phase */
+  function auctionOrder(PLAYERS, visible, mult) {
+    /* 22 لاعب لكل واحد بيشتري = تشكيلتين 4-3-3 (2 حارس / 8 دفاع / 6 وسط / 6 هجوم).
+       الترتيب الظاهر = تشكيلة واحدة (1/4/3/3 = 11 دور)، والتشكيلة التانية مستورة كتعويض:
+       اللي يخسر لاعب بياخد مكانه واحد مستور من نفس المركز.
+       mult = عدد اللاعبين على نفس الموبايل: كل واحد بيحتاج 11 لاعب، فالترتيب بيتضاعف. */
+    const M = Math.max(1, Math.round(mult || 1));
+    /* مود الحراس: كل اللاعبين حراس - التشكيلة كلها حراس (كوميديا مقصودة) */
+    if (PLAYERS.length && PLAYERS.every(p => p.pos === "GK")) {
+      const pool = shuffle(PLAYERS.map((p, i) => i)).slice(0, 22 * M);
+      return { order: pool.slice(0, 11 * M), reserve: { GK: pool.slice(11 * M), DEF: [], MID: [], FWD: [] } };
+    }
+    const V0 = visible || { GK: 1, DEF: 4, MID: 3, FWD: 3 };
+    const VISIBLE = { GK: V0.GK * M, DEF: V0.DEF * M, MID: V0.MID * M, FWD: V0.FWD * M };
+    const CAP = { GK: VISIBLE.GK * 2, DEF: VISIBLE.DEF * 2, MID: VISIBLE.MID * 2, FWD: VISIBLE.FWD * 2 };
+    const byPos = { GK: [], DEF: [], MID: [], FWD: [] };
+    PLAYERS.forEach((p, i) => byPos[p.pos].push(i));
+    const order = [], reserve = { GK: [], DEF: [], MID: [], FWD: [] };
+    for (const pos of ["GK", "DEF", "MID", "FWD"]) {
+      const pool = shuffle(byPos[pos]).slice(0, CAP[pos]);
+      order.push(...pool.slice(0, VISIBLE[pos]));
+      reserve[pos] = pool.slice(VISIBLE[pos]);
+    }
+    return { order, reserve };
+  }
+
+  /* v4 bot brain.
+     - valueOf() is the market price; the bot turns it into a "willing to pay" number from
+       need (empty position), scarcity (few players of that position left), its own style,
+       its budget plan (estimated cost of filling the remaining slots from what is still
+       coming up) and the opponent's state (broke = sweep, rich + needs it = deny).
+     - easy stays careless on purpose.
+     ctx = { upcoming: [players still to be auctioned] } (optional, used for the budget plan) */
+  const STYLES = {
+    star:     { name: "جريء على النجوم", star: 1.18, mid: 0.97, cheap: 0.78 },
+    value:    { name: "صايد فرص", star: 0.9, mid: 1.08, cheap: 1.12 },
+    balanced: { name: "متوازن", star: 1.0, mid: 1.0, cheap: 0.95 }
+  };
+  function styleMult(bot, p) {
+    const s = STYLES[bot.style] || STYLES.balanced;
+    return p.r >= 90 ? s.star : p.r >= 84 ? s.mid : s.cheap;
+  }
+  function pickStyle() { return pick(["star", "value", "balanced", "balanced"]); }
+  /* The loser of every sale gets a random hidden player of that position for free, so what a round is
+     really worth is how far the visible player is above the position average (he is only worth
+     fighting for if he beats what you would get anyway). Money is then spread over the upcoming
+     players by that edge. */
+  const POS_W = { GK: 1.25, DEF: 0.95, MID: 1.0, FWD: 1.1 };
+  function edgeOf(p, ctx) {
+    const avg = ctx && ctx.posAvg && ctx.posAvg[p.pos];
+    if (avg == null) return null;
+    return (p.r - avg) * (POS_W[p.pos] || 1);
+  }
+  function edgePrice(bot, p, ctx, contest) {
+    const e = edgeOf(p, ctx);
+    if (e == null) return null;
+    if (e <= 0) return 0;
+    const ups = [p].concat((ctx.upcoming || []).filter(q => needsPos(bot.squad.concat([p]), q.pos) || q.pos !== p.pos));
+    let S = 0;
+    for (const q of ups) { const eq = edgeOf(q, ctx); if (eq != null && eq > 0) S += eq; }
+    const slots = slotsLeft(bot.squad);
+    const spendable = Math.max(0, bot.budget - Math.max(0, slots - 1));
+    return Math.min(spendable * 0.75, spendable * e / Math.max(S, e) * contest);
+  }
+  /* what the bot expects to pay for every empty slot after buying p (cheap end of what is left) */
+  function estRemainCost(bot, p, ctx, factor) {
+    const sq = bot.squad.concat([p]);
+    const c = countsOf(sq);
+    const ups = (ctx && ctx.upcoming) || [];
+    let cost = 0;
+    for (const pos of ["GK", "DEF", "MID", "FWD"]) {
+      const miss = Math.max(0, NEED[pos] - (c[pos] || 0));
+      if (!miss) continue;
+      const vals = ups.filter(q => q.pos === pos).map(q => valueOf(q, false)).sort((a, b) => a - b);
+      const lo = vals.length ? vals[Math.floor(vals.length * 0.3)] : 8;
+      cost += miss * Math.max(1, Math.round(lo * factor));
+    }
+    return cost;
+  }
+  let SURPLUS_HARD = 1.3, SURPLUS_MED = 0.4, MED_IGN = 0.55;
+  function tune(h, m, g) { SURPLUS_HARD = h; SURPLUS_MED = m; if (g != null) MED_IGN = g; }
+  function botMaxBid(bot, p, isMystery, difficulty, opp, ctx) {
+    difficulty = difficulty || "medium";
+    if (!needsPos(bot.squad, p.pos)) {
+      /* مركزه كامل: مش هيشتريه - بس لو أسطورة وعنده فلوس فايضة، بيزايد عشان كيرا يدفع غالي */
+      const sl = slotsLeft(bot.squad);
+      if (isMystery || p.r < 90 || sl <= 0) return 0;
+      const per = bot.budget / Math.max(1, sl);
+      return Math.max(0, Math.min(Math.round(valueOf(p, false) * 0.5), Math.round(per * 1.4)));
+    }
+    const have = countsOf(bot.squad)[p.pos] || 0;
+    const slots = slotsLeft(bot.squad);
+    const hardCap = Math.max(0, bot.budget - Math.max(0, slots - 1));
+    if (difficulty === "easy") {
+      /* careless but not clueless: still misreads players, keeps a small reserve */
+      let v = valueOf(p, isMystery) * 0.6 + 8;
+      const roll = Math.random();
+      if (roll < 0.2) v *= 0.55;       // undervalues sometimes
+      else if (roll < 0.35) v *= 1.5;  // overpays badly
+      else v *= 0.8 + Math.random() * 0.5;
+      const reserve = Math.max(0, slots - 1) * 2;
+      return Math.max(0, Math.min(Math.round(v), Math.round(bot.budget - reserve)));
+    }
+    const hard = difficulty === "hard";
+    let v = valueOf(p, isMystery);
+    /* need: an empty position is worth more than a second option */
+    v *= have === 0 ? (hard ? 1.45 : 1.3) : (hard ? 1.15 : 1.1);
+    /* scarcity: few players of this position left in the queue and still need one */
+    const ups = (ctx && ctx.upcoming) || [];
+    if (ups.length) {
+      const leftPos = ups.filter(q => q.pos === p.pos).length;
+      const needPos = Math.max(0, NEED[p.pos] - have);
+      if (leftPos <= needPos) v *= 1.25;
+      else if (leftPos <= needPos + 1 && hard) v *= 1.1;
+    }
+    if (!isMystery) {
+      if (p.r >= 94) v *= hard ? 1.4 : 1.25;
+      else if (p.r >= 90) v *= hard ? 1.2 : 1.1;
+      if (p.r < 82 && slots > 6) v *= hard ? 0.65 : 0.75;
+      v *= styleMult(bot, p);
+    }
+    if (slots <= 3) v *= hard ? 1.3 : 1.2;
+    if (have === 0 && slots <= 5) v *= hard ? 1.15 : 1.05;
+    v *= sweepMult(bot, opp, difficulty);
+    /* denial (hard): the opponent still needs this position and has room to pay, so make it cost him */
+    if (hard && opp && needsPos(opp.squad, p.pos) && !isMystery && p.r >= 86) {
+      const oppPer = opp.budget / Math.max(1, SQUAD_SIZE - opp.squad.length), myPer = bot.budget / Math.max(1, slots);
+      if (oppPer >= myPer) v *= 1.08;
+    }
+    /* diminishing returns: don't put a third of the budget in one non-legend while many slots are empty */
+    const fair = bot.budget / Math.max(1, slots);
+    const soft = fair * (hard ? 2.7 : 3.1);
+    if (!isMystery && p.r < 94 && slots > 3 && v > soft) v = soft + (v - soft) * (hard ? 0.4 : 0.6);
+    /* edge logic: weak-for-his-position players are not worth money (the loser gets an average hidden
+       player free), above-average ones get a share of the budget proportional to their edge */
+    let edgeUsed = false;
+    if (!isMystery) {
+      const ep = (hard || Math.random() > MED_IGN) ? edgePrice(bot, p, ctx, hard ? 1.8 : 1.3) : null;
+      if (ep != null) {
+        edgeUsed = true;
+        const e = edgeOf(p, ctx);
+        if (e <= 0.5) v = Math.min(v * (hard ? 0.6 : 0.75), hard ? 14 : 18);
+        else v = hard ? Math.max(ep, v * 0.6) : (0.6 * v + 0.4 * ep);
+      }
+    }
+    /* daily mood so the same player is not always priced the same */
+    v *= 1 + (Math.random() - 0.5) * (hard ? 0.1 : 0.2);
+    /* budget plan: keep enough to fill what is left, based on what is still coming */
+    /* الاحتياطي: 1M لكل خانة فاضية كحد أدنى + نص خطة السوق بس.
+       الخطة القديمة (0.85 من أرخص ٣٠٪) كانت بتبلع الميزانية كلها، فسقف البوت يبقى صفر
+       ومحدش ينافس على أي لاعب - ده سبب إن اللاعب القوي كان بيتباع بمليون. */
+    const plan = estRemainCost(bot, p, ctx, hard ? 0.5 : 0.6);
+    const reserve = Math.max(Math.max(0, slots - 1) * 1, plan * 0.5);
+    let cap = Math.max(0, bot.budget - reserve);
+    /* surplus: money left after the plan is worth nothing at the whistle, so quality is bought with it */
+    if (!isMystery) {
+      const per = Math.max(0, bot.budget - plan) / Math.max(1, slots);
+      const w = p.r >= 94 ? 2.4 : p.r >= 90 ? 2.0 : p.r >= 86 ? 1.5 : p.r >= 82 ? 1.0 : 0.5;
+      v = Math.max(v, per * w * (hard ? SURPLUS_HARD : SURPLUS_MED));
+    }
+    /* last slot: unused money is worth nothing, so spend it on a real upgrade */
+    if (slots === 1 && !isMystery) v = Math.max(v, Math.min(bot.budget, valueOf(p, false) * 1.6));
+    if (!isMystery) {
+      const e2 = edgeOf(p, ctx);
+      /* تحت متوسط مركزه: بينافس بسعر أقل - بس مش يسيب اللاعب بمليون */
+      if (e2 != null && e2 <= 0.5 && (hard || edgeUsed)) v = Math.min(v, hard ? 16 : 20);
+    }
+    /* أرضية: لو محتاج المركز لازم يناافس لحد نسبة معقولة من قيمة اللاعب الحقيقية */
+    if (needsPos(bot.squad, p.pos)) v = Math.max(v, valueOf(p, isMystery) * (hard ? 0.8 : 0.65));
+    return Math.max(0, Math.min(Math.round(v), Math.round(cap), hardCap));
+  }
+  /* الخصم شبه مفلس = مفيش منافسة: البوت يقلل الاحتياطي ويستخدم فلوسه كلها */
+  function reservePerSlot(bot, opp, slots) {
+    if (!opp) return 3;
+    const oppPer = opp.budget / Math.max(1, SQUAD_SIZE - opp.squad.length);
+    const myPer = bot.budget / Math.max(1, slots);
+    return oppPer < myPer * 0.4 ? 2 : 3;
+  }
+  /* لو الخصم بزّر ميزانيته على لاعب واحد: البوت يكثّف ويكنس باقي المزاد.
+     يقيس قدرة كل طرف لكل خانة فاضية، وكل ما الخصم يضعف البوت يهجم أقوى. */
+  function sweepMult(bot, opp, difficulty) {
+    if (!opp || difficulty === "easy") return 1;
+    const oppSlots = Math.max(1, SQUAD_SIZE - opp.squad.length);
+    const mySlots = Math.max(1, slotsLeft(bot.squad));
+    const oppPer = opp.budget / oppSlots, myPer = bot.budget / mySlots;
+    const hard = difficulty === "hard";
+    if (oppPer < myPer * 0.4) return hard ? 1.35 : 1.22; /* الخصم مفلس تقريبًا: اكتساح */
+    if (oppPer < myPer * 0.65) return hard ? 1.18 : 1.10;
+    if (oppPer < myPer * 0.85) return hard ? 1.08 : 1.04;
+    return 1;
+  }
+
+  function avgRating(squad) {
+    if (!squad.length) return 70;
+    return squad.reduce((a, p) => a + p.r, 0) / squad.length;
+  }
+  function lineAvg(squad, pos) {
+    const ps = squad.filter(p => p.pos === pos);
+    if (!ps.length) return 70;
+    return ps.reduce((a, p) => a + p.r, 0) / ps.length;
+  }
+  /* chemistry: pairs sharing the same club, capped at +2.5 rating points */
+  function chemOf(squad) {
+    const byTeam = {};
+    for (const p of squad) byTeam[p.t] = (byTeam[p.t] || 0) + 1;
+    let pairs = 0;
+    for (const t in byTeam) { const k = byTeam[t]; pairs += k * (k - 1) / 2; }
+    return Math.min(2.5, pairs * 0.5);
+  }
+  /* balance: four lines close together = bonus, a weak line = penalty */
+  function balanceOf(squad) {
+    const lines = [lineAvg(squad, "GK"), lineAvg(squad, "DEF"), lineAvg(squad, "MID"), lineAvg(squad, "FWD")];
+    const spread = Math.max.apply(null, lines) - Math.min.apply(null, lines);
+    return spread <= 5 ? 1 : spread <= 9 ? 0.3 : -1;
+  }
+  function poisson(lambda) {
+    const L = Math.exp(-lambda);
+    let k = 0, pr = 1;
+    do { k++; pr *= Math.random(); } while (pr > L);
+    return k - 1;
+  }
+  function weightedScorers(squad, n, weights) {
+    const pool = [];
+    for (const p of squad) {
+      const base = weights[p.pos];
+      pool.push([p, base * Math.pow(p.r / 85, 2)]);
+    }
+    const out = {};
+    for (let i = 0; i < n; i++) {
+      let total = pool.reduce((a, x) => a + x[1], 0);
+      let roll = Math.random() * total, chosen = pool[0][0];
+      for (const [p, w] of pool) { roll -= w; if (roll <= 0) { chosen = p; break; } }
+      out[chosen.n] = (out[chosen.n] || 0) + 1;
+    }
+    return out;
+  }
+  /* pick assists goal by goal: 75% of goals assisted, assister != scorer */
+  function assistsFor(squad, scorers) {
+    const out = {};
+    const goals = [];
+    for (const n in scorers) for (let i = 0; i < scorers[n]; i++) goals.push(n);
+    const weights = { GK: 0.15, DEF: 1, MID: 4, FWD: 2.2 };
+    for (const scorer of goals) {
+      if (Math.random() > 0.75) continue;
+      const pool = [];
+      for (const p of squad) {
+        if (p.n === scorer) continue;
+        pool.push([p, weights[p.pos] * Math.pow(p.r / 85, 2)]);
+      }
+      let total = pool.reduce((a, x) => a + x[1], 0);
+      let roll = Math.random() * total, chosen = pool[0][0];
+      for (const [p, w] of pool) { roll -= w; if (roll <= 0) { chosen = p; break; } }
+      out[chosen.n] = (out[chosen.n] || 0) + 1;
+    }
+    return out;
+  }
+  function fmtScorers(obj) {
+    const parts = [];
+    for (const n in obj) parts.push(obj[n] > 1 ? n + " (" + obj[n] + ")" : n);
+    return parts.length ? parts.join("، ") : "-";
+  }
+  function sideStrength(squad) {
+    const chem = chemOf(squad), bal = balanceOf(squad);
+    return {
+      attack: 0.6 * lineAvg(squad, "FWD") + 0.4 * lineAvg(squad, "MID") + chem + bal,
+      defense: 0.4 * lineAvg(squad, "GK") + 0.4 * lineAvg(squad, "DEF") + 0.2 * lineAvg(squad, "MID") + chem + bal,
+      mid: lineAvg(squad, "MID")
+    };
+  }
+  /* one player picked by a position-weighted roll */
+  function weightedPick(squad, weights) {
+    const pool = squad.map(p => [p, (Object.prototype.hasOwnProperty.call(weights, p.pos) ? weights[p.pos] : 0.5) * Math.pow(p.r / 85, 2)]);
+    let total = pool.reduce((a, x) => a + x[1], 0);
+    let roll = Math.random() * total, chosen = pool[0][0];
+    for (const [p, w] of pool) { roll -= w; if (roll <= 0) { chosen = p; break; } }
+    return chosen;
+  }
+  /* minute with a realistic shape: a little quiet early, more goals late (65' to 90') */
+  function rollMinute() {
+    const r = Math.random();
+    if (r < 0.14) return 1 + Math.floor(Math.random() * 15);
+    if (r < 0.42) return 16 + Math.floor(Math.random() * 29);
+    if (r < 0.66) return 45 + Math.floor(Math.random() * 20);
+    return 65 + Math.floor(Math.random() * 26);
+  }
+  const PLAYER_BASE = 6.1;
+  /* Expected goals come from ONE number per side: (my attack - their defense). exp() keeps it positive and
+     makes a real mismatch show up as a real scoreline (gap 4 => about 70% wins, gap 8 => about 85%). */
+  const XG_BASE = 1.2, XG_SLOPE = 0.08;
+  function simMatch(uSquad, bSquad, opts) {
+    opts = opts || {};
+    const uName = opts.uName || "إنت", bName = opts.bName || "AI";
+    const su = sideStrength(uSquad), sb = sideStrength(bSquad);
+    /* مدرب: بيزوّد قوة الفريق بنسبة حسب نجوم المدرب */
+    const _ub = 1 + Math.max(0, opts.uBoost || 0) * 0.015, _bb = 1 + Math.max(0, opts.bBoost || 0) * 0.015;
+    su.attack *= _ub; su.defense *= _ub; sb.attack *= _bb; sb.defense *= _bb;
+    /* daily form: a small random tilt so identical squads don't repeat results */
+    const formU = 0.94 + Math.random() * 0.12, formB = 0.94 + Math.random() * 0.12;
+    const events = [];
+    const usedMin = new Set();
+    const aMin = (m0) => { let m = m0 || rollMinute(), g = 0; while (usedMin.has(m) && g++ < 120) m = rollMinute(); usedMin.add(m); return m; };
+    /* cards first: a red card shapes the rest of the match */
+    const cards = (squad, side) => {
+      for (let i = 0, n = poisson(1.4); i < n; i++)
+        events.push({ t: "yellow", min: aMin(), side, p: weightedPick(squad, { GK: 0.3, DEF: 3, MID: 2, FWD: 1 }).n });
+      if (Math.random() < 0.07) {
+        const min = 15 + Math.floor(Math.random() * 70);
+        events.push({ t: "red", min, side, p: weightedPick(squad, { GK: 0.2, DEF: 3, MID: 2, FWD: 1 }).n });
+        usedMin.add(min);
+        return min;
+      }
+      return 0;
+    };
+    const redU = cards(uSquad, "u"), redB = cards(bSquad, "b");
+    let xgu = XG_BASE * Math.exp(XG_SLOPE * (su.attack * formU - sb.defense * formB));
+    let xgb = XG_BASE * Math.exp(XG_SLOPE * (sb.attack * formB - su.defense * formU));
+    xgu = Math.max(0.15, Math.min(4.2, xgu)); xgb = Math.max(0.15, Math.min(4.2, xgb));
+    /* a man down: their attack sinks, the other side grows into the space */
+    if (redU) { const f = (91 - redU) / 90; xgu *= 1 - 0.4 * f; xgb *= 1 + 0.22 * f; }
+    if (redB) { const f = (91 - redB) / 90; xgb *= 1 - 0.4 * f; xgu *= 1 + 0.22 * f; }
+    const gu = Math.min(7, poisson(xgu)), gb = Math.min(7, poisson(xgb));
+    const scorerW = { GK: 0.05, DEF: 0.7, MID: 2.5, FWD: 5 };
+    const assistW = { GK: 0.15, DEF: 1, MID: 4, FWD: 2.2 };
+    const uSc = {}, uAs = {}, bSc = {}, bAs = {};
+    const pen = { u: 0, b: 0 };
+    const goalEvents = (squad, side, n, sc, as) => {
+      for (let i = 0; i < n; i++) {
+        const p = weightedPick(squad, scorerW);
+        sc[p.n] = (sc[p.n] || 0) + 1;
+        const isPen = Math.random() < 0.1;
+        if (isPen) pen[side]++;
+        let a = null;
+        if (!isPen && Math.random() < 0.75) {
+          let cand = weightedPick(squad, assistW), guard = 0;
+          while (cand.n === p.n && guard++ < 5) cand = weightedPick(squad, assistW);
+          if (cand.n !== p.n) { a = cand.n; as[a] = (as[a] || 0) + 1; }
+        }
+        events.push({ t: isPen ? "pengoal" : "goal", min: aMin(), side, p: p.n, a });
+      }
+    };
+    goalEvents(uSquad, "u", gu, uSc, uAs);
+    goalEvents(bSquad, "b", gb, bSc, bAs);
+    /* shots follow the same expected goals: every shot count is >= what the feed shows */
+    const gkOf = s => s.find(p => p.pos === "GK");
+    const shotsFor = (xg, g) => {
+      const onTarget = g + poisson(Math.max(0.6, xg * 1.45));       // goals + saves
+      const off = poisson(Math.max(1, xg * 2.0));
+      const blocked = poisson(Math.max(0.8, xg * 1.1));
+      return { sot: onTarget, saves: onTarget - g, off, blocked, total: onTarget + off + blocked };
+    };
+    const shU = shotsFor(xgu, gu), shB = shotsFor(xgb, gb);
+    const flavor = (squad, oppSquad, side, sh) => {
+      const gk = gkOf(oppSquad);
+      let nSave = Math.min(sh.saves, 4);
+      for (let i = 0; i < nSave; i++) events.push({ t: "save", min: aMin(), side, p: weightedPick(squad, scorerW).n, gk: gk ? gk.n : "" });
+      let nMiss = Math.min(sh.off, 3);
+      for (let i = 0; i < nMiss; i++) events.push({ t: "miss", min: aMin(), side, p: weightedPick(squad, scorerW).n });
+      const offs = poisson(1.2);
+      for (let i = 0; i < offs; i++) events.push({ t: "offside", min: aMin(), side, p: weightedPick(squad, { GK: 0, DEF: 0.2, MID: 1, FWD: 5 }).n });
+      sh.offsides = offs;
+      if (Math.random() < 0.08)
+        events.push({ t: "penmiss", min: aMin(), side, p: weightedPick(squad, { GK: 0, DEF: 0.4, MID: 2, FWD: 4 }).n });
+    };
+    flavor(uSquad, bSquad, "u", shU); flavor(bSquad, uSquad, "b", shB);
+    events.sort((x, y) => x.min - y.min);
+    /* stoppage time on the late events: 90+N */
+    let stoppage = 0;
+    events.forEach(ev => { if (ev.min >= 88 && Math.random() < 0.45) { ev.add = 1 + Math.floor(Math.random() * 4); ev.min = 90; stoppage++; } });
+    events.sort((x, y) => (x.min - y.min) || ((x.add || 0) - (y.add || 0)));
+    const yU = events.filter(e => e.t === "yellow" && e.side === "u").length, yB = events.filter(e => e.t === "yellow" && e.side === "b").length;
+    /* possession from the midfield battle (+ chemistry), with a little noise */
+    const midDiff = (su.mid + chemOf(uSquad)) - (sb.mid + chemOf(bSquad));
+    let possU = Math.round(50 + midDiff * 1.6 + (Math.random() - 0.5) * 6);
+    possU = Math.max(34, Math.min(66, possU));
+    const foulsU = 8 + poisson(4) + (yU ? yU : 0), foulsB = 8 + poisson(4) + (yB ? yB : 0);
+    const stats = {
+      poss: [possU, 100 - possU],
+      shots: [shU.total, shB.total],
+      sot: [shU.sot, shB.sot],
+      xg: [Math.round(xgu * 10) / 10, Math.round(xgb * 10) / 10],
+      corners: [poisson(2.2 + shU.total * 0.25), poisson(2.2 + shB.total * 0.25)],
+      fouls: [foulsU, foulsB],
+      offsides: [shU.offsides, shB.offsides],
+      yellow: [yU, yB],
+      red: [events.filter(e => e.t === "red" && e.side === "u").length, events.filter(e => e.t === "red" && e.side === "b").length]
+    };
+    /* draw => straight to penalties: alternating kicks, best of 5 then sudden death */
+    let pens = null, result;
+    if (gu > gb) result = "win";
+    else if (gb > gu) result = "loss";
+    else {
+      const takers = s => s.slice().sort((a, c) => ((a.pos === "GK") - (c.pos === "GK")) || c.r - a.r);
+      const tu = takers(uSquad), tb = takers(bSquad);
+      const gkU = uSquad.find(p => p.pos === "GK") || { r: 70 };
+      const gkB = bSquad.find(p => p.pos === "GK") || { r: 70 };
+      const kicks = [];
+      let pu = 0, pb = 0, r = 0;
+      const kick = (taker, gk, side) => {
+        const pr = Math.max(0.55, Math.min(0.92, 0.78 + (taker.r - gk.r) * 0.004));
+        const ok = Math.random() < pr;
+        if (ok) { if (side === "u") pu++; else pb++; }
+        kicks.push({ side, p: taker.n, ok });
+      };
+      while (true) {
+        r++;
+        kick(tu[(r - 1) % tu.length], gkB, "u");
+        if (r <= 5 && (pu > pb + (5 - r + 1) || pb > pu + (5 - r))) break;
+        kick(tb[(r - 1) % tb.length], gkU, "b");
+        if (r <= 5) { if (pu > pb + (5 - r) || pb > pu + (5 - r)) break; }
+        else if (pu !== pb) break;
+      }
+      pens = { u: pu, b: pb, kicks };
+      result = pu > pb ? "win" : "loss";
+    }
+    /* player ratings (6.0 base): goals, assists, clean sheets, saves, cards, and the final result */
+    const rate = (squad, side, sc, as, gAgainst, won, oppSh) => {
+      return squad.map(p => {
+        let v = PLAYER_BASE + (p.r - 80) * 0.03;
+        v += (sc[p.n] || 0) * 1.15 + (as[p.n] || 0) * 0.7;
+        if (gAgainst === 0) { if (p.pos === "GK") v += 0.9; else if (p.pos === "DEF") v += 0.55; else if (p.pos === "MID") v += 0.2; }
+        else if (p.pos === "GK") v -= 0.25 * Math.min(gAgainst, 3);
+        else if (p.pos === "DEF") v -= 0.15 * Math.min(gAgainst, 3);
+        if (p.pos === "GK") v += 0.18 * Math.min(oppSh.saves, 5);
+        v += events.filter(e => e.p === p.n && e.side === side && e.t === "yellow").length * -0.2;
+        v += events.filter(e => e.p === p.n && e.side === side && e.t === "red").length * -1.6;
+        v += events.filter(e => e.p === p.n && e.side === side && e.t === "penmiss").length * -0.6;
+        v += won ? 0.25 : -0.15;
+        v += (Math.random() - 0.5) * 0.5;
+        return { n: p.n, pos: p.pos, r: Math.round(Math.max(4.5, Math.min(10, v)) * 10) / 10 };
+      }).sort((a, b) => b.r - a.r);
+    };
+    const wonU = result === "win";
+    const ratU = rate(uSquad, "u", uSc, uAs, gb, wonU, shB), ratB = rate(bSquad, "b", bSc, bAs, gu, !wonU, shU);
+    /* man of the match: the best rating on the winning side (unless the other side has a clear star) */
+    const bestW = (wonU ? ratU : ratB)[0], bestL = (wonU ? ratB : ratU)[0];
+    const momRow = bestL.r >= bestW.r + 1.2 ? bestL : bestW;
+    const momSide = momRow === bestL && bestL !== bestW ? (wonU ? "b" : "u") : (wonU ? "u" : "b");
+    const momSc = momSide === "u" ? uSc : bSc, momAs = momSide === "u" ? uAs : bAs, momCS = (momSide === "u" ? gb : gu) === 0;
+    const momPos = (momSide === "u" ? uSquad : bSquad).find(p => p.n === momRow.n);
+    const momGoals = momSc[momRow.n] || 0, momAssists = momAs[momRow.n] || 0;
+    let momWhy = "";
+    if (momGoals >= 3) momWhy = "هاتريك";
+    else if (momGoals === 2) momWhy = "سجل هدفين";
+    else if (momGoals === 1 && momAssists >= 1) momWhy = "سجل وصنع";
+    else if (momGoals === 1) momWhy = "سجل هدف";
+    else if (momAssists >= 2) momWhy = "صنع " + momAssists + " أهداف";
+    else if (momAssists === 1) momWhy = "صنع هدف";
+    else if (momPos && momPos.pos === "GK") momWhy = momCS ? "حارس بشباك نضيفة" : "تصديات حاسمة";
+    else if (momPos && momPos.pos === "DEF") momWhy = momCS ? "حائط صد في الدفاع" : "دفاع قوي";
+    else momWhy = "تحكم في وسط الملعب";
+    const mom = { n: momRow.n, side: momSide, rating: momRow.r, why: momWhy };
+    const lines = s => ({ GK: Math.round(lineAvg(s, "GK")), DEF: Math.round(lineAvg(s, "DEF")), MID: Math.round(lineAvg(s, "MID")), FWD: Math.round(lineAvg(s, "FWD")) });
+    const res = {
+      gu, gb, pens, events,
+      uScorers: fmtScorers(uSc), bScorers: fmtScorers(bSc),
+      uAssists: fmtScorers(uAs), bAssists: fmtScorers(bAs),
+      mom: mom.n, momInfo: mom,
+      result, stats, stoppage,
+      ratings: { u: ratU, b: ratB },
+      strength: { u: { attack: Math.round(su.attack * 10) / 10, defense: Math.round(su.defense * 10) / 10, lines: lines(uSquad), avg: Math.round(avgRating(uSquad) * 10) / 10, chem: chemOf(uSquad) },
+                  b: { attack: Math.round(sb.attack * 10) / 10, defense: Math.round(sb.defense * 10) / 10, lines: lines(bSquad), avg: Math.round(avgRating(bSquad) * 10) / 10, chem: chemOf(bSquad) } }
+    };
+    res.names = { u: uName, b: bName }; res.redMin = [redU, redB];
+    res.story = buildStory(res, uSquad, bSquad, uName, bName, redU, redB);
+    return res;
+  }
+
+  /* a short Egyptian-Arabic match story that only says things the data supports */
+  function buildStory(m, uSquad, bSquad, uName, bName, redU, redB) {
+    const L = [];
+    /* عزل الأرقام في نص عربي: من غير العزل الترتيب بيتقلب على الشاشة */
+    const LTR = s => "\u2066" + s + "\u2069";
+    const win = m.result === "win";
+    const wName = win ? uName : bName, lName = win ? bName : uName;
+    const wSide = win ? "u" : "b", lSide = win ? "b" : "u";
+    const wg = win ? m.gu : m.gb, lg = win ? m.gb : m.gu;
+    const margin = Math.abs(m.gu - m.gb);
+    const sU = m.strength.u, sB = m.strength.b;
+    const powU = sU.attack + sU.defense, powB = sB.attack + sB.defense;
+    const stronger = Math.abs(powU - powB) < 1.2 ? "" : (powU > powB ? "u" : "b");
+    const upset = stronger && stronger !== wSide;
+    const wn = wSide === "u" ? sU : sB, ln = wSide === "u" ? sB : sU;
+    const sc = m.events.filter(e => e.t === "goal" || e.t === "pengoal");
+    /* headline */
+    if (m.pens) {
+      L.push("تعادل " + LTR(m.gu + "-" + m.gb) + " في الوقت الأصلي والماتش اتحسم بالترجيح " + (win ? LTR(m.pens.u + "-" + m.pens.b) + " ليك" : LTR(m.pens.b + "-" + m.pens.u) + " لـ" + bName) + ".");
+    } else if (margin >= 3) {
+      L.push(wName + " اكتسح " + lName + " " + LTR(wg + "-" + lg) + (upset ? " رغم إن الأوراق كانت في صالح التاني!" : " في ماتش من طرف واحد."));
+    } else if (upset) {
+      L.push("مفاجأة! " + wName + " كسب " + LTR(wg + "-" + lg) + " مع إن " + lName + " أقوى على الورق (قوة " + LTR(String(Math.round(win ? powB : powU))) + " مقابل " + LTR(String(Math.round(win ? powU : powB))) + ").");
+    } else if (margin === 1) {
+      L.push(wName + " كسب بصعوبة " + LTR(wg + "-" + lg) + (stronger === wSide ? "، فوز منطقي للأقوى." : " في ماتش متكافئ."));
+    } else {
+      L.push(wName + " فاز " + LTR(wg + "-" + lg) + (stronger === wSide ? " وده منطقي بالنسبة لقوة التشكيلتين." : "."));
+    }
+    /* flow: first goal, comeback, late winner */
+    if (sc.length) {
+      const f = sc[0];
+      const fName = f.side === "u" ? uName : bName;
+      let line = "أول هدف جه في الدقيقة " + f.min + " عن طريق " + f.p + " (" + fName + ")";
+      let ru = 0, rb = 0, trailed = false, led = null;
+      for (const e of sc) { if (e.side === "u") ru++; else rb++; if (win ? rb > ru : ru > rb) trailed = true; }
+      if (!m.pens && trailed && margin >= 1) line += "، و" + wName + " رجع من التأخر وقلب النتيجة";
+      L.push(line + ".");
+      const last = sc[sc.length - 1];
+      if (!m.pens && last.min >= 85 && last.side === wSide && margin === 1) L.push("هدف الحسم جه متأخر في الدقيقة " + last.min + (last.add ? "+" + last.add : "") + " من " + last.p + ".");
+    } else L.push("ماتش مقفول من الاتنين وشباك الاتنين ما اتهزتش.");
+    /* hat-trick / star performer */
+    const tally = {};
+    sc.forEach(e => { tally[e.side + "|" + e.p] = (tally[e.side + "|" + e.p] || 0) + 1; });
+    const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    if (best && best[1] >= 3) L.push(best[0].split("|")[1] + " سجل هاتريك وخطف الأضواء.");
+    /* goalkeeper */
+    const gkSide = (m.gu === 0 || m.gb === 0) ? (m.gu === 0 ? "b" : "u") : "";
+    const sv = m.events.filter(e => e.t === "save");
+    const gkW = sv.length >= 3 ? sv.filter(e => e.gk).reduce((o, e) => (o[e.gk] = (o[e.gk] || 0) + 1, o), {}) : null;
+    if (gkW) { const g = Object.entries(gkW).sort((a, b) => b[1] - a[1])[0]; if (g && g[1] >= 3) L.push("الحارس " + g[0] + " تصدى لـ" + g[1] + " فرص خطيرة."); }
+    else if (gkSide) L.push("الشباك فضلت نضيفة عند " + (gkSide === "u" ? uName : bName) + ".");
+    /* red card */
+    if (redU || redB) {
+      const rs = redU ? "u" : "b", rm = redU || redB;
+      const re = m.events.find(e => e.t === "red");
+      L.push("الطرد في الدقيقة " + rm + " (" + (re ? re.p : "") + ") غيّر شكل الماتش على " + (rs === "u" ? uName : bName) + ".");
+    }
+    /* tactical reason: the biggest line advantage of the winner */
+    const names = { GK: "حراسة المرمى", DEF: "الدفاع", MID: "الوسط", FWD: "الهجوم" };
+    let bestLine = null, bestD = 0;
+    for (const k of ["GK", "DEF", "MID", "FWD"]) {
+      const d = wn.lines[k] - ln.lines[k];
+      if (d > bestD) { bestD = d; bestLine = k; }
+    }
+    if (bestLine && bestD >= 3) L.push("الفرق الأكبر كان في " + names[bestLine] + ": متوسط " + wn.lines[bestLine] + " مقابل " + ln.lines[bestLine] + ".");
+    else if (!m.pens && !upset && stronger === wSide) L.push("التشكيلة الأقوى (" + wn.avg + " مقابل " + ln.avg + ") كسبت.");
+    if (m.stats.poss[0] >= 58 || m.stats.poss[1] >= 58) {
+      const pn = m.stats.poss[0] >= 58 ? uName : bName, pv = Math.max(m.stats.poss[0], m.stats.poss[1]);
+      L.push(pn + " سيطر على الكورة بنسبة " + pv + "%.");
+    }
+    return L;
+  }
+
+
+  /* the same match seen from the other side (LAN guest): every u/b swaps and the story is rebuilt for him */
+  function flipMatch(m) {
+    const fs = x => x === "u" ? "b" : x === "b" ? "u" : x;
+    const sw = a => [a[1], a[0]];
+    const f = Object.assign({}, m);
+    f.gu = m.gb; f.gb = m.gu;
+    f.result = m.result === "win" ? "loss" : m.result === "loss" ? "win" : m.result;
+    f.pens = m.pens ? { u: m.pens.b, b: m.pens.u, kicks: m.pens.kicks.map(k => ({ side: fs(k.side), p: k.p, ok: k.ok })) } : null;
+    f.events = (m.events || []).map(ev => Object.assign({}, ev, { side: fs(ev.side) }));
+    f.uScorers = m.bScorers; f.bScorers = m.uScorers;
+    f.uAssists = m.bAssists; f.bAssists = m.uAssists;
+    if (m.stats) { f.stats = {}; for (const k in m.stats) f.stats[k] = sw(m.stats[k]); }
+    if (m.ratings) f.ratings = { u: m.ratings.b, b: m.ratings.u };
+    if (m.strength) f.strength = { u: m.strength.b, b: m.strength.u };
+    if (m.momInfo) f.momInfo = Object.assign({}, m.momInfo, { side: fs(m.momInfo.side) });
+    if (m.names) f.names = { u: m.names.b, b: m.names.u };
+    if (m.redMin) f.redMin = sw(m.redMin);
+    if (m.strength && f.names) f.story = buildStory(f, null, null, f.names.u, f.names.b, f.redMin ? f.redMin[0] : 0, f.redMin ? f.redMin[1] : 0);
+    return f;
+  }
+
+  /* complete a squad to 11: prefer leftover pool of needed position, else youth 70 */
+  function fillSquad(owned, poolLeft) {
+    const squad = owned.slice();
+    const used = new Set(owned.map(p => p.n));
+    for (const pos of ["GK", "DEF", "MID", "FWD"]) {
+      while ((countsOf(squad)[pos] || 0) < NEED[pos]) {
+        const ci = poolLeft.findIndex(p => p.pos === pos && !used.has(p.n));
+        if (ci >= 0) { const cand = poolLeft.splice(ci, 1)[0]; used.add(cand.n); squad.push(cand); }
+        else squad.push({ n: "ناشئ (" + POS_LABEL[pos] + ")", r: 70, pos, t: "الناشئين" });
+      }
+    }
+    return squad;
+  }
+
+  function buildPlayers(teams) {
+    const out = [];
+    for (const team in teams) {
+      const groups = teams[team][1];
+      for (const [gLabel, arr] of groups) {
+        const pos = POS_GROUP[gLabel];
+        for (const [n, r] of arr) out.push({ n, r, pos, t: team });
+      }
+    }
+    return out;
+  }
+
+  return {
+    auctionOrder,
+    POS_LABEL, NEED, DEFAULT_NEED, setNeed, SQUAD_SIZE, BUDGET,
+    tierOf, tierColor, shuffle, ri, pick,
+    countsOf, needsPos, slotsLeft, valueOf, reserveOf, botMaxBid, sweepMult, pickStyle, STYLES, tune,
+    avgRating, simMatch, flipMatch, fillSquad, buildPlayers, fmtScorers
+  };
+});
+</script>

@@ -1,0 +1,1567 @@
+<script>/* =====================================================================
+   دور عربيتك - Egyptian road racer inside Kira Games
+   Canvas pseudo-2.5D, 3 lanes, traffic, horn, nitro, radars, hearts.
+   Separate economy: جنيه (mezo_cars.money). Level from total km.
+   Zero external assets: all drawing via canvas, sounds via WebAudio.
+   ===================================================================== */
+window.CARS = (() => {
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+      return this;
+    };
+  }
+  const $ = id => document.getElementById(id);
+  const M = () => window.MEZO; /* bridge: show, toast, snd, coins, name */
+
+  /* ---------- persistent state ---------- */
+  const DEF = {
+    money: 500, km: 0, plate: "", plateOwned: false, color: "#c0392b",
+    owned: { yoma: true, tuktuk: false, lancer: false, microbus: false },
+    sel: "yoma",
+    upg: { motor: 0, nitro: 0, brakes: 0, gearbox: 0, bumper: 0 },
+    horns: { beep: true, tit: false },
+    horn: "beep",
+    stages: {}, /* id -> medal 1..3 + best time */
+    dailyDay: "", dailyDone: false,
+    missionsDay: "", missions: null,
+    radio: { sel: "b0", selName: "", on: false }
+  };
+  let S;
+  try { S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem("mezo_cars") || "{}")); }
+  catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+  S.owned = Object.assign({}, DEF.owned, S.owned);
+  S.upg = Object.assign({}, DEF.upg, S.upg);
+  if (S.sel === "benz") S.sel = "yoma"; delete S.owned.benz;
+  S.horns = Object.assign({}, DEF.horns, S.horns);
+  S.stages = S.stages || {};
+  S.radio = Object.assign({}, DEF.radio, S.radio);
+  const save = () => localStorage.setItem("mezo_cars", JSON.stringify(S));
+  const PLATE_PRICE = 25000;
+  const plateText = () => S.plateOwned ? (S.plate || (localStorage.getItem("mezo_name") || "كيرا")) : "";
+
+  /* ---------- catalog ---------- */
+  const CARS = {
+    yoma: { name: "يومة", price: 0, max: 88, acc: 14, hand: 1.0, w: 0.3, h: 0.56, desc: "البداية الوفية" },
+    tros: { name: "تروسيكل", price: 1500, max: 60, acc: 15, hand: 1.1, wobble: true, w: 0.26, h: 0.44, desc: "رخيص وبيشق الزحمة" },
+    tuktuk: { name: "توكتوك", price: 3000, max: 68, acc: 16, hand: 1.15, wobble: true, w: 0.26, h: 0.44, desc: "هزاز بس بيضحك" },
+    hatch: { name: "هاتشباك", price: 6000, max: 100, acc: 18, hand: 1.1, w: 0.28, h: 0.52, desc: "صغيرة وخفيفة" },
+    lancer: { name: "لانسر", price: 10000, max: 132, acc: 22, hand: 1.25, w: 0.3, h: 0.55, desc: "ملاكي نص كم" },
+    family: { name: "سيدان العيلة", price: 14000, max: 118, acc: 19, hand: 1.05, w: 0.3, h: 0.56, desc: "مريحة وثابتة" },
+    van: { name: "فان", price: 17000, max: 108, acc: 15, hand: 0.9, w: 0.34, h: 0.62, desc: "شغل ونقل ركاب" },
+    suv: { name: "دفع رباعي", price: 20000, max: 126, acc: 20, hand: 1.2, w: 0.32, h: 0.58, desc: "بتاخد المطبات" },
+    pickup: { name: "ربع نقل", price: 24000, max: 114, acc: 17, hand: 0.95, w: 0.32, h: 0.6, desc: "للشغل التقيل" },
+    microbus: { name: "ميكروباص", price: 30000, max: 112, acc: 16, hand: 0.9, w: 0.34, h: 0.62, desc: "عربية الشغل - تفتح وضع الشيفت" },
+    coupe: { name: "كوبيه", price: 38000, max: 148, acc: 25, hand: 1.3, w: 0.3, h: 0.5, desc: "رياضية مريحة" },
+    muscle: { name: "ماسل", price: 46000, max: 158, acc: 27, hand: 1.1, w: 0.32, h: 0.52, desc: "قوة وصوت" },
+    classic: { name: "كلاسيك", price: 52000, max: 140, acc: 21, hand: 1.2, w: 0.3, h: 0.56, desc: "عربية الزمن الجميل" },
+    truck: { name: "تريلا", price: 60000, max: 165, acc: 20, hand: 1.1, heavy: true, w: 0.36, h: 0.66, desc: "تقيلة وثابتة، التصادم بيبطّئها أقل" },
+    merc: { name: "مرسيدس", price: 66000, max: 190, acc: 31, hand: 1.45, w: 0.3, h: 0.55, desc: "فخامة وثبات" },
+    bmw: { name: "بي إم دبليو", price: 72000, max: 195, acc: 32, hand: 1.5, w: 0.3, h: 0.54, desc: "تحكم ممتاز" },
+    rally: { name: "رالي", price: 84000, max: 200, acc: 34, hand: 1.7, w: 0.3, h: 0.54, desc: "أحسن تحكم في المنحنيات" },
+    gt: { name: "جي تي", price: 98000, max: 212, acc: 35, hand: 1.5, w: 0.31, h: 0.5, desc: "سفر سريع ومريح" },
+    lambo: { name: "لامبورجيني", price: 118000, max: 228, acc: 40, hand: 1.55, w: 0.32, h: 0.46, desc: "وحش الأسفلت" },
+    ferrari: { name: "فيراري", price: 140000, max: 240, acc: 42, hand: 1.6, w: 0.31, h: 0.47, desc: "السرعة الحمرا" },
+    hyper: { name: "هايبر كار", price: 170000, max: 255, acc: 48, hand: 1.75, w: 0.32, h: 0.44, desc: "الأسرع والأغلى" }
+  };
+  const UPG = {
+    motor:  { name: "موتور", desc: "سرعة قصوى وتسارع أعلى", prices: [4000, 8000, 15000], lvl: 2 },
+    nitro:  { name: "نيتروس تانك", desc: "النيترو يعدّي أكتر", prices: [3000, 6000, 12000], lvl: 2 },
+    brakes: { name: "فرامل وكاوتش", desc: "تحكم وفرملة أحسن", prices: [2500, 5000, 9000], lvl: 1 },
+    gearbox: { name: "علبة سرعات", desc: "تسارع أسرع من الوقفة", prices: [3500, 7000], lvl: 1 },
+    bumper: { name: "صدام قوي", desc: "التصادم بيبطّئك أقل", prices: [3000, 6000], lvl: 1 }
+  };
+  const HORNS = { beep: { name: "كلاكس عادي", price: 0 }, tit: { name: "كلاكس تيت تيت", price: 1500 } };
+  const COLORS_CAR = ["#c0392b", "#2980b9", "#27ae60", "#f39c12", "#8e44ad", "#ecf0f1", "#2c3e50"];
+
+  /* ---------- levels ---------- */
+  const lvlNeed = l => 20 + l * 10; /* km needed to pass level l */
+  function levelOf(km) {
+    let l = 0, left = km;
+    while (left >= lvlNeed(l)) { left -= lvlNeed(l); l++; }
+    return { lvl: l, into: Math.floor(left), need: lvlNeed(l) };
+  }
+
+  /* ---------- stages (سابق الزمن - جنوب لشمال) ---------- */
+  const STAGES = [
+    { id: "s1", from: "إدفو", to: "أسوان", km: 12 },
+    { id: "s2", from: "الأقصر", to: "إدفو", km: 18 },
+    { id: "s3", from: "قنا", to: "الأقصر", km: 14 },
+    { id: "s4", from: "أسيوط", to: "قنا", km: 24 },
+    { id: "s5", from: "المنيا", to: "أسيوط", km: 16 },
+    { id: "s6", from: "بني سويف", to: "المنيا", km: 20 },
+    { id: "s7", from: "الجيزة", to: "بني سويف", km: 15 },
+    { id: "s8", from: "القاهرة", to: "الجيزة", km: 9 },
+    { id: "s9", from: "كفر الدوار", to: "الإسكندرية", km: 22 }
+  ];
+  const KM_SCALE = 20; /* arcade km: 1 km at 100 km/h takes 18s */
+  const medalTimes = km => [115, 90, 65].map(v => km / v * 3600 / KM_SCALE); /* gold silver bronze seconds */
+  const MEDAL_PAY = [500, 300, 150];
+  const fmtTime = s => { const m = Math.floor(s / 60), ss = (s % 60).toFixed(1).padStart(4, "0"); return m + ":" + ss; };
+
+  /* ---------- time of day + traffic ---------- */
+  const TIMES = {
+    sabah:  { name: "صبح", sky: ["#ffd9a0", "#fff3d6"], road: "#52525a", line: "#ffe9a8", amb: 1 },
+    dohr:   { name: "ضهر", sky: ["#a9d2e8", "#eef5f4"], road: "#4e4e57", line: "#ffffff", amb: 1 },
+    ghorob: { name: "غروب", sky: ["#ff9d5c", "#ffd7ad"], road: "#4a4650", line: "#ffd9a8", amb: 0.95 },
+    maghreb:{ name: "مغرب", sky: ["#7a4b8f", "#e08a6d"], road: "#3d3a46", line: "#d9c9a8", amb: 0.85 },
+    leil:   { name: "ليل", sky: ["#0b1030", "#1b2350"], road: "#2c2c34", line: "#8a8a95", amb: 0.55, night: true },
+    disco:  { name: "ديسكو ليل", sky: ["#12041f", "#2a0a44"], road: "#241b30", line: "#ff4dd8", amb: 0.6, night: true, neon: true }
+  };
+  const TRAFFIC = { hady: { name: "هادي 🍃", gap: 1.7 }, zahma: { name: "زحمة 🚗", gap: 0.95 }, mad3aka: { name: "مدعكة 🥵", gap: 0.55 } };
+
+  /* ---------- road events ---------- */
+  const CEVENTS = [
+    { id: "wedding", name: "زحمة الفرح! 🎉", desc: "عربيات الفرح سدت الطريق - عدّي بسلام وخد 250", dur: 12, weight: 10 },
+    { id: "night",   name: "كمين الليل 🌙",  desc: "بطّي قبل الكمين - 200 لو عديت صح", dur: 0, weight: 9 },
+    { id: "day",     name: "كمين النهار ☀️", desc: "بطّي قبل الكمين - 200 لو عديت صح", dur: 0, weight: 9 },
+    { id: "tipper", name: "راكب كريم 💵", desc: "كل تجاوز قريب بيدفع 22 بدل 15", dur: 14, weight: 7 },
+    { id: "coupon",  name: "كوبون مضاعف 💰", desc: "كل تجاوز قريب بيدفع الضعف", dur: 10, weight: 8 }
+  ];
+  const SIGNS = ["المنصورة 40", "طنطا 25", "بنها 12", "شبرا الخيمة 8", "الجيزة 5", "العاشر 30", "دمياط 55", "كفر الشيخ 35", "الزقازيق 20", "المحلة 28"];
+
+  /* ---------- sounds ---------- */
+  function snd(k) {
+    const s = M().snd; if (!s) return;
+    if (k === "coin") { s(988, 0.07, "triangle", 0.08); s(1319, 0.12, "triangle", 0.08, 0.07); }
+    else if (k === "buy") { s(523, 0.1, "sine", 0.08); s(784, 0.16, "sine", 0.08, 0.1); }
+    else if (k === "crash") { s(140, 0.3, "sawtooth", 0.09, 0, 60); s(90, 0.4, "square", 0.07, 0.05, 40); }
+    else if (k === "horn") { s(440, 0.18, "square", 0.07); s(440, 0.15, "square", 0.07, 0.22); }
+    else if (k === "horntit") { s(660, 0.09, "square", 0.06); s(660, 0.09, "square", 0.06, 0.13); }
+    else if (k === "nitro") s(180, 0.5, "sawtooth", 0.05, 0, 480);
+    else if (k === "radar") { s(1200, 0.1, "sine", 0.1); s(1200, 0.1, "sine", 0.1, 0.16); }
+    else if (k === "medal") { s(523, 0.1, "sine", 0.09); s(659, 0.1, "sine", 0.09, 0.1); s(784, 0.2, "sine", 0.09, 0.2); }
+    else if (k === "over") { s(330, 0.2, "sawtooth", 0.07); s(220, 0.3, "sawtooth", 0.07, 0.18); }
+    else if (k === "pick") s(700, 0.06, "sine", 0.06);
+    else if (k === "drop") { s(700, 0.06, "sine", 0.07); s(940, 0.1, "sine", 0.07, 0.08); }
+  }
+
+  /* ---------- راديو كيرا (مكتبة مشتركة مع فول وطعمية: mezo_songs + mezo_fw_db) ---------- */
+  const RADIO_TRACKS = [
+    { id: "b0", name: "🎺 مزمار البلدي", bpm: 96, wave: "sawtooth", vib: 6, root: 220, drum: "D..T.DT.", mel: [0,1,4,5,4,1,0,null, 7,5,4,1,4,5,4,null] },
+    { id: "b1", name: "🪕 طقّة قديمة", bpm: 116, wave: "triangle", vib: 0, root: 196, drum: "D.TD..T.", mel: [0,null,2,3, 7,null,3,2, 0,null,3,2, 1,2,1,0] },
+    { id: "b2", name: "🥁 شعبي جامد", bpm: 136, wave: "square", vib: 0, root: 233, drum: "D.TTD.TT", mel: [0,0,3,0,5,0,3,2, 0,0,3,5,7,5,3,2] },
+    { id: "b3", name: "🌙 بالليل الهادي", bpm: 72, wave: "sine", vib: 0, root: 174, drum: "D....T..", mel: [0,null,null,3, null,null,5,null, 7,null,5,3, 2,null,null,null] }
+  ];
+  const dg = m => { try { window.MEZO_DIAG && MEZO_DIAG.add("راديو: " + m); } catch (e) {} };
+  const RA = { ctx: null, timer: null, step: 0, nextT: 0, out: null, audio: null, url: null, noise: null, playingSel: null };
+  let inRun = false;
+
+  /* نفس مفاتيح تخزين فول وطعمية بالظبط عشان المشتريات تتشارك في الاتجاهين */
+  const sgOwn = () => { try { return JSON.parse(localStorage.getItem("mezo_songs") || "{}"); } catch (e) { return {}; } };
+  const sgSet = o => localStorage.setItem("mezo_songs", JSON.stringify(o));
+  function sgIdb() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error("no-idb"));
+      const r = indexedDB.open("mezo_fw_db", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("blobs");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  function sgPut(key, blob) { return sgIdb().then(db => new Promise((res, rej) => { const tx = db.transaction("blobs", "readwrite"); tx.objectStore("blobs").put(blob, key); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); })); }
+  function sgGet(key) { return sgIdb().then(db => new Promise((res, rej) => { const rq = db.transaction("blobs").objectStore("blobs").get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); })); }
+
+  function raEnsure() {
+    if (!RA.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      RA.ctx = new AC(); dg("ctx اتعمل state=" + RA.ctx.state);
+      RA.out = RA.ctx.createGain(); RA.out.gain.value = (localStorage.getItem("mezo_sound") === "0") ? 0 : 0.7; RA.out.connect(RA.ctx.destination);
+      const len = Math.floor(RA.ctx.sampleRate * 0.1), buf = RA.ctx.createBuffer(1, len, RA.ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      RA.noise = buf;
+    }
+    if (RA.ctx.state === "suspended") { try { RA.ctx.resume(); } catch (e) {} }
+    return true;
+  }
+  /* بعد ما الراديو يبدأ: اتأكد إن الصوت بيطلع فعلًا، ولو لأ قول السبب بدل ما يبان شغال وهو ساكت */
+  function raVerify() {
+    setTimeout(() => {
+      let why = "";
+      if (localStorage.getItem("mezo_sound") === "0") { applyMute(); }
+      else { /* v37: وضع الرنة مش سبب نسكّت بيه */ }
+      if (!why && RA.ctx && RA.ctx.state !== "running") {
+        try { RA.ctx.resume(); } catch (e) {}
+        setTimeout(() => { if (RA.ctx && RA.ctx.state !== "running" && S.radio.on) M().toast("الصوت مش بيشتغل - المتصفح/النظام مانعه. اضغط المحطة تاني أو ارفع صوت الوسائط 🔊"); }, 700);
+        return;
+      }
+      if (why && S.radio.on) M().toast(why);
+    }, 500);
+  }
+  function raNote(t, f, wave, dur, vib) {
+    const o = RA.ctx.createOscillator(), g = RA.ctx.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f, t);
+    if (vib) { const l = RA.ctx.createOscillator(), lg = RA.ctx.createGain(); l.frequency.value = 5.5; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.1); }
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(RA.out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function raDrum(t, ch) {
+    if (ch === "D") { const o = RA.ctx.createOscillator(), g = RA.ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g); g.connect(RA.out); o.start(t); o.stop(t + 0.16); }
+    else if (ch === "T") { const s = RA.ctx.createBufferSource(), g = RA.ctx.createGain(), f = RA.ctx.createBiquadFilter(); s.buffer = RA.noise; f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 1.2; g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07); s.connect(f); f.connect(g); g.connect(RA.out); s.start(t); }
+  }
+  function raSched(tr) {
+    if (RA.ctx.state !== "running") {
+      try { RA.ctx.resume(); } catch (e) {}
+      RA.nextT = RA.ctx.currentTime + 0.06;
+      return;
+    }
+    if (RA.nextT < RA.ctx.currentTime - 0.3) RA.nextT = RA.ctx.currentTime + 0.06;
+    const stepDur = 30 / tr.bpm;
+    while (RA.nextT < RA.ctx.currentTime + 0.25) {
+      const i = RA.step;
+      const s = tr.mel[i % tr.mel.length];
+      if (s !== null) raNote(RA.nextT, tr.root * Math.pow(2, s / 12), tr.wave, stepDur * (tr.wave === "sawtooth" ? 1.0 : 0.9), tr.vib);
+      raDrum(RA.nextT, tr.drum[i % tr.drum.length]);
+      RA.step++; RA.nextT += stepDur;
+    }
+  }
+  function raSilence() {
+    if (RA.timer) { clearInterval(RA.timer); RA.timer = null; }
+    if (RA.audio) { try { RA.audio.pause(); } catch (e) {} RA.audio = null; }
+    if (RA.url) { try { URL.revokeObjectURL(RA.url); } catch (e) {} RA.url = null; }
+    RA.playingSel = null;
+  }
+  function raStartAudio(url, sel, revoke) {
+    if (!raEnsure()) { M().toast("المتصفح مش بيدعم الصوت هنا 😕"); return; }
+    raSilence();
+    RA.url = revoke ? url : null;
+    RA.audio = new Audio(url); RA.audio.loop = true; RA.audio.volume = 0.5; RA.audio.muted = localStorage.getItem("mezo_sound") === "0";
+    RA.audio.onerror = () => { dg("audio element error code=" + (RA.audio && RA.audio.error ? RA.audio.error.code : "?")); M().toast("الأغنية دي ما اتحمّلتش - الملف تالف أو مش مدعوم"); };
+    RA.audio.play().then(() => dg("audio play OK " + sel)).catch(e => { dg("audio play رُفض: " + (e && e.name) + " " + (e && e.message)); M().toast("الأغنية مش شغالة - اضغط تاني أو ارفع صوت الوسائط 🔊"); });
+    RA.playingSel = sel; S.radio.sel = sel; S.radio.on = true; save(); updateRadioChip();
+    renderRadio();
+  }
+  function radioName(sel) {
+    if (!sel) return "";
+    const t = RADIO_TRACKS.find(x => x.id === sel);
+    if (t) return t.name;
+    if (sel.indexOf("k:") === 0 && window.FW && FW._songs) { const d = FW._songs().find(x => x.id === sel.slice(2)); if (d) return "🎵 " + d.name + (d.sub ? " - " + d.sub : ""); }
+    return S.radio.selName || "أغنيتك 🎵";
+  }
+  function radioPlay(sel) {
+    raSilence();
+    if (window.FW && FW._stopSong) { try { FW._stopSong(); } catch (e) {} }
+    if (sel.indexOf("k:") === 0) {
+      const def = (window.FW && FW._songs ? FW._songs() : []).find(x => x.id === sel.slice(2));
+      if (!def || !def.src) return;
+      FW._songUrl(def).then(u => raStartAudio(u, sel, false)).catch(() => M().toast("مش قادر أحضّر الأغنية دي"));
+      return;
+    }
+    if (sel.indexOf("c:") === 0) {
+      sgGet("song" + sel.slice(2)).then(b => { if (b) raStartAudio(URL.createObjectURL(b), sel, true); }).catch(() => M().toast("الأغنية دي مش موجودة"));
+      return;
+    }
+    if (!raEnsure()) { M().toast("المتصفح مش بيدعم الصوت هنا 😕"); return; }
+    const tr = RADIO_TRACKS.find(x => x.id === sel); if (!tr) return;
+    RA.step = 0; RA.nextT = RA.ctx.currentTime + 0.06;
+    RA.timer = setInterval(() => raSched(tr), 80);
+    RA.playingSel = sel; S.radio.sel = sel; S.radio.on = true; save(); updateRadioChip();
+    renderRadio();
+    raVerify();
+  }
+  function radioPick(sel, name) {
+    if (localStorage.getItem("mezo_sound") === "0") { localStorage.setItem("mezo_sound", "1"); try { applyMute(); var sb = document.getElementById("soundBtn"); if (sb) sb.textContent = "🔊"; } catch (e) {} }
+    S.radio.selName = name || "";
+    radioPlay(sel);
+    snd("pick");
+  }
+  function applyMute() {
+    const m = localStorage.getItem("mezo_sound") === "0";
+    try { if (RA.out) RA.out.gain.value = m ? 0 : 0.7; } catch (e) {}
+    try { if (RA.audio) RA.audio.muted = m; } catch (e) {}
+  }
+  function radioStop() { raSilence(); S.radio.on = false; save(); updateRadioChip(); }
+  function radioRecover() {
+    if (!S.radio.on) return;
+    const sel = S.radio.sel || "b0";
+    if (RA.audio) {
+      /* ملف/كاسيت: كمّل التشغيل، ولو الموبايل منعه قول كده */
+      try { if (RA.ctx && RA.ctx.state !== "running") RA.ctx.resume(); } catch (e) {}
+      const pr = RA.audio.play();
+      if (pr && pr.catch) pr.catch(() => M().toast("الراديو وقف لما خرجت - اضغط المحطة تاني 🔊"));
+      return;
+    }
+    if (RA.timer && RA.ctx) { try { RA.ctx.resume(); } catch (e) {} RA.nextT = RA.ctx.currentTime + 0.06; raVerify(); return; }
+    radioPlay(sel);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) radioRecover(); });
+  window.addEventListener("focus", radioRecover);
+  const _prevResume = window.onAppResume;
+  window.onAppResume = function () { try { if (typeof _prevResume === "function") _prevResume(); } catch (e) {} radioRecover(); };
+  function radioResume() { if (S.radio.on && !RA.playingSel) radioPlay(S.radio.sel || "b0"); }
+
+  function radioAddTest(name) {
+    const own = sgOwn(); own.custom = own.custom || [];
+    const ci = own.custom.length;
+    const blob = new Blob([new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0])], { type: "audio/mpeg" });
+    return sgPut("song" + ci, blob).then(() => { own.custom.push({ name }); sgSet(own); return ci; });
+  }
+  function radioDel(ci) {
+    const own = sgOwn();
+    if (own.custom && own.custom[ci]) { own.custom[ci] = null; sgSet(own); }
+    if (S.radio.sel === "c:" + ci) radioStop();
+  }
+
+  function updateRadioChip() {
+    const chip = $("carsRadioChip"); if (!chip) return;
+    if (inRun) {
+      chip.style.display = "flex";
+      $("carsRadioChipName").textContent = S.radio.sel && RA.playingSel ? radioName(S.radio.sel) : "اختار أغنية";
+      chip.querySelector(".cars-rchip-ic").textContent = RA.playingSel ? "🔊" : "🎵";
+    } else { chip.style.display = "none"; raceSheetClose(); }
+    if (raceSheetOpen()) raceSheetRender();
+  }
+  /* ---- v37: تحكم في الصوت وإنت سايق: بيتفتح فوق السباق من غير ما تخرج ---- */
+  const raceSheetOpen = () => { const e = $("carsRaceAudio"); return !!(e && e.style.display === "block"); };
+  function raceSheetClose() { const e = $("carsRaceAudio"); if (e) e.style.display = "none"; }
+  function raceSheetRender() {
+    const e = $("carsRaceAudio"); if (!e) return;
+    const own = sgOwn();
+    const defs = (window.FW && FW._songs ? FW._songs() : []).filter(d => d.id !== "custom" && own[d.id]);
+    const rows = RADIO_TRACKS.map(t => [t.id, t.name]).concat(defs.map(d => ["k:" + d.id, "🎵 " + d.name])).concat((own.custom || []).map((c, ci) => c ? ["c:" + ci, "🎵 " + c.name] : null).filter(Boolean));
+    const snd = localStorage.getItem("mezo_sound") !== "0";
+    e.innerHTML = "<div class='cra-head'><b>🎧 الصوت</b><span><button id='craMute'>" + (snd ? "🔊" : "🔇") + "</button><button id='craStop'>⏹</button><button id='craX'>✕</button></span></div><div class='cra-list'>" +
+      rows.map(r => { const on = S.radio.on && S.radio.sel === r[0] && RA.playingSel; return "<button class='cra-row" + (on ? " on" : "") + "' data-rs='" + r[0] + "' data-rn=\"" + r[1].replace(/"/g, "") + "\"><span>" + r[1] + "</span><span>" + (on ? "🔊" : "▶️") + "</span></button>"; }).join("") + "</div>";
+    e.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { radioPick(b.getAttribute("data-rs"), b.getAttribute("data-rn")); });
+    $("craX").onclick = raceSheetClose;
+    $("craStop").onclick = () => { radioStop(); };
+    $("craMute").onclick = () => { if (window.MEZO && MEZO.toggleSound) MEZO.toggleSound(); raceSheetRender(); };
+  }
+  function raceSheetToggle() {
+    const chip = $("carsRadioChip"); if (!chip) return;
+    let e = $("carsRaceAudio");
+    if (!e) { e = document.createElement("div"); e.id = "carsRaceAudio"; e.className = "cars-raceaudio"; chip.parentElement.appendChild(e); }
+    if (raceSheetOpen()) { raceSheetClose(); return; }
+    e.style.display = "block"; raceSheetRender();
+  }
+
+  function radioRow(sel, label, delCi) {
+    const on = S.radio.on && S.radio.sel === sel;
+    let h = "<button class='cars-radio-row" + (on ? " on" : "") + "' data-rsel='" + sel + "' data-rname=\"" + label.replace(/"/g, "") + "\"><span>" + label + "</span><span class='cars-radio-eq'>" + (on ? "🔊" : "▶️") + "</span></button>";
+    if (delCi !== undefined) h = "<div class='cars-radio-wrap'>" + h + "<button class='cars-radio-del' data-del='" + delCi + "'>🗑️</button></div>";
+    return h;
+  }
+
+  function renderRadio() {
+    moneyBar();
+    const now = $("carsRadioNow");
+    now.innerHTML = S.radio.on
+      ? "<span>🎵 بيشتغل دلوقتي: <b>" + radioName(S.radio.sel) + "</b></span><button class='mbtn onedevice cars-radiostop' id='carsRadioStop'>⏸ وقّف</button>"
+      : "<span>الراديو مقفول.. اختار محطة ودُس 🎧</span>";
+    if (S.radio.on) $("carsRadioStop").onclick = () => { radioStop(); renderRadio(); };
+    /* محطات كيرا */
+    $("carsRadioList").innerHTML = RADIO_TRACKS.map(t => radioRow(t.id, t.name)).join("");
+    /* الكاسيتات المشتراة (مشتركة مع فول وطعمية) */
+    const own = sgOwn();
+    const defs = (window.FW && FW._songs ? FW._songs() : []).filter(d => d.id !== "custom" && own[d.id]);
+    $("carsRadioKaset").innerHTML = defs.length
+      ? defs.map(d => radioRow("k:" + d.id, "🎵 " + d.name + (d.sub ? " - " + d.sub : ""))).join("")
+      : "";
+    { const kl = $("carsRadioKaset"); if (kl) { kl.style.display = defs.length ? "" : "none"; if (kl.previousElementSibling) kl.previousElementSibling.style.display = defs.length ? "" : "none"; } }
+    /* أغاني المستخدم (مشتركة برضه) */
+    const cust = own.custom || [];
+    $("carsRadioMine").innerHTML = cust.some(c => c)
+      ? cust.map((c, ci) => c ? radioRow("c:" + ci, "🎵 " + c.name, ci) : "").join("")
+      : "<div class='cars-radiodim'>لسه مفيش أغاني عندك - ضيف أول واحدة 👇</div>";
+    document.querySelectorAll("#carsRadio [data-rsel]").forEach(b => b.onclick = () => { radioPick(b.getAttribute("data-rsel"), b.getAttribute("data-rname")); });
+    $("carsRadioMine").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+      radioDel(+b.getAttribute("data-del")); M().toast("اتمسحت 🗑️"); renderRadio();
+    });
+    const up = $("carsRadioUpWrap");
+    if (!own.customBought) {
+      up.innerHTML = "<button class='mbtn play cars-gobtn' id='carsRadioGoStore'>🎵 افتح إضافة أغانيك من المتجر - 500 <i class='kcoin'></i></button><div class='cars-sethint'>بتتفتح من المتجر بكوين كيرا وأي أغنية تضيفها هتلاقيها هنا وفي فول وطعمية</div>";
+      $("carsRadioGoStore").onclick = () => { M().show("store"); if (window.FW) FW.renderMainStore(); };
+    } else {
+      up.innerHTML = "<button class='mbtn play cars-gobtn' id='carsRadioAdd'>➕ أضف أغنية من جهازك</button>";
+      $("carsRadioAdd").onclick = () => $("carsRadioFile").click();
+    }
+  }
+
+  /* ---------- car stats with upgrades ---------- */
+  function stats() {
+    const c = CARS[S.sel];
+    return {
+      max: c.max * (1 + S.upg.motor * 0.08),
+      acc: c.acc * (1 + S.upg.motor * 0.10 + S.upg.gearbox * 0.12),
+      hand: c.hand * (1 + S.upg.brakes * 0.12),
+      brake: 34 * (1 + S.upg.brakes * 0.25),
+      nitroMax: 2.2 * (1 + S.upg.nitro * 0.45),
+      wobble: !!c.wobble
+    };
+  }
+
+  /* =====================================================================
+     MENUS (DOM)
+     ===================================================================== */
+  function moneyBar() {
+    const t = S.money.toLocaleString("en-US") + " ج";
+    $("carsMoney").textContent = t;
+    document.querySelectorAll(".cars-money-mirror").forEach(el => { el.textContent = t; });
+    const L = levelOf(S.km);
+    $("carsLevel").textContent = "ليفل " + L.lvl + " - فاضل " + (L.need - L.into) + " كم";
+  }
+  function open() { boot(); renderHome(); M().show("carsHome"); }
+
+  function renderHome() {
+    moneyBar();
+    /* daily challenge */
+    const today = new Date().toISOString().slice(0, 10);
+    if (S.dailyDay !== today) { S.dailyDay = today; S.dailyDone = false; save(); }
+    const st = STAGES[today.charCodeAt(9) % STAGES.length];
+    $("carsDaily").innerHTML = S.dailyDone
+      ? "✅ تحدي النهارده اتعمل"
+      : "🔥 تحدي النهارده: «" + st.from + " ← " + st.to + "» هدية <b>+800 ج</b>";
+    /* missions */
+    renderMissions();
+  }
+
+  /* وردية missions (daily set of 3) */
+  const MISSION_POOL = [
+    { id: "km8", t: "اقطع 8 كم في وردية", pay: 400, kind: "km", need: 8 },
+    { id: "km15", t: "اقطع 15 كم في وردية", pay: 700, kind: "km", need: 15 },
+    { id: "near5", t: "5 تجاوزات قريبة", pay: 350, kind: "near", need: 5 },
+    { id: "clean60", t: "60 ثانية من غير خبطة", pay: 300, kind: "clean", need: 60 },
+    { id: "ride3", t: "وصّل 3 ركاب (ميكروباص)", pay: 600, kind: "ride", need: 3, needBus: true },
+    { id: "nitro5", t: "استخدم النيترو 5 مرات", pay: 250, kind: "nitro", need: 5 }
+  ];
+  function renderMissions() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (S.missionsDay !== today || !S.missions) {
+      const pool = MISSION_POOL.filter(m => !m.needBus || S.owned.microbus);
+      const picks = [];
+      while (picks.length < 3 && pool.length) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      S.missionsDay = today;
+      S.missions = picks.map(m => ({ id: m.id, done: false }));
+      save();
+    }
+    $("carsMissions").innerHTML = S.missions.map(ms => {
+      const m = MISSION_POOL.find(x => x.id === ms.id);
+      return '<div class="cars-mission' + (ms.done ? " done" : "") + '">' + (ms.done ? "✅ " : "🎯 ") + m.t + ' <b>+' + m.pay + " ج</b></div>";
+    }).join("");
+  }
+
+  /* ---------- تبديل الكوينز بجنيه دور عربيتك ---------- */
+  const EXCH_PACKS = [100, 300, 500]; /* 1 كوين = 10 جنيه */
+  let exchArm = 0, exchArmT = null;
+  function renderExch() {
+    const el = $("carsExch"); if (!el) return;
+    const coins = M().coins();
+    el.innerHTML = "<div class='cars-exch-t'>🔄 بدّل كوين كيرا بفلوس عربيتك <span class='cars-exch-bal'>معاك " + coins.toLocaleString("en-US") + " <i class='kcoin'></i></span></div>" +
+      "<div class='cars-exchrow'>" + EXCH_PACKS.map(p =>
+        p === exchArm
+          ? "<button class='cars-exchbtn arm' data-pack='" + p + "'>متأكد؟<b>دوس تاني ✅</b></button>"
+          : "<button class='cars-exchbtn" + (coins < p ? " off" : "") + "' data-pack='" + p + "'>" + p.toLocaleString("en-US") + " <i class='kcoin'></i><b>" + (p * 10).toLocaleString("en-US") + " ج</b></button>").join("") + "</div>";
+    el.querySelectorAll("[data-pack]").forEach(b => b.onclick = () => exchTap(+b.getAttribute("data-pack")));
+  }
+  function exchTap(p) {
+    if (M().coins() < p) { M().toast("كوين كيرا مش كفاية - اجمع من الألعاب"); return; }
+    if (exchArm === p) {
+      clearTimeout(exchArmT); exchArm = 0;
+      if (exchRun(p)) { renderExch(); moneyBar(); }
+    } else {
+      exchArm = p; renderExch();
+      clearTimeout(exchArmT); exchArmT = setTimeout(() => { exchArm = 0; renderExch(); }, 3000);
+    }
+  }
+  function exchRun(p) {
+    if (M().coins() < p) return false;
+    M().coins(M().coins() - p);
+    S.money += p * 10; save();
+    snd("coin"); M().toast("اتبدلت! +" + (p * 10).toLocaleString("en-US") + " ج في دور عربيتك 🚗💨");
+    return true;
+  }
+
+  /* ---------- garage ---------- */
+  function renderGarage() {
+    moneyBar();
+    const L = levelOf(S.km);
+    /* أقرب عربية للشراء (أرخص واحدة مش معاك) - زي كارت «الأقرب» في المرجع */
+    let nearId = null, nearPrice = 1e18;
+    Object.entries(CARS).forEach(([id, c]) => { if (!S.owned[id] && c.price < nearPrice) { nearPrice = c.price; nearId = id; } });
+    $("carsGarageList").innerHTML = Object.entries(CARS).map(([id, c]) => {
+      const own = S.owned[id], sel = S.sel === id;
+      return '<div class="cars-car' + (own ? " own" : "") + (sel ? " sel" : "") + (id === nearId ? " near" : "") + '" data-car="' + id + '">' +
+        (own ? '<span class="cars-chip ok">✓</span>' : '<span class="cars-chip lock">🔒</span>') +
+        (id === nearId ? '<span class="cars-near">الأقرب</span>' : "") +
+        '<canvas class="cars-thumb" width="320" height="192" data-thumb="' + id + '"></canvas>' +
+        '<div class="cars-cname">' + c.name + '</div>' +
+        '<div class="cars-cdesc">' + c.desc + '</div>' +
+        '<div class="cars-cstats">⚡ سرعة ' + Math.round(c.max) + ' كم/س<br>🚀 تسارع ' + c.acc + ' &nbsp; 🎯 تحكم ' + c.hand.toFixed(2) + '</div>' +
+        (own
+          ? '<button class="mbtn ' + (sel ? "ai" : "play") + ' cars-cbtn" data-sel="' + id + '">' + (sel ? "✓ مختارة" : "اختارها") + "</button>"
+          : '<button class="mbtn play cars-cbtn" data-buy="' + id + '">' + c.price.toLocaleString("en-US") + " ج</button>") +
+        "</div>";
+    }).join("") +
+      '<div class="cars-car soon" data-soon="1"><span class="cars-chip lock">🔒</span>' +
+      '<canvas class="cars-thumb" width="320" height="192" data-soonthumb="1"></canvas>' +
+      '<div class="cars-cname">سيارة تسلا الطايرة</div>' +
+      '<div class="cars-cdesc">قريبًا سيارة تسلا اللي بتطير</div>' +
+      '<div class="cars-cstats">⚡ ؟؟؟ &nbsp; 🚀 ؟؟؟ &nbsp; 🎯 ؟؟؟</div>' +
+      '<button class="mbtn cars-cbtn" disabled>قريبًا</button></div>';
+    $("carsGarageList").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buyCar(b.getAttribute("data-buy")));
+    $("carsGarageList").querySelectorAll("[data-sel]").forEach(b => b.onclick = () => { S.sel = b.getAttribute("data-sel"); save(); snd("pick"); renderGarage(); });
+    drawThumbs(); drawSoonThumb();
+  }
+  function drawSoonThumb() {
+    const cv = document.querySelector("[data-soonthumb]"); if (!cv) return;
+    const c = cv.getContext("2d"), w = cv.width, h = cv.height;
+    const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#1b2a55"); bg.addColorStop(1, "#0f1730");
+    c.fillStyle = bg; c.beginPath(); c.roundRect(0, 0, w, h, 10); c.fill();
+    /* stars + city line */
+    c.fillStyle = "#e9edf7";
+    [[30, 24], [70, 48], [120, 18], [200, 30], [260, 20], [290, 56], [40, 90], [280, 100]].forEach(p => { c.fillRect(p[0], p[1], 2.5, 2.5); });
+    c.fillStyle = "#0a1226";
+    for (let x = 0, k = 0; x < w; x += 28, k++) { const bh = 24 + ((k * 37) % 30); c.fillRect(x, h - bh, 24, bh); }
+    /* body */
+    const cx = w / 2, cy = h * 0.5;
+    const bd = c.createLinearGradient(0, cy - 20, 0, cy + 24); bd.addColorStop(0, "#f2f4f8"); bd.addColorStop(1, "#aeb7c6");
+    c.fillStyle = bd; c.strokeStyle = "#0a1226"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(cx - 96, cy + 10); c.quadraticCurveTo(cx - 92, cy - 6, cx - 52, cy - 10); c.lineTo(cx + 52, cy - 10);
+    c.quadraticCurveTo(cx + 92, cy - 6, cx + 96, cy + 10); c.quadraticCurveTo(cx + 96, cy + 28, cx + 70, cy + 28); c.lineTo(cx - 70, cy + 28); c.quadraticCurveTo(cx - 96, cy + 28, cx - 96, cy + 10); c.closePath(); c.fill(); c.stroke();
+    /* canopy */
+    const gl = c.createLinearGradient(0, cy - 38, 0, cy - 8); gl.addColorStop(0, "#5ea8e8"); gl.addColorStop(1, "#2a5f9c");
+    c.fillStyle = gl; c.beginPath(); c.moveTo(cx - 44, cy - 10); c.quadraticCurveTo(cx - 34, cy - 38, cx, cy - 38); c.quadraticCurveTo(cx + 34, cy - 38, cx + 44, cy - 10); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 24, cy - 14); c.quadraticCurveTo(cx - 18, cy - 28, cx - 6, cy - 31); c.stroke();
+    /* gold stripe + lights */
+    c.fillStyle = "#d4af37"; c.fillRect(cx - 84, cy + 8, 168, 4);
+    c.fillStyle = "#fff4c2"; c.beginPath(); c.arc(cx - 84, cy + 16, 4, 0, 7); c.arc(cx + 84, cy + 16, 4, 0, 7); c.fill();
+    /* four rotors on arms */
+    [[-92, -22], [92, -22], [-62, -30], [62, -30]].forEach((r, i) => {
+      const x = cx + r[0], y = cy + r[1];
+      c.strokeStyle = "#0a1226"; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y + 8); c.lineTo(x < cx ? cx - 70 : cx + 70, cy + 4); c.stroke();
+      c.fillStyle = "#3a4668"; c.fillRect(x - 3, y, 6, 10);
+      c.fillStyle = "rgba(200,214,240,.55)"; c.beginPath(); c.ellipse(x, y - 2, i < 2 ? 30 : 22, 5, 0, 0, 7); c.fill();
+      c.strokeStyle = "#0a1226"; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - 2, i < 2 ? 30 : 22, 5, 0, 0, 7); c.stroke();
+    });
+    /* thrust jets */
+    c.fillStyle = "#6fd0ff"; [-50, 50].forEach(dx => { c.beginPath(); c.moveTo(cx + dx - 12, cy + 30); c.lineTo(cx + dx + 12, cy + 30); c.lineTo(cx + dx, cy + 52); c.closePath(); c.fill(); });
+    c.fillStyle = "#d4af37"; c.font = "700 28px Changa, Cairo, sans-serif"; c.textAlign = "center"; c.fillText("قريبًا", w / 2, h - 12);
+  }
+  function buyCar(id) {
+    const c = CARS[id];
+    if (S.money < c.price) return M().toast("مش معاك كفاية.. لف لف الأول 🚗");
+    S.money -= c.price; S.owned[id] = true; S.sel = id; save();
+    snd("buy"); M().toast("مبروك " + c.name + "! 🎉");
+    renderGarage();
+  }
+
+  /* ---------- workshop ---------- */
+  function renderWork() {
+    moneyBar();
+    const L = levelOf(S.km);
+    $("carsWorkList").innerHTML = Object.entries(UPG).map(([id, u]) => {
+      const lvl = S.upg[id], maxed = lvl >= u.prices.length, locked = L.lvl < u.lvl;
+      const pips = u.prices.map((_, i) => i < lvl ? "🟡" : "⚪").join("");
+      return '<div class="cars-upg">' +
+        '<div class="cars-uname">' + u.name + ' <span class="cars-pips">' + pips + "</span></div>" +
+        '<div class="cars-udesc">' + u.desc + "</div>" +
+        (maxed ? '<div class="cars-umax">أعلى مستوى ✓</div>'
+          : locked ? '<div class="cars-ulock">🔒 بتتفتح ليفل ' + u.lvl + "</div>"
+          : '<button class="mbtn play cars-ubtn" data-upg="' + id + '">رقّي - ' + u.prices[lvl].toLocaleString("en-US") + " ج</button>") +
+        "</div>";
+    }).join("");
+    $("carsWorkList").querySelectorAll("[data-upg]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-upg"), u = UPG[id], price = u.prices[S.upg[id]];
+      if (S.money < price) return M().toast("مش معاك كفاية 🛠️");
+      S.money -= price; S.upg[id]++; save(); snd("buy"); renderWork();
+    });
+  }
+
+  /* ---------- customization ---------- */
+  function renderCustom() {
+    moneyBar();
+    const pSec = $("carsPlateIn");
+    pSec.value = S.plateOwned ? (S.plate || plateText()) : "";
+    pSec.disabled = !S.plateOwned;
+    const pBtn = $("carsPlateSave");
+    if (!S.plateOwned) {
+      pBtn.textContent = "اشتري اللوحة - " + PLATE_PRICE.toLocaleString("en-US") + " ج";
+      pBtn.onclick = () => {
+        if (S.money < PLATE_PRICE) return M().toast("اللوحة بـ " + PLATE_PRICE.toLocaleString("en-US") + " ج.. اجمع الأول 🪪");
+        S.money -= PLATE_PRICE; S.plateOwned = true; save();
+        snd("buy"); M().toast("مبروك اللوحة! اكتب اسمك بقى 👑");
+        renderCustom();
+      };
+    } else {
+      pBtn.textContent = "اظبطها";
+      pBtn.onclick = savePlate;
+    }
+    $("carsColorRow").innerHTML = COLORS_CAR.map(c =>
+      '<button class="cars-color' + (S.color === c ? " on" : "") + '" style="background:' + c + '" data-color="' + c + '"></button>').join("");
+    $("carsColorRow").querySelectorAll("[data-color]").forEach(b => b.onclick = () => { S.color = b.getAttribute("data-color"); save(); snd("pick"); renderCustom(); drawThumbPreview(); });
+    $("carsHornRow").innerHTML = Object.entries(HORNS).map(([id, h]) => {
+      const own = S.horns[id], sel = S.horn === id;
+      return '<button class="mbtn ' + (sel ? "ai" : "play") + '" data-horn="' + id + '">' +
+        h.name + (own ? (sel ? " ✓" : "") : " - " + h.price.toLocaleString("en-US") + " ج") + "</button>";
+    }).join("");
+    $("carsHornRow").querySelectorAll("[data-horn]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-horn"), h = HORNS[id];
+      if (!S.horns[id]) {
+        if (S.money < h.price) return M().toast("مش معاك كفاية 📯");
+        S.money -= h.price; S.horns[id] = true; snd("buy");
+      }
+      S.horn = id; save();
+      id === "tit" ? snd("horntit") : snd("horn");
+      renderCustom();
+    });
+    drawThumbPreview();
+  }
+  function savePlate() {
+    if (!S.plateOwned) return;
+    S.plate = $("carsPlateIn").value.trim().slice(0, 12) || (localStorage.getItem("mezo_name") || "كيرا");
+    save(); snd("buy"); M().toast("اللوحة اتظبطت: " + S.plate + " 🪪"); drawThumbPreview();
+  }
+  function drawThumbPreview() {
+    const cv = $("carsPreview");
+    if (cv) { const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height); drawCar(ctx, S.sel, cv.width / 2, cv.height * 0.62, cv.width * 0.42, S.color, true); }
+  }
+  function drawThumbs() {
+    document.querySelectorAll("[data-thumb]").forEach(cv => {
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const id = cv.getAttribute("data-thumb");
+      /* كارت داكن بسبوت لايت زي المرجع */
+      const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+      bg.addColorStop(0, "#243049"); bg.addColorStop(1, "#151d2e");
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(0, 0, cv.width, cv.height, 10); ctx.fill();
+      const sp = ctx.createRadialGradient(cv.width / 2, cv.height * 0.42, 10, cv.width / 2, cv.height * 0.42, cv.width * 0.55);
+      sp.addColorStop(0, "rgba(125,155,205,.30)"); sp.addColorStop(1, "rgba(125,155,205,0)");
+      ctx.fillStyle = sp; ctx.fillRect(0, 0, cv.width, cv.height);
+      try {
+        const img = window.MEZO_CARPAINT.front(id, (id === S.sel && S.color) ? S.color : (DEFCOL[id] || "#999"));
+        /* احتواء محتوى كل عربية (حدود الرسمة) في الكارت من غير قص */
+        const B = { tuktuk: [50, 245, 180], tros: [50, 245, 180], microbus: [22, 228, 216], van: [22, 228, 216] }[id] || [44, 232, 252];
+        const ch = B[1] - B[0], cw = B[2];
+        const s = Math.min((cv.width * 0.92) / cw, (cv.height - 10) / ch);
+        const dw = img.width * s;
+        ctx.drawImage(img, (cv.width - dw) / 2, (cv.height - ch * s) / 2 - B[0] * s, dw, img.height * s);
+      } catch (e) { drawCar(ctx, id, cv.width / 2, cv.height * 0.6, cv.width * 0.4, null, true); }
+    });
+  }
+
+  /* ---------- setup bar (mode -> run config) ---------- */
+  let runCfg = { mode: "free", stage: null, time: "dohr", traffic: "zahma" };
+  function openSetup(mode) {
+    runCfg.mode = mode;
+    renderSetup();
+    M().show("carsSetup");
+  }
+  function renderSetup() {
+    moneyBar();
+    $("carsSetupTitle").textContent = runCfg.mode === "free" ? "بمزاجك - دائري حر" : runCfg.mode === "shift" ? "وردية" : "طالع فين؟ 🗺️";
+    const st = $("carsStages");
+    if (runCfg.mode === "race") {
+      st.style.display = "";
+      const done = STAGES.filter(s => S.stages[s.id]).length;
+      $("carsStagesProg").textContent = "خلّصت " + done + " من " + STAGES.length + " طرق";
+      const today = new Date().toISOString().slice(0, 10);
+      const dailyId = STAGES[today.charCodeAt(9) % STAGES.length].id;
+      $("carsStagesList").innerHTML = STAGES.map(s => {
+        const rec = S.stages[s.id], medals = medalTimes(s.km);
+        const chips = ["🥇", "🥈", "🥉"].map((m, i) => '<span class="' + (rec && rec.medal >= i + 1 ? "" : "off") + '">' + m + "</span>").join("");
+        return '<div class="cars-stage' + (runCfg.stage === s.id ? " sel" : "") + '" data-stage="' + s.id + '">' +
+          '<div class="cars-stname">' + s.from + " ← " + s.to + (s.id === dailyId && !S.dailyDone ? ' <span class="cars-dailyb">تحدي النهارده +800</span>' : "") + "</div>" +
+          '<div class="cars-stmeta">' + s.km + " كم · " + chips + '<span class="cars-stbest">' + (rec ? "أفضل زمن " + fmtTime(rec.best) : "🥇 " + fmtTime(medals[0])) + "</span></div>" +
+          "</div>";
+      }).join("");
+      $("carsStagesList").querySelectorAll("[data-stage]").forEach(b => b.onclick = () => { runCfg.stage = b.getAttribute("data-stage"); snd("pick"); renderSetup(); });
+      if (!runCfg.stage) runCfg.stage = STAGES[0].id;
+    } else st.style.display = "none";
+    /* bottom bar */
+    $("carsSetupCar").textContent = "🚗 " + CARS[S.sel].name;
+    $("carsTimeRow").innerHTML = Object.entries(TIMES).map(([id, t]) =>
+      '<button class="chip' + (runCfg.time === id ? " on" : "") + '" data-time="' + id + '">' + t.name + "</button>").join("") +
+      '<button class="chip" data-time="rand">عشوائي 🎲</button>';
+    $("carsTimeRow").querySelectorAll("[data-time]").forEach(b => b.onclick = () => {
+      let v = b.getAttribute("data-time");
+      if (v === "rand") { const ks = Object.keys(TIMES); v = ks[Math.floor(Math.random() * ks.length)]; }
+      runCfg.time = v; snd("pick"); renderSetup();
+    });
+    $("carsTrafficRow").innerHTML = Object.entries(TRAFFIC).map(([id, t]) =>
+      '<button class="chip' + (runCfg.traffic === id ? " on" : "") + '" data-traffic="' + id + '">' + t.name + "</button>").join("");
+    $("carsTrafficRow").querySelectorAll("[data-traffic]").forEach(b => b.onclick = () => { runCfg.traffic = b.getAttribute("data-traffic"); snd("pick"); renderSetup(); });
+    if (runCfg.mode === "race") { const el = document.querySelector('[data-stage="' + runCfg.stage + '"]'); if (el) el.classList.add("sel"); }
+  }
+
+  /* =====================================================================
+     GAME (canvas)
+     ===================================================================== */
+  let G = null, raf = 0;
+  const keys = {};
+  function startRun() {
+    const cv = $("carsCv");
+    inRun = true;
+    if (S.radio.on) radioResume();
+    updateRadioChip();
+    G = {
+      cv, ctx: cv.getContext("2d"),
+      t: 0, km: 0, speed: 0, x: 0, tx: 0, dragging: false, /* -1..1 on road */
+      hearts: 3, inv: 0, nitro: stats().nitroMax, nitroOn: false, nitroUses: 0, dragDir: 0,
+      traffic: [], spawnT: 0, hornCd: 0, money0: S.money, earned: 0,
+      near: 0, cleanT: 0, rides: 0, rider: null, rideZone: null,
+      radarAt: 2 + Math.random() * 3, radarWarn: false, radarPassed: false, fines: 0,
+      signAt: 1.5, slope: 0, slopeT: 0, over: false, started: Date.now(),
+      ev: null, evT: 0, evCool: 14 + Math.random() * 10, cpKind: null, evCrash: 0,
+      cfg: Object.assign({}, runCfg), st: stats()
+    };
+    if (G.cfg.mode === "race") {
+      const s = STAGES.find(x => x.id === G.cfg.stage);
+      G.stage = s; G.stageLeft = s.km;
+    }
+    $("carsHud").style.display = "";
+    $("carsOver").style.display = "none";
+    M().show("carsGame");
+    rzW = 0; rzH = 0;
+    resize();
+    window.removeEventListener("resize", resize);
+    window.addEventListener("resize", resize);
+    cancelAnimationFrame(raf);
+    if (window.CARS_MANUAL) return; /* test harness drives _tick directly */
+    let last = performance.now();
+    const loop = now => {
+      if (!G) return;
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      try { tick(dt); draw(); }
+      catch (e) {
+        /* أي خطأ في فريم: نقفل الجولة بشكل نضيف بدل ما اللعبة تتعلّق على صورة ثابتة */
+        try { endRun(false); } catch (e2) { G.over = true; }
+        return;
+      }
+      if (!G.over) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  let rzW = 0, rzH = 0, rzD = 0;
+  function resize() {
+    if (!G) return;
+    const w = Math.round(Math.min(window.innerWidth, 520)), h = Math.round(window.innerHeight);
+    /* دقة الشاشة: بنرسم بعدد بكسل الجهاز (بحد أقصى 2x) عشان الخطوط تطلع حادة مش مموّهة */
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (w === rzW && h === rzH && dpr === rzD) return; /* نفس المقاس - مفيش داعي نمسح الكانفس ونرسم تاني */
+    rzW = w; rzH = h; rzD = dpr;
+    G.cv.width = Math.round(w * dpr); G.cv.height = Math.round(h * dpr);
+    G.cv.style.width = w + "px"; G.cv.style.height = h + "px";
+    G.dpr = dpr; G.W = w; G.H = h;
+    if (!G.over && G.t > 0) draw(); /* setting width wipes the bitmap */
+  }
+  function endRun(win) {
+    inRun = false; updateRadioChip();
+    if (!G || G.ended) return;
+    G.ended = true;
+    G.over = true;
+    cancelAnimationFrame(raf);
+    S.km += G.km;
+    const gross = Math.floor(G.km * 10) + G.earned;
+    const fineCut = Math.min(G.fines * 60, Math.floor(gross * 0.5));
+    let pay = gross - fineCut, lines = [];
+    if (!win) lines.unshift(G.hearts <= 0 ? "💔 السبب: خبطت " + (G.crashes || 3) + " مرات وخلصت القلوب التلاتة (آخر خبطة: " + (G.lastHit || "عربية") + ")" : "🚪 إنت اللي طلعت من الرحلة");
+    lines.push("🛣️ قطعت " + G.km.toFixed(1) + " كم - +" + Math.floor(G.km * 10) + " ج");
+    if (G.rides) lines.push("🧍 وصّلت " + G.rides + " راكب - +" + G.rides * 100 + " ج");
+    if (G.fines) lines.push("📸 رادار! خصم " + fineCut + " ج");
+    /* stage medals */
+    let medal = 0;
+    if (G.cfg.mode === "race" && win) {
+      const time = (Date.now() - G.started) / 1000, mts = medalTimes(G.stage.km);
+      medal = time <= mts[0] ? 1 : time <= mts[1] ? 2 : time <= mts[2] ? 3 : 0;
+      if (medal) { pay += MEDAL_PAY[medal - 1]; lines.push(["🥇", "🥈", "🥉"][medal - 1] + " ميدالية - +" + MEDAL_PAY[medal - 1] + " ج"); snd("medal"); }
+      const rec = S.stages[G.stage.id];
+      if (!rec) S.stages[G.stage.id] = { best: Math.round(time * 10) / 10, medal };
+      else { if (time < rec.best) rec.best = Math.round(time * 10) / 10; if (medal > (rec.medal || 0)) rec.medal = medal; }
+      if (!medal) lines.push("مفيش ميدالية المرة دي.. حاول أسرع 💪");
+      const today = new Date().toISOString().slice(0, 10);
+      const dailyId = STAGES[today.charCodeAt(9) % STAGES.length].id;
+      if (G.stage.id === dailyId && !S.dailyDone) { S.dailyDone = true; pay += 800; lines.push("🔥 تحدي النهارده - +800 ج"); }
+    }
+    /* missions */
+    if (S.missions) S.missions.forEach(ms => {
+      if (ms.done) return;
+      const m = MISSION_POOL.find(x => x.id === ms.id);
+      const prog = m.kind === "km" ? G.km : m.kind === "near" ? G.near : m.kind === "clean" ? G.cleanT : m.kind === "ride" ? G.rides : m.kind === "nitro" ? G.nitroUses : 0;
+      if (G.cfg.mode === "shift" && prog >= m.need) { ms.done = true; pay += m.pay; lines.push("🎯 " + m.t + " - +" + m.pay + " ج"); }
+    });
+    pay = Math.max(pay, 0);
+    S.money += pay; save();
+    snd(win || G.km > 1 ? "coin" : "over");
+    $("carsOverTitle").textContent = win ? "وصلت! 🏁" : (G.hearts <= 0 ? "العربية اتعطلت! 💥" : "خلصت الرحلة");
+    $("carsOverLines").innerHTML = lines.map(l => "<div>" + l + "</div>").join("") +
+      '<div class="cars-total">الصافي: <b>' + (pay >= 0 ? "+" : "") + pay + " ج</b></div>";
+    $("carsOver").style.display = "flex";
+  }
+
+  function spawnTraffic() {
+    const lanes = [-0.62, 0, 0.62];
+    const lane = lanes[Math.floor(Math.random() * 3)];
+    if (G.traffic.some(c => Math.abs(c.lane - lane) < 0.3 && c.y < -0.2)) return;
+    const kind = Math.random();
+    const type = kind < 0.18 ? "tuktuk" : kind < 0.4 ? "microbus" : "car";
+    const nSpeed = (0.28 + Math.random() * 0.2) * (type === "tuktuk" ? 0.7 : type === "microbus" ? 0.85 : 1);
+    /* ضمان ممر: بالسرعة الحالية بنحسب كل عربية هتوصل لعربيتي امتى. لو العربية الجديدة هتقفل آخر حارة فاضية
+       (فيه عربية في كل الحارات الباقية خلال ±2 ثانية منها) ما نسبّونيش أخلّق الصف المقفول ده */
+    {
+      const rel = Math.max(G.speed, 40) / 100, k = 0.55, pyy = 0.62;
+      const arr = (y, sp) => { const v = (rel - sp) * k; return v > 0.01 ? (pyy - y) / v : 1e9; };
+      const tn = arr(-1.3, nSpeed), W = 2.0;
+      const blocked = [false, false, false];
+      G.traffic.forEach(c => {
+        if (c.y > 0.3) return;
+        const li = c.lane < -0.3 ? 0 : c.lane > 0.3 ? 2 : 1;
+        if (Math.abs(arr(c.y, c.speed) - tn) < W) blocked[li] = true;
+      });
+      blocked[lane < -0.3 ? 0 : lane > 0.3 ? 2 : 1] = true;
+      if (blocked.every(Boolean)) return;
+    }
+    const cols = ["#8e44ad", "#16a085", "#d35400", "#7f8c8d", "#2980b9", "#c0392b", "#f39c12"];
+    G.traffic.push({
+      lane, x: lane, y: -1.3, type,
+      sprite: type === "car" ? (Math.random() < 0.55 ? "tcar1" : "tcar2") : type,
+      speed: nSpeed,
+      color: type === "tuktuk" ? "#e8c518" : type === "microbus" ? "#e8e8e8" : (Math.random() < 0.55 ? "#f2b705" : cols[Math.floor(Math.random() * cols.length)]), /* لادا/504 أغلبها تاكسي أصفر */
+      wob: type === "tuktuk" ? Math.random() * 6.28 : 0, honked: false,
+      plate: "٣٤٢ " + "أبجد" [Math.floor(Math.random() * 4)] + " " + "نصر" [Math.floor(Math.random() * 3)]
+    });
+  }
+
+  function startCEvent() {
+    if (!G || G.over) return;
+    let total = 0;
+    for (let i = 0; i < CEVENTS.length; i++) total += CEVENTS[i].weight;
+    let r = Math.random() * total, pick = CEVENTS[0];
+    for (let i = 0; i < CEVENTS.length; i++) { r -= CEVENTS[i].weight; if (r <= 0) { pick = CEVENTS[i]; break; } }
+    G.ev = pick.id; G.evT = pick.dur; G.evCrash = 0;
+    M().toast(pick.name + " " + pick.desc);
+    snd("radar");
+    if (pick.id === "night" || pick.id === "day") {
+      G.cpKind = pick.id;
+      G.radarAt = G.km + 0.85; G.radarWarn = false; G.radarPassed = false;
+    }
+  }
+  function endCEvent() {
+    if (!G) return;
+    if (G.ev === "wedding" && G.evCrash === 0) { G.earned += 250; M().toast("الفرح عدى بسلام! +250 ج 🎉"); snd("coin"); }
+    G.ev = null; G.cpKind = null; G.evT = 0; G.evCool = 18 + Math.random() * 12;
+  }
+
+  function tick(dt) {
+    if (!G || G.over) return;
+    const st = G.st;
+    G.t += dt;
+    /* input */
+    const gas = !keys.brake;
+    const target = G.nitroOn && G.nitro > 0 ? st.max * 1.45 : st.max;
+    if (gas) G.speed = Math.min(G.speed + st.acc * dt * (G.slope < 0 ? 1.5 : G.slope > 0 ? 0.6 : 1), target);
+    if (keys.brake) G.speed = Math.max(G.speed - st.brake * dt, 0);
+    if (G.slope < 0 && !gas) G.speed = Math.min(G.speed + 6 * dt, target);
+    if (G.nitroOn) { G.nitro = Math.max(G.nitro - dt, 0); if (G.nitro <= 0) G.nitroOn = false; }
+    else G.nitro = Math.min(G.nitro + dt * 0.08, st.nitroMax);
+    /* steering: السحب بيحرّك العربية بنسبة من عرض الشاشة (تحكم مباشر، مش سرعة بتتراكم) */
+    const dir = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
+    if (dir) { G.x += dir * st.hand * 1.9 * dt; G.tx = G.x; }
+    else if (G.dragging) G.x += (G.tx - G.x) * Math.min(1, dt * 18);
+    if (st.wobble) G.x += Math.sin(G.t * 9) * 0.35 * dt;
+    G.x = Math.max(-0.86, Math.min(0.86, G.x));
+    G.tx = Math.max(-0.86, Math.min(0.86, G.tx));
+    /* distance */
+    const dKm = G.speed / 3600 * dt * KM_SCALE;
+    G.km += dKm;
+    if (G.cfg.mode === "race") {
+      G.stageLeft -= dKm;
+      if (G.stageLeft <= 0) return endRun(true);
+    }
+    /* slope zones (مطلع/نزلة) */
+    G.slopeT -= dt;
+    if (G.slopeT <= 0) { G.slope = Math.random() < 0.25 ? (Math.random() < 0.5 ? -1 : 1) : 0; G.slopeT = 4 + Math.random() * 6; }
+    /* road events */
+    if (G.ev) {
+      if (G.evT > 0) { G.evT -= dt; if (G.evT <= 0) endCEvent(); }
+    } else {
+      G.evCool -= dt;
+      if (G.evCool <= 0) startCEvent();
+    }
+    /* traffic spawn */
+    G.spawnT -= dt;
+    if (G.spawnT <= 0) {
+      spawnTraffic();
+      G.spawnT = TRAFFIC[G.cfg.traffic].gap * (0.7 + Math.random() * 0.6) / (G.ev === "wedding" ? 2.1 : 1);
+    }
+    /* traffic move */
+    const px = G.x, py = 0.62;
+    G.traffic.forEach(c => {
+      c.y += (G.speed / 100 - c.speed) * dt * 0.55;
+      if (c.type === "tuktuk") { c.wob += dt * 5; c.x = c.lane + Math.sin(c.wob) * 0.05; }
+      if (c.honked) c.x += (c.targetX - c.x) * dt * 3;
+    });
+    G.traffic = G.traffic.filter(c => c.y < 0.95 && c.y > -2);
+    /* near miss + collision */
+    if (G.inv > 0) G.inv -= dt;
+    let nearFlag = false;
+    G.traffic.forEach(c => {
+      const dx = Math.abs(c.x - px), dy = Math.abs(c.y - py);
+      if (dy < 0.12 && dx < 0.27) {
+        if (G.inv <= 0) {
+          G.hearts--; G.inv = 2; G.cleanT = 0; snd("crash");
+          G.crashes = (G.crashes || 0) + 1;
+          G.lastHit = c.type === "tuktuk" ? "توكتوك" : c.type === "microbus" ? "ميكروباص" : "عربية";
+          M().toast(G.hearts > 0 ? "💥 خبطت " + G.lastHit + "! فاضل " + G.hearts + " قلب" : "💥 خبطت " + G.lastHit + " - خلصت القلوب");
+          if (G.ev === "wedding") G.evCrash++;
+          c.y += 0.15; G.speed = Math.max(G.speed * ((CARS[S.sel] && CARS[S.sel].heavy ? 0.6 : 0.4) + 0.15 * (S.upg.bumper || 0)), 10);
+          if (G.hearts <= 0) endRun(false);
+        }
+      } else if (dy < 0.16 && dx < 0.5 && !c.counted) { c.counted = true; if (G.speed > 60) { G.near++; nearFlag = true; } }
+    });
+    if (nearFlag) {
+      const nm = G.ev === "coupon" ? 30 : G.ev === "tipper" ? 22 : 15;
+      G.earned += nm; snd("pick"); M().toast("تجاوز قريب! +" + nm + " ج 😮‍💨");
+    }
+    G.cleanT += dt;
+    /* horn cooldown */
+    if (G.hornCd > 0) G.hornCd -= dt;
+    /* radar */
+    if (!G.radarPassed) {
+      const left = G.radarAt - G.km;
+      if (left < 0.6 && !G.radarWarn) { G.radarWarn = true; M().toast(G.cpKind ? "⚠️ كمين قريب.. بطّي!" : "⚠️ رادار قريب.. بطّي!"); snd("radar"); }
+      if (left <= 0) {
+        G.radarPassed = true;
+        if (G.cpKind) {
+          const ck = G.cpKind; G.cpKind = null;
+          if (G.speed <= G.st.max * 0.7) { G.earned += 200; snd("coin"); M().toast("عديت الكمين صح! +200 ج"); }
+          else { G.fines++; snd("radar"); M().toast("الكمين صوّرك! -60 ج"); }
+          if (G.ev === ck) { G.ev = null; G.evCool = 18 + Math.random() * 12; }
+        } else if (G.speed > G.st.max * 0.85) { G.fines++; snd("radar"); M().toast("📸 الرادار صوّرك! -60 ج"); }
+        setTimeout(() => { if (G && !G.over) { G.radarAt = G.km + 4 + Math.random() * 5; G.radarWarn = false; G.radarPassed = false; } }, 100);
+      }
+    }
+    /* riders (microbus وصّل الراكب) */
+    if (G.cfg.mode === "shift" && (S.sel === "microbus" || S.sel === "van")) {
+      if (!G.rideZone && Math.random() < dt * 0.25) {
+        G.rideZone = { y: -1.2, type: G.rider ? "drop" : "pick", x: 0.95 };
+      }
+      if (G.rideZone) {
+        G.rideZone.y += (G.speed / 100) * dt * 0.55;
+        if (Math.abs(G.rideZone.y - py) < 0.1 && G.speed < 40 && px > 0.6) {
+          if (G.rideZone.type === "pick" && !G.rider) { G.rider = true; snd("pick"); M().toast("راكب ركب 🧍 - وصّله!"); }
+          else if (G.rideZone.type === "drop" && G.rider) { G.rider = false; G.rides++; G.earned += 100; snd("drop"); M().toast("وصّلت الراكب! +100 ج ✅"); }
+          G.rideZone = null;
+        } else if (G.rideZone && G.rideZone.y > 1.3) G.rideZone = null;
+      }
+    }
+    /* HUD: بنكتب بس لما الرقم يتغير (الكتابة كل فريم بتتقل الموبايل) */
+    const hud = (id, v) => { const el = $(id); if (el && el._hv !== v) { el._hv = v; el.textContent = v; } };
+    hud("carsSpeed", String(Math.round(G.speed)));
+    hud("carsKm", G.km.toFixed(1) + " كم");
+    hud("carsHearts", "❤️".repeat(Math.max(G.hearts, 0)) || "💔");
+    const nw = Math.round(G.nitro / st.nitroMax * 100) + "%";
+    if ($("carsNitroBar").style.width !== nw) $("carsNitroBar").style.width = nw;
+    if (G._e !== G.earned) { G._e = G.earned; hud("carsEarn", "+" + G.earned.toLocaleString("en-US") + " ج"); }
+    const lv = "لفل " + levelOf(S.km + G.km).lvl.toLocaleString("en-US");
+    hud("carsLvl", lv);
+    if (G.stage) hud("carsStageLeft", G.stage.from + " ← " + G.stage.to + " · فاضل " + Math.max(G.stageLeft, 0).toFixed(1) + " كم");
+  }
+
+  /* ---------- drawing ---------- */
+  function draw() {
+    const { ctx: c, cv } = G, W = G.W || cv.width, H = G.H || cv.height;
+    c.setTransform(G.dpr || 1, 0, 0, G.dpr || 1, 0, 0);
+    const T = TIMES[G.cfg.time] || TIMES.dohr;
+    const horizon = H * 0.40, bot = H;
+    const rx = y => { const t = Math.max(0, (y - horizon) / (bot - horizon)); return { cx: W / 2, hw: W * (0.058 + Math.pow(t, 1.15) * 0.78), t }; }; /* طريق أوسع - مساحة تجاوز أكبر */
+    /* speed feel: shake + streaks */
+    const spd = G.speed / G.st.max; /* 0..1.45 with nitro */
+    const shake = spd > 0.8 ? (spd - 0.8) * 3 : 0;
+    c.save();
+    if (shake) c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    /* sky */
+    const sky = c.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, T.sky[0]); sky.addColorStop(1, T.sky[1]);
+    c.fillStyle = sky; c.fillRect(-4, -4, W + 8, horizon + 4);
+    /* sun / moon with halo - هادي زي المرجع */
+    c.beginPath(); c.arc(W * 0.80, H * 0.10, T.night ? 13 : 14, 0, 7);
+    c.fillStyle = T.night ? "#e8ecf5" : "rgba(255,240,200,.9)"; c.fill();
+    c.beginPath(); c.arc(W * 0.80, H * 0.10, T.night ? 24 : 26, 0, 7);
+    c.fillStyle = T.night ? "rgba(230,235,250,.10)" : "rgba(255,240,200,.14)"; c.fill();
+    if (T.night) { c.fillStyle = "rgba(255,255,255,.55)"; for (let i = 0; i < 26; i++) c.fillRect((i * 97) % W, (i * 53) % (H * 0.28), 2, 2); }
+    /* جبال الجلالة: هضاب صخرية باهتة ورا بعض (زي ع الدائري) */
+    for (let layer = 0; layer < 3; layer++) {
+      const par = [0.10, 0.18, 0.30][layer], amp = [102, 72, 46][layer];
+      c.fillStyle = T.night
+        ? ["#22222e", "#1b1b26", "#15151e"][layer]
+        : ["#ddd3bd", "#cbbda1", "#b3a385"][layer];
+      c.beginPath(); c.moveTo(-4, horizon + 1);
+      const ph = G.km * par;
+      for (let dx = -4; dx <= W + 8; dx += 5) {
+        const n = Math.sin(dx * 0.006 + ph * 3 + layer * 7) * 0.6 + Math.sin(dx * 0.019 + ph * 5 + layer * 3) * 0.4;
+        const ridge = Math.round((Math.abs(n)) * 4) / 4; /* قمم مفلطحة زي الهضاب */
+        c.lineTo(dx, horizon - (ridge * 0.55 + 0.45) * amp - layer * 2);
+      }
+      c.lineTo(W + 8, horizon + 1); c.closePath(); c.fill();
+      /* لمعة فوق قمم الهضاب (ستايل مرسوم) */
+      if (!T.night) { c.strokeStyle = "rgba(255,250,235,.55)"; c.lineWidth = 2; c.stroke(); }
+      /* طبقات الصخر الأفقية زي هضاب الجلالة */
+      c.save(); c.clip();
+      for (let s = 1; s <= 4; s++) {
+        const sy = horizon - amp * (s / 5) * 1.0;
+        c.fillStyle = T.night ? "rgba(0,0,0,.18)" : "rgba(70,55,38," + (0.07 + layer * 0.03) + ")";
+        c.fillRect(-4, sy - (1 + layer), W + 8, 1.5 + layer);
+      }
+      c.restore();
+    }
+    /* حزام غبرة عند الأفق */
+    const hz = c.createLinearGradient(0, horizon - 60, 0, horizon + 2);
+    hz.addColorStop(0, "rgba(232,238,240,0)");
+    hz.addColorStop(1, T.night ? "rgba(16,16,28,.35)" : "rgba(232,234,228,.3)");
+    c.fillStyle = hz; c.fillRect(-4, horizon - 60, W + 8, 62);
+    /* أرض صحرا */
+    const gr = c.createLinearGradient(0, horizon, 0, bot);
+    gr.addColorStop(0, T.night ? "#241b0e" : "#ddd2b4");
+    gr.addColorStop(1, T.night ? "#120d06" : "#c2b494");
+    c.fillStyle = gr; c.fillRect(-4, horizon, W + 8, bot - horizon + 4);
+    /* حبيبات رمل */
+    c.fillStyle = T.night ? "rgba(255,255,255,.02)" : "rgba(120,90,40,.10)";
+    for (let i = 0; i < 30; i++) {
+      const t = ((i * 0.773 + G.km * 0.6) % 1), yy = horizon + Math.pow(t, 1.3) * (bot - horizon);
+      c.fillRect(((i * 131) % 100) / 100 * W, yy, 2, 2);
+    }
+    /* حواجز خرسانية على الجانبين (جيرسي بارير زي الدائري) */
+    const r0 = rx(horizon), r1 = rx(bot);
+    const sw0 = W * 0.012, sw1 = W * 0.055;
+    for (const side of [-1, 1]) {
+      const ex0 = r0.cx + side * r0.hw, ex1 = r1.cx + side * r1.hw; /* حرف الطريق */
+      const ox0 = ex0 + side * sw0, ox1 = ex1 + side * sw1;         /* وش الحاجز الخارجي */
+      /* جسم الحاجز */
+      const bg = c.createLinearGradient(0, horizon, 0, bot);
+      bg.addColorStop(0, T.night ? "#45454c" : "#a9a49a");
+      bg.addColorStop(1, T.night ? "#33333a" : "#8d887d");
+      c.fillStyle = bg;
+      c.beginPath();
+      c.moveTo(ex0, horizon); c.lineTo(ox0, horizon); c.lineTo(ox1, bot); c.lineTo(ex1, bot); c.closePath();
+      c.fill();
+      /* الوش الغامق اللي تحت */
+      c.fillStyle = T.night ? "rgba(0,0,0,.28)" : "rgba(60,55,45,.25)";
+      c.beginPath();
+      c.moveTo(ex0, horizon); c.lineTo(ex0 + side * sw0 * 0.35, horizon);
+      c.lineTo(ex1 + side * sw1 * 0.35, bot); c.lineTo(ex1, bot); c.closePath();
+      c.fill();
+      /* لمعة وش الحاجز */
+      c.strokeStyle = T.night ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.45)"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(ox0, horizon); c.lineTo(ox1, bot); c.stroke();
+      /* فواصل الحاجز بتعدي مع السرعة */
+      c.strokeStyle = T.night ? "rgba(0,0,0,.4)" : "rgba(70,65,55,.4)"; c.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) {
+        const t = ((i * 0.25 + G.km * 3.2) % 1), yy = horizon + Math.pow(t, 1.5) * (bot - horizon);
+        const rp2 = rx(yy), xe = rp2.cx + side * rp2.hw, th2 = sw0 + (sw1 - sw0) * rp2.t;
+        if (rp2.t < 0.05) continue;
+        c.beginPath(); c.moveTo(xe, yy); c.lineTo(xe + side * th2, yy); c.stroke();
+      }
+      /* الحاجز الشمال مخطط أبيض/أسود بالعرض (الفاصل الأوسط في الدائري) */
+      if (side === -1) {
+        const N = 46;
+        for (let i = 0; i < N; i++) {
+          const t = ((i / N + G.km * 3.2) % 1), t2 = Math.min(t + 1 / N, 1);
+          const yy = horizon + Math.pow(t, 1.5) * (bot - horizon);
+          const yy2 = horizon + Math.pow(t2, 1.5) * (bot - horizon);
+          const rp2 = rx(yy), xe = rp2.cx - rp2.hw, th2 = sw0 + (sw1 - sw0) * rp2.t;
+          if (rp2.t < 0.04) continue;
+          const sl = Math.max(1.2, yy2 - yy);
+          c.fillStyle = i % 2 ? (T.night ? "#1a1a1e" : "#26262c") : (T.night ? "#8a8a92" : "#e8e8ea");
+          c.beginPath();
+          c.moveTo(xe, yy); c.lineTo(xe, yy2);
+          c.lineTo(xe - th2, yy2 + sl * 0.9); c.lineTo(xe - th2, yy + sl * 0.9);
+          c.closePath(); c.fill();
+        }
+      }
+    }
+    /* asphalt with subtle gradient + speckle */
+    const asp = c.createLinearGradient(0, horizon, 0, bot);
+    asp.addColorStop(0, T.road); asp.addColorStop(1, T.night ? "#1d1d24" : "#3f3f48");
+    c.beginPath();
+    c.moveTo(r0.cx - r0.hw, horizon); c.lineTo(r0.cx + r0.hw, horizon);
+    c.lineTo(r1.cx + r1.hw, bot); c.lineTo(r1.cx - r1.hw, bot); c.closePath();
+    c.fillStyle = asp; c.fill();
+    c.fillStyle = T.night ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.05)";
+    for (let i = 0; i < 40; i++) {
+      const t = ((i * 0.618 + G.km * 0.8) % 1), yy = horizon + Math.pow(t, 1.4) * (bot - horizon), rp = rx(yy);
+      c.fillRect(rp.cx + (((i * 71) % 100) / 100 - 0.5) * 2 * rp.hw * 0.9, yy, 2.5, 2.5);
+    }
+    /* آثار كاوتش في كل حارة (واقعية الأسفلت) */
+    c.strokeStyle = "rgba(0,0,0,.10)"; c.lineWidth = W * 0.014;
+    for (const f of [-0.62, 0, 0.62]) for (const o of [-0.13, 0.13]) {
+      c.beginPath(); c.moveTo(r0.cx + r0.hw * (f + o), horizon); c.lineTo(r1.cx + r1.hw * (f + o), bot); c.stroke();
+    }
+    /* lane dashes scrolling with speed - بالي شوية زي الحقيقة */
+    const scroll = (G.km * 260) % 50;
+    c.lineWidth = 3; c.setLineDash([14, 36]); c.lineDashOffset = scroll;
+    for (const f of [-1 / 3, 1 / 3]) {
+      c.strokeStyle = T.neon ? "hsl(" + ((G.t * 140) % 360) + ",95%,60%)" : "rgba(240,240,235,.82)";
+      c.beginPath();
+      c.moveTo(r0.cx + r0.hw * 2 * f, horizon);
+      c.lineTo(r1.cx + r1.hw * 2 * f, bot);
+      c.stroke();
+    }
+    c.setLineDash([]);
+    /* حرف الطريق أبيض سوليد زي الدائري */
+    c.strokeStyle = T.neon ? "hsl(" + ((G.t * 140 + 180) % 360) + ",95%,55%)" : "rgba(240,240,238,.85)";
+    c.lineWidth = 3;
+    c.beginPath(); c.moveTo(r0.cx - r0.hw * 0.98, horizon); c.lineTo(r1.cx - r1.hw * 0.98, bot); c.stroke();
+    c.beginPath(); c.moveTo(r0.cx + r0.hw * 0.98, horizon); c.lineTo(r1.cx + r1.hw * 0.98, bot); c.stroke();
+    /* scenery: poles, palms, billboards (seeded by distance) */
+    const spacing = 0.28; /* km */
+    const base = Math.floor(G.km / spacing);
+    for (let i = 10; i >= 0; i--) {
+      const idx = base + i, dLeft = idx * spacing - G.km; /* km ahead */
+      if (dLeft < 0.02) continue;
+      const t = Math.max(0, Math.min(1, 1 - dLeft / (spacing * 10)));
+      const yy = horizon + Math.pow(t, 1.6) * (bot - horizon);
+      const rp = rx(yy), sc = 0.25 + Math.pow(t, 1.6) * 1.5;
+      const side = idx % 2 === 0 ? -1 : 1;
+      const kind = idx % 5;
+      const ox = rp.cx + side * (rp.hw + W * (0.03 + 0.05 * rp.t));
+      if (kind === 0 || kind === 3 || kind === 4) drawPole(c, ox, yy, sc, T);
+      else drawBillboard(c, ox, yy, sc, T, idx);
+    }
+    /* slope zone tint */
+    if (G.slope !== 0) {
+      c.fillStyle = G.slope < 0 ? "rgba(90,220,120,.10)" : "rgba(220,90,60,.10)";
+      c.fillRect(0, horizon, W, bot - horizon);
+      c.fillStyle = "rgba(255,255,255,.9)"; c.font = "700 15px Cairo"; c.textAlign = "center";
+      c.fillText(G.slope < 0 ? "⬇️ نزلة" : "⬆️ مطلع", W / 2, horizon + 26);
+    }
+    /* لافتات علوية على جنط كامل بعرض الطريق (زي الدائري) */
+    const signPh = (G.km % 2) / 2;
+    if (signPh < 0.5) {
+      const sy = horizon + Math.pow(signPh * 2, 1.5) * (bot - horizon) * 0.55;
+      const sc = 0.18 + signPh * 3.0;
+      const name = SIGNS[Math.floor(G.km / 2) % SIGNS.length];
+      const sw = 150 * sc, sh = 40 * sc;
+      const rp = rx(sy);
+      /* عمدان الجنط على الحاجزين */
+      c.fillStyle = "#5a5a62";
+      const pw3 = 4.5 * sc;
+      c.fillRect(rp.cx - rp.hw - pw3 - 2 * sc, sy - sh - 8 * sc, pw3, sh + 34 * sc);
+      c.fillRect(rp.cx + rp.hw + 2 * sc, sy - sh - 8 * sc, pw3, sh + 34 * sc);
+      /* عارضة الجنط */
+      c.fillStyle = "#6a6a72";
+      c.fillRect(rp.cx - rp.hw - pw3 - 2 * sc, sy - sh - 8 * sc, rp.hw * 2 + pw3 * 2 + 4 * sc, 4 * sc);
+      /* اللافتة الخضرا معلقة من العارضة */
+      const sg = c.createLinearGradient(0, sy - sh, 0, sy);
+      sg.addColorStop(0, "#0d8147"); sg.addColorStop(1, "#095e33");
+      c.fillStyle = sg; c.fillRect(W / 2 - sw / 2, sy - sh, sw, sh);
+      c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(W / 2 - sw / 2, sy - sh, sw, sh);
+      c.fillStyle = "#fff"; c.font = "700 " + Math.round(15 * sc) + "px Cairo"; c.textAlign = "center";
+      c.fillText(G.stage ? G.stage.from + " ← " + G.stage.to + " " + Math.max(G.stageLeft, 0).toFixed(0) + " كم" : name, W / 2, sy - sh / 2 + 5 * sc);
+    }
+    /* radar */
+    if (!G.radarPassed) {
+      const left = G.radarAt - G.km;
+      if (left < 0.4) {
+        const ry = horizon + Math.pow(1 - left / 0.4, 1.5) * (bot - horizon) * 0.6;
+        const rp = rx(ry);
+        c.strokeStyle = "#ffde59"; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(rp.cx - rp.hw, ry); c.lineTo(rp.cx + rp.hw, ry); c.stroke();
+        c.font = "700 13px Cairo"; c.fillStyle = "#ffde59"; c.textAlign = "center";
+        c.fillText("📸 رادار", rp.cx, ry - 8);
+      }
+    }
+    /* ride zone */
+    if (G.rideZone) {
+      const zy = horizon + Math.pow((G.rideZone.y + 1) / 2.3, 1.4) * (bot - horizon);
+      const zp = rx(zy);
+      c.fillStyle = G.rideZone.type === "pick" ? "rgba(60,220,110,.85)" : "rgba(230,60,60,.85)";
+      c.beginPath(); c.arc(zp.cx + zp.hw * 0.8, zy, 14, 0, 7); c.fill();
+      c.fillStyle = "#fff"; c.font = "700 12px Cairo"; c.textAlign = "center";
+      c.fillText(G.rideZone.type === "pick" ? "راكب" : "نزول", zp.cx + zp.hw * 0.8, zy + 4);
+    }
+    /* traffic (far to near) */
+    G.traffic.slice().sort((a, b) => a.y - b.y).forEach(tc => {
+      const ty = horizon + Math.pow((tc.y + 1) / 2.3, 1.4) * (bot - horizon);
+      const rp = rx(ty);
+      const tx = rp.cx + tc.x * rp.hw;
+      const tw = W * 0.235 * (0.30 + (tc.y + 1) * 0.44);
+      drawCar(c, tc.sprite || (tc.type === "car" ? "car" : tc.type), tx, ty, tw, tc.color, false, T.night, tc.plate);
+    });
+    /* speed streaks */
+    if (spd > 0.75) {
+      c.strokeStyle = "rgba(255,255,255," + (0.10 + (spd - 0.75) * 0.25) + ")";
+      c.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const sx = ((i * 173 + G.t * 900) % W), sy2 = ((i * 211 + G.t * 1400) % H);
+        c.beginPath(); c.moveTo(sx, sy2); c.lineTo(sx, sy2 + 30 + spd * 40); c.stroke();
+      }
+    }
+    /* player - عربية كبيرة زي ع الدائري */
+    const py = H * 0.78;
+    const pr = rx(py);
+    const pxx = pr.cx + G.x * pr.hw;
+    if (G.inv > 0 && Math.floor(G.t * 8) % 2 === 0) c.globalAlpha = 0.4;
+    drawCar(c, S.sel, pxx, py, W * 0.25, S.color, true, T.night);
+    c.globalAlpha = 1;
+    /* headlights cone at night */
+    if (T.night) {
+      const grd = c.createLinearGradient(0, py - 10, 0, py - H * 0.34);
+      grd.addColorStop(0, "rgba(255,240,170,.32)"); grd.addColorStop(1, "rgba(255,240,170,0)");
+      c.fillStyle = grd;
+      c.beginPath();
+      c.moveTo(pxx - W * 0.08, py - 6); c.lineTo(pxx + W * 0.08, py - 6);
+      c.lineTo(pxx + W * 0.22, py - H * 0.34); c.lineTo(pxx - W * 0.22, py - H * 0.34);
+      c.closePath(); c.fill();
+    }
+    /* nitro flames */
+    if (G.nitroOn && G.nitro > 0) {
+      c.fillStyle = "rgba(80,160,255,.9)";
+      c.beginPath(); c.moveTo(pxx - 12, py + W * 0.15); c.lineTo(pxx + 12, py + W * 0.15); c.lineTo(pxx, py + W * 0.15 + 30 + Math.random() * 16); c.closePath(); c.fill();
+      c.fillStyle = "rgba(255,255,255,.9)";
+      c.beginPath(); c.moveTo(pxx - 6, py + W * 0.15); c.lineTo(pxx + 6, py + W * 0.15); c.lineTo(pxx, py + W * 0.15 + 16 + Math.random() * 8); c.closePath(); c.fill();
+    }
+    /* كوبري علوي بيعدي كل شوية (الدائري مليان كباري) */
+    const brPh = (G.km % 2.5) / 2.5;
+    if (brPh > 0.72) {
+      const bt = (brPh - 0.72) / 0.28; /* 0 بعيد .. 1 عدّى فوقنا */
+      const by = horizon + Math.pow(bt, 2.0) * (bot - horizon) * 1.02; /* سطح الطريق تحت الكوبري */
+      const clear0 = 10 + 52 * bt; /* فتحة تحت بطن الكوبري */
+      const th = 8 + bt * bt * 85;
+      const deckBot = by - clear0, deckTop = deckBot - th;
+      const rp = rx(by);
+      /* ضل الكوبري على الطريق */
+      c.fillStyle = "rgba(0,0,0," + (0.06 + bt * 0.12) + ")";
+      c.fillRect(0, by, W, th * 0.6 + 8 * bt);
+      /* عمدان الكوبري بره الحواجز */
+      const bpw = 6 + bt * 26;
+      c.fillStyle = T.night ? "#3c3c44" : "#8a857c";
+      c.fillRect(rp.cx - rp.hw - sw1 - bpw - 6, deckBot, bpw, by - deckBot + 6);
+      c.fillRect(rp.cx + rp.hw + sw1 + 6, deckBot, bpw, by - deckBot + 6);
+      /* بطن الكوبري */
+      const dg = c.createLinearGradient(0, deckTop, 0, deckBot);
+      dg.addColorStop(0, T.night ? "#3a3a42" : "#6f6a61");
+      dg.addColorStop(0.55, T.night ? "#2a2a32" : "#57534b");
+      dg.addColorStop(1, T.night ? "#1a1a22" : "#403c36");
+      c.fillStyle = dg; c.fillRect(-4, deckTop, W + 8, th);
+      /* سور الكوبري */
+      c.fillStyle = T.night ? "#4a4a52" : "#8a857c";
+      c.fillRect(-4, deckTop, W + 8, Math.max(2, th * 0.14));
+    }
+    c.restore();
+  }
+
+  /* scenery helpers */
+  function drawPole(c, x, y, sc, T) {
+    c.strokeStyle = T.night ? "#3a3a44" : "#6a6a72"; c.lineWidth = 3 * sc;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 46 * sc); c.stroke();
+    c.beginPath(); c.moveTo(x, y - 46 * sc); c.lineTo(x - 12 * sc, y - 52 * sc); c.stroke();
+    c.fillStyle = T.night ? "#ffe9a8" : "#c9c9d2";
+    c.beginPath(); c.arc(x - 13 * sc, y - 52 * sc, 3.5 * sc, 0, 7); c.fill();
+    if (T.night) {
+      const g = c.createRadialGradient(x - 13 * sc, y - 50 * sc, 2, x - 13 * sc, y, 30 * sc);
+      g.addColorStop(0, "rgba(255,233,168,.30)"); g.addColorStop(1, "rgba(255,233,168,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(x - 13 * sc, y - 20 * sc, 30 * sc, 0, 7); c.fill();
+    }
+  }
+  function drawPalm(c, x, y, sc, T) {
+    const dark = T.night;
+    c.strokeStyle = dark ? "#2a2018" : "#6b4a2a"; c.lineWidth = 4 * sc;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 3 * sc, y - 20 * sc, x + 1 * sc, y - 34 * sc); c.stroke();
+    c.strokeStyle = dark ? "#173019" : "#2f6b34"; c.lineWidth = 3 * sc;
+    for (let a = 0; a < 6; a++) {
+      const ang = -Math.PI / 2 + (a - 2.5) * 0.45;
+      c.beginPath(); c.moveTo(x + sc, y - 34 * sc);
+      c.quadraticCurveTo(x + Math.cos(ang) * 14 * sc, y - 34 * sc + Math.sin(ang) * 10 * sc, x + Math.cos(ang) * 20 * sc, y - 34 * sc + Math.sin(ang) * 14 * sc + 6 * sc);
+      c.stroke();
+    }
+  }
+  const ADS = ["كيرا جيمز 👑", "كشري التحرير", "قهوة الروضة", "مول سيتي ستارز", "موبينيل"];
+  function drawBillboard(c, x, y, sc, T, idx) {
+    const bw = 46 * sc, bh = 24 * sc;
+    c.strokeStyle = "#55555e"; c.lineWidth = 3 * sc;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - bh - 8 * sc); c.stroke();
+    c.fillStyle = T.night ? "#1a1030" : "#203040";
+    c.fillRect(x - bw / 2, y - bh - 22 * sc, bw, bh);
+    c.strokeStyle = "#ffd700"; c.lineWidth = 1.5 * sc; c.strokeRect(x - bw / 2, y - bh - 22 * sc, bw, bh);
+    c.fillStyle = "#ffe9a8"; c.font = "700 " + Math.round(8.5 * sc) + "px Cairo"; c.textAlign = "center";
+    c.fillText(ADS[idx % ADS.length], x, y - bh / 2 - 11 * sc, bw - 6 * sc);
+  }
+
+  /* ---------- عربيات مرسومة (carpaint.js - رسم أصلي بالكامل) ---------- */
+  const SPRITE_DEF = {
+    yoma:     { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    tuktuk:   { plate: { x: 0.50, y: 0.70, w: 0.30 }, wMul: 0.78 },
+    lancer:   { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    microbus: { plate: { x: 0.50, y: 0.71, w: 0.26 } },
+    truck:    { plate: { x: 0.50, y: 0.76, w: 0.26 } },
+    truck:    { plate: { x: 0.50, y: 0.76, w: 0.26 } },
+    hatch: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    family: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    suv: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    pickup: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    coupe: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    muscle: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    classic: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    bmw: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    rally: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    gt: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    lambo: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    ferrari: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    hyper: { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    merc:     { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    tros:     { plate: { x: 0.50, y: 0.70, w: 0.30 }, wMul: 0.78 },
+    van:      { plate: { x: 0.50, y: 0.71, w: 0.26 } },
+    tcar1:    { plate: { x: 0.50, y: 0.66, w: 0.30 } },
+    tcar2:    { plate: { x: 0.50, y: 0.66, w: 0.30 } }
+  };
+  const DEFCOL = { yoma: "#c8cdd2", tuktuk: "#e8c518", lancer: "#2980b9", microbus: "#e8e8e8", truck: "#2f6fb0", tcar1: "#1c1e24", tcar2: "#e8e4da", tros: "#2f8f5b", van: "#c9d3dc", hatch: "#c0392b", family: "#6d7b8a", suv: "#3d4b3a", pickup: "#8c6a3f", coupe: "#8e44ad", muscle: "#d35400", classic: "#8b1e2d", merc: "#aeb6c0", bmw: "#2c6fbb", rally: "#1f5fbf", gt: "#9aa3ad", lambo: "#e6c200", ferrari: "#c0161b", hyper: "#1b1f27" };
+  const PAINT_CACHE = {};
+  function procSprite(kind, color, night) {
+    const col = kind === "tuktuk" ? "#e8c518" : (color || DEFCOL[kind] || "#999"); /* التوكتوك أصفر دايمن */
+    const key = kind + "|" + col + "|" + (night ? 1 : 0);
+    let cv = PAINT_CACHE[key];
+    if (!cv) {
+      cv = window.MEZO_CARPAINT.rear(kind in SPRITE_DEF ? kind : "lancer", col);
+      if (night) {
+        const nx = cv.getContext("2d");
+        nx.fillStyle = "rgba(20,20,60,.22)"; nx.fillRect(0, 0, cv.width, cv.height);
+        nx.fillStyle = "rgba(255,70,50,.16)"; nx.fillRect(0, cv.height * 0.55, cv.width, cv.height * 0.3);
+      }
+      PAINT_CACHE[key] = cv;
+      if (Object.keys(PAINT_CACHE).length > 60) { for (const k in PAINT_CACHE) { delete PAINT_CACHE[k]; break; } }
+    }
+    return cv;
+  }
+  function drawPlateOver(c, def, iw, ih, bottomY, text, night) {
+    const pw = iw * (def.w || 0.40), ph = pw * 0.42;
+    const px = -iw / 2 + iw * def.x, py = bottomY - ih + ih * def.y;
+    c.save(); c.translate(px, py);
+    c.fillStyle = "#f4f4f6"; c.beginPath(); c.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.16); c.fill();
+    c.strokeStyle = "#222"; c.lineWidth = Math.max(1, ph * 0.05); c.stroke();
+    c.fillStyle = "#1d4f9c"; c.fillRect(-pw / 2 + 2, -ph * 0.46, pw - 4, ph * 0.36); /* الشريط الأزرق فوق زي اللوحات المصرية */
+    if (text) {
+      c.fillStyle = "#111"; c.font = "800 " + Math.round(ph * 0.5) + "px Cairo, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(text, 0, ph * 0.18, pw * 0.9);
+    }
+    c.restore();
+  }
+
+  /* ---------- detailed cars ---------- */
+  function shade(hex, f) { /* f -1..1 darken/lighten */
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v + 255 * f)));
+    return "rgb(" + m(r) + "," + m(g) + "," + m(b) + ")";
+  }
+  function drawCar(c, kind, x, y, w, color, isPlayer, night, plate) {
+    const h = w * 1.28;
+    const col = color || "#999";
+    c.save(); c.translate(x, y);
+    /* رسم مرسوم دايمن (carpaint) */
+    let spr = null;
+    try { spr = procSprite(kind, color, night); } catch (e) {}
+    if (spr) {
+      c.fillStyle = "rgba(0,0,0,.35)";
+      c.beginPath(); c.ellipse(0, h * 0.36, w * 0.52, h * 0.09, 0, 0, 7); c.fill();
+      const sw0 = spr.naturalWidth || spr.width, sh0 = spr.naturalHeight || spr.height;
+      let iw = w * 1.14 * (SPRITE_DEF[kind].wMul || 1), ih = iw * sh0 / sw0;
+      const maxH = h * 1.15; /* صور طويلة (توكتوك) تتقاس بالطول مش العرض */
+      if (ih > maxH) { ih = maxH; iw = ih * sw0 / sh0; }
+      const bottomY = h * 0.42;
+      c.drawImage(spr, -iw / 2, bottomY - ih, iw, ih);
+      drawPlateOver(c, SPRITE_DEF[kind].plate, iw, ih, bottomY, isPlayer ? plateText() : (plate || ""), night);
+      c.restore(); return;
+    }
+    const rr = (bw, bh, by, r, bx) => { c.beginPath(); c.roundRect((bx || 0) - bw / 2, by - bh / 2, bw, bh, r); c.fill(); };
+    /* ground shadow */
+    c.fillStyle = "rgba(0,0,0,.35)";
+    c.beginPath(); c.ellipse(0, h * 0.36, w * 0.52, h * 0.09, 0, 0, 7); c.fill();
+    const wheel = (wx, wy, wr) => {
+      c.fillStyle = "#16161c"; c.beginPath(); c.arc(wx, wy, wr, 0, 7); c.fill();
+      c.fillStyle = "#3c3c46"; c.beginPath(); c.arc(wx, wy, wr * 0.55, 0, 7); c.fill();
+      c.fillStyle = "#0c0c10"; c.beginPath(); c.arc(wx, wy, wr * 0.2, 0, 7); c.fill();
+    };
+    const windowG = (bw, bh, by, bx) => {
+      const g = c.createLinearGradient(0, by - bh / 2, 0, by + bh / 2);
+      g.addColorStop(0, night ? "#ffe9a8" : "#d8f0fa"); g.addColorStop(1, night ? "#e8c878" : "#8fb8cc");
+      c.fillStyle = g; rr(bw, bh, by, w * 0.05, bx);
+      c.fillStyle = "rgba(255,255,255,.35)"; rr(bw * 0.85, bh * 0.22, by - bh * 0.28, w * 0.04, bx);
+    };
+    const lights = (ly, spread) => {
+      for (const sx of [-1, 1]) {
+        const g = c.createRadialGradient(sx * spread, ly, 1, sx * spread, ly, w * 0.09);
+        g.addColorStop(0, "#ff5b4d"); g.addColorStop(1, "#a3120a");
+        c.fillStyle = g;
+        c.beginPath(); c.roundRect(sx * spread - w * 0.09, ly - w * 0.045, w * 0.18, w * 0.09, w * 0.04); c.fill();
+        if (night) { c.fillStyle = "rgba(255,60,40,.25)"; c.beginPath(); c.arc(sx * spread, ly, w * 0.16, 0, 7); c.fill(); }
+      }
+    };
+    if (kind === "tuktuk") {
+      wheel(-w * 0.30, h * 0.30, w * 0.10); wheel(w * 0.30, h * 0.30, w * 0.10); wheel(0, h * 0.42, w * 0.085);
+      /* body */
+      const g = c.createLinearGradient(0, -h * 0.3, 0, h * 0.35);
+      g.addColorStop(0, shade("#e8c518", 0.06)); g.addColorStop(1, shade("#e8c518", -0.18));
+      c.fillStyle = g; rr(w * 0.76, h * 0.58, 0, w * 0.12);
+      /* black cabin */
+      c.fillStyle = "#17171f"; rr(w * 0.60, h * 0.30, -h * 0.10, w * 0.09);
+      windowG(w * 0.48, h * 0.16, -h * 0.12);
+      /* canopy stripes */
+      c.fillStyle = "rgba(0,0,0,.28)"; rr(w * 0.64, h * 0.05, -h * 0.26, w * 0.02);
+      /* lower black band + back panel */
+      c.fillStyle = "#caa40f"; rr(w * 0.80, h * 0.16, h * 0.22, w * 0.06);
+      c.fillStyle = "rgba(0,0,0,.15)"; rr(w * 0.80, h * 0.05, h * 0.28, w * 0.03);
+      lights(h * 0.20, w * 0.28);
+    } else if (kind === "microbus") {
+      wheel(-w * 0.36, h * 0.30, w * 0.11); wheel(w * 0.36, h * 0.30, w * 0.11);
+      const g = c.createLinearGradient(-w * 0.45, 0, w * 0.45, 0);
+      g.addColorStop(0, shade(col, -0.12)); g.addColorStop(0.5, shade(col, 0.10)); g.addColorStop(1, shade(col, -0.12));
+      c.fillStyle = g; rr(w * 0.92, h * 0.76, 0, w * 0.08);
+      /* blue stripe (ميكروباص مصري) */
+      c.fillStyle = "#1b6ab0"; rr(w * 0.92, h * 0.07, h * 0.05, w * 0.02);
+      /* roof marker lights */
+      c.fillStyle = "#ff9d2e";
+      for (const mx of [-0.28, 0, 0.28]) { c.beginPath(); c.arc(w * mx, -h * 0.36, w * 0.028, 0, 7); c.fill(); }
+      /* rear windows row */
+      windowG(w * 0.78, h * 0.17, -h * 0.17);
+      c.fillStyle = "rgba(0,0,0,.22)"; rr(w * 0.78, h * 0.025, -h * 0.17, w * 0.01);
+      /* door seam + handle */
+      c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = w * 0.012;
+      c.beginPath(); c.moveTo(0, -h * 0.05); c.lineTo(0, h * 0.28); c.stroke();
+      /* bumper + exhaust */
+      c.fillStyle = shade(col, -0.3); rr(w * 0.94, h * 0.09, h * 0.32, w * 0.03);
+      c.fillStyle = "#44444c"; rr(w * 0.12, h * 0.05, h * 0.38, w * 0.02, w * 0.3);
+      lights(h * 0.26, w * 0.34);
+    } else {
+      /* sedans: yoma boxy / car generic / lancer / benz sleek */
+      const sleek = kind === "benz", boxy = kind === "yoma";
+      wheel(-w * 0.35, h * 0.30, w * 0.105); wheel(w * 0.35, h * 0.30, w * 0.105);
+      const g = c.createLinearGradient(-w * 0.44, 0, w * 0.44, 0);
+      g.addColorStop(0, shade(col, -0.16)); g.addColorStop(0.5, shade(col, 0.12)); g.addColorStop(1, shade(col, -0.16));
+      c.fillStyle = g; rr(w * 0.88, boxy ? h * 0.68 : h * 0.62, 0, sleek ? w * 0.18 : w * 0.10);
+      /* trunk lip */
+      c.fillStyle = shade(col, -0.10); rr(w * 0.80, h * 0.06, h * 0.14, w * 0.03);
+      /* rear window */
+      windowG(w * (boxy ? 0.62 : 0.58), h * 0.17, -h * 0.17);
+      /* roof edge highlight */
+      c.fillStyle = "rgba(255,255,255,.28)"; rr(w * 0.66, h * 0.025, -h * 0.28, w * 0.012);
+      /* side mirrors */
+      c.fillStyle = shade(col, -0.2);
+      rr(w * 0.09, h * 0.05, -h * 0.20, w * 0.02, -w * 0.50); rr(w * 0.09, h * 0.05, -h * 0.20, w * 0.02, w * 0.50);
+      /* brand touches */
+      if (sleek) {
+        c.fillStyle = "rgba(230,230,240,.9)"; /* chrome strip + star */
+        rr(w * 0.30, h * 0.018, h * 0.10, w * 0.008);
+        c.beginPath(); c.arc(0, h * 0.06, w * 0.035, 0, 7); c.strokeStyle = "#e8e8f0"; c.lineWidth = w * 0.012; c.stroke();
+      }
+      if (boxy) { /* يومة: صدأ ولمعة باب بلون تاني */
+        c.fillStyle = "rgba(122,72,32,.5)"; rr(w * 0.16, h * 0.10, h * 0.02, w * 0.03, -w * 0.22);
+        c.fillStyle = "rgba(122,72,32,.35)"; rr(w * 0.10, h * 0.06, h * 0.20, w * 0.03, w * 0.26);
+      }
+      /* bumper + exhaust */
+      c.fillStyle = shade(col, -0.28); rr(w * 0.90, h * 0.08, h * 0.30, w * 0.03);
+      c.fillStyle = "#3c3c44"; rr(w * 0.10, h * 0.045, h * 0.36, w * 0.02, w * 0.28);
+      lights(h * 0.22, w * 0.30);
+    }
+    /* plate: blue band + name only when owned (25k) */
+    const pw = w * 0.44, ph = w * 0.13;
+    c.fillStyle = "#f4f4f4"; c.fillRect(-pw / 2, h * 0.10, pw, ph);
+    c.fillStyle = "#1b4fa0"; c.fillRect(-pw / 2, h * 0.10, pw, ph * 0.34);
+    const ptxt = isPlayer ? plateText() : (plate || "");
+    if (ptxt) {
+      c.fillStyle = "#111"; c.font = "700 " + Math.round(ph * 0.52) + "px Cairo"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(ptxt, 0, h * 0.10 + ph * 0.66, pw - 4);
+    }
+    c.restore();
+  }
+
+  /* ---------- input ---------- */
+  let inputWired = false;
+  function wireInput() {
+    if (inputWired) return;
+    inputWired = true;
+    const cv = $("carsCv");
+    let dragX = null, dragBase = 0;
+    cv.addEventListener("pointerdown", e => {
+      dragX = e.clientX; dragBase = G ? G.x : 0;
+      if (G) { G.dragging = true; G.tx = G.x; }
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    window.addEventListener("pointermove", e => {
+      if (dragX === null || !G) return;
+      const span = Math.max(120, (G.W || G.cv.width) * 0.30); /* ٣٠٪ من عرض الشاشة = عرض الطريق كله */
+      G.tx = Math.max(-0.86, Math.min(0.86, dragBase + (e.clientX - dragX) / span));
+    });
+    const endDrag = () => { dragX = null; if (G) { G.dragging = false; G.tx = G.x; } };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") keys.left = true;
+      if (e.key === "ArrowRight") keys.right = true;
+      if (e.key === "ArrowDown") keys.brake = true;
+      if (e.key === " ") { e.preventDefault(); nitro(); }
+      if (e.key === "h" || e.key === "H") horn();
+    });
+    window.addEventListener("keyup", e => {
+      if (e.key === "ArrowLeft") keys.left = false;
+      if (e.key === "ArrowRight") keys.right = false;
+      if (e.key === "ArrowDown") keys.brake = false;
+    });
+    $("carsBrake").addEventListener("pointerdown", () => { keys.brake = true; });
+    $("carsBrake").addEventListener("pointerup", () => { keys.brake = false; });
+    $("carsBrake").addEventListener("pointerleave", () => { keys.brake = false; });
+    $("carsBrake").addEventListener("pointercancel", () => { keys.brake = false; });
+    window.addEventListener("pointerup", () => { keys.brake = false; });
+    window.addEventListener("blur", () => { keys.brake = keys.left = keys.right = false; });
+    $("carsNitro").addEventListener("pointerdown", nitro);
+    $("carsHorn").addEventListener("pointerdown", horn);
+    $("carsQuit").onclick = () => { if (G && !G.over) endRun(false); };
+    $("carsOverAgain").onclick = () => startRun();
+    $("carsOverBack").onclick = () => { cancelAnimationFrame(raf); G = null; open(); };
+  }
+  function nitro() {
+    if (!G || G.over || G.nitro <= 0 || G.nitroOn) return;
+    G.nitroOn = true; G.nitroUses++; snd("nitro");
+    setTimeout(() => { if (G) G.nitroOn = false; }, G.st.nitroMax * 1000);
+  }
+  function horn() {
+    if (!G || G.over || G.hornCd > 0) return;
+    G.hornCd = 5;
+    S.horn === "tit" ? snd("horntit") : snd("horn");
+    /* cars ahead in my lane shift away if room */
+    G.traffic.forEach(tc => {
+      if (tc.y < 0.45 && tc.y > -0.9 && Math.abs(tc.x - G.x) < 0.4 && !tc.honked) {
+        const opts = [-0.62, 0, 0.62].filter(l => Math.abs(l - tc.x) > 0.3 && !G.traffic.some(o => o !== tc && Math.abs(o.x - l) < 0.3 && Math.abs(o.y - tc.y) < 0.25));
+        if (opts.length) { tc.honked = true; tc.targetX = opts[Math.floor(Math.random() * opts.length)]; }
+      }
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  let wired = false;
+  function boot() {
+    if (wired) return; wired = true;
+    $("carsModes").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { snd("pick"); openSetup(b.getAttribute("data-mode")); });
+    $("carsGoGarage").onclick = () => { renderGarage(); M().show("carsGarage"); };
+    $("carsGoWork").onclick = () => { renderWork(); M().show("carsWork"); };
+    $("carsGoCustom").onclick = () => { renderCustom(); M().show("carsCustom"); };
+    $("carsGoRadio").onclick = () => { snd("pick"); renderRadio(); M().show("carsRadio"); };
+    $("carsRadioFile").onchange = e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = "";
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) return M().toast("الملف كبير أوي - الحد 15 ميجا 🎵");
+      const nm = (f.name || "أغنيتي").replace(/\.[^.]+$/, "").slice(0, 30) || "أغنيتي";
+      const own = sgOwn(); own.custom = own.custom || [];
+      const ci = own.custom.length;
+      sgPut("song" + ci, f)
+        .then(() => { own.custom.push({ name: nm }); sgSet(own); M().toast("اتضافت: " + nm + " 🎵 - هتلاقيها في فول وطعمية كمان"); radioPick("c:" + ci, nm); })
+        .catch(() => M().toast("معرفتش أحفظ الأغنية 😕"));
+    };
+    $("carsRadioChip").onclick = raceSheetToggle;
+
+    $("carsStart").onclick = () => startRun();
+    wireInput();
+  }
+
+  /* المتجر بيستنى الصندوق بتاع تبديل الكوينز من أول ما التطبيق يفتح (مش لما حد يدخل اللعبة) */
+  const exchBoot = (n) => {
+    try { if (window.MEZO && $("carsExch")) { renderExch(); return; } } catch (e) {}
+    if (n > 0) setTimeout(() => exchBoot(n - 1), 80);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => exchBoot(25));
+  else exchBoot(25);
+
+  return { _raState: () => (RA.ctx ? RA.ctx.state : "none") + (RA.audio ? " audio:" + (RA.audio.paused ? "paused" : "playing") : ""), _unlock() { try { if (RA.ctx && RA.ctx.state !== "running") RA.ctx.resume(); } catch (e) {} try { if (S.radio.on && RA.audio && RA.audio.paused && inRun) RA.audio.play().catch(() => {}); } catch (e) {} }, _applyMute: applyMute, open, boot, startRun, openSetup, renderExch, _cfg: () => runCfg, _state: () => S, _game: () => G, _levelOf: levelOf, _stats: stats, _medalTimes: medalTimes, _tick: tick, _cevents: CEVENTS, _startCEvent: startCEvent, _endCEvent: endCEvent, _draw: draw, _endRun: endRun, _cars: CARS, _stages: STAGES, _radioPick: radioPick, _radioStop: radioStop, _radioMine: () => sgOwn().custom || [], _radioDel: radioDel, _radioAddTest: radioAddTest, _renderRadio: renderRadio, _exch: exchRun, _renderExch: renderExch, _sprites: () => PAINT_CACHE };
+})();
+</script>

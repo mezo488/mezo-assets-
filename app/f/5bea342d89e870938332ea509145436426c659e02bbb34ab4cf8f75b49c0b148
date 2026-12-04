@@ -1,0 +1,596 @@
+<script>/* carpaint.js — رسام عربيات «دور عربيتك»: ستايل مرسوم (كرتون واقعي بحدود ناعمة وتظليل)
+   كل الرسومات أصلية بالكامل (Canvas procedural) — مفيش أي أصول منسوخة.
+   API: window.MEZO_CARPAINT.rear(kind, color, night) / .front(kind, color) → canvas */
+window.MEZO_CARPAINT = (function () {
+  "use strict";
+  function sh(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v + 255 * f)));
+    return "rgb(" + m(r) + "," + m(g) + "," + m(b) + ")";
+  }
+  function mk(w, h) { const v = document.createElement("canvas"); v.width = w; v.height = h; return v; }
+  function vgrad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach(s => g.addColorStop(s[0], s[1])); return g; }
+  const OL = "#191b23"; /* لون الحدود */
+  function stroke(c, w) { c.strokeStyle = OL; c.lineWidth = w; c.lineJoin = "round"; c.lineCap = "round"; c.stroke(); }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+  /* ---------- زجاج ---------- */
+  function glass(c, pathFn, y0, y1) {
+    c.save(); pathFn();
+    c.fillStyle = vgrad(c, y0, y1, [[0, "#7d92a8"], [0.45, "#46586e"], [1, "#242f3e"]]);
+    c.fill();
+    c.clip();
+    c.fillStyle = "rgba(255,255,255,.20)";
+    c.beginPath(); c.moveTo(-40, y1 + 6); c.lineTo(24, y0 - 6); c.lineTo(52, y0 - 6); c.lineTo(-12, y1 + 6); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,.10)";
+    c.beginPath(); c.moveTo(30, y1 + 6); c.lineTo(94, y0 - 6); c.lineTo(112, y0 - 6); c.lineTo(48, y1 + 6); c.closePath(); c.fill();
+    c.restore();
+    pathFn(); stroke(c, 2.6);
+  }
+
+  /* ---------- إضاءة خلفية حسب النوع ---------- */
+  function taillight(c, style, x, y, s) { /* (x,y) مركز الفانوس، s مقاس */
+    c.save(); c.translate(x, y);
+    const red = vgrad(c, -s * 0.5, s * 0.5, [[0, "#ff6d5e"], [0.5, "#d8261c"], [1, "#8f1008"]]);
+    if (style === "sq") { /* فيات 128: فانوس مربع صغير */
+      rr(c, -s * 0.5, -s * 0.42, s, s * 0.84, s * 0.14); c.fillStyle = red; c.fill(); stroke(c, 2.4);
+      c.fillStyle = "#ff9d2e"; rr(c, -s * 0.5 + 2, -s * 0.42 + 2, s - 4, s * 0.22, 3); c.fill();
+      c.fillStyle = "rgba(255,255,255,.28)"; rr(c, -s * 0.5 + 3, 0, s - 6, 3, 2); c.fill();
+    } else if (style === "lada") { /* لادا: فانوس عريض مقسّم */
+      rr(c, -s * 0.9, -s * 0.34, s * 1.8, s * 0.68, s * 0.12); c.fillStyle = red; c.fill(); stroke(c, 2.4);
+      c.fillStyle = "#ff9d2e"; rr(c, -s * 0.12, -s * 0.34 + 2, s * 0.4, s * 0.68 - 4, 3); c.fill();
+      c.fillStyle = "#e8ecf2"; rr(c, s * 0.34, -s * 0.34 + 2, s * 0.2, s * 0.68 - 4, 3); c.fill();
+      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 1.4;
+      [-0.5, -0.12, 0.28, 0.54].forEach(p => { c.beginPath(); c.moveTo(s * p, -s * 0.34); c.lineTo(s * p, s * 0.34); c.stroke(); });
+    } else if (style === "504") { /* بيجو 504: فانوس كبير 3 خانات */
+      rr(c, -s, -s * 0.4, s * 2, s * 0.8, s * 0.12); c.fillStyle = red; c.fill(); stroke(c, 2.4);
+      c.fillStyle = "#ff9d2e"; rr(c, -s + 3, -s * 0.4 + 3, s * 0.55, s * 0.8 - 6, 4); c.fill();
+      c.fillStyle = "#dfe6ee"; rr(c, s * 0.5, -s * 0.4 + 3, s * 0.44, s * 0.8 - 6, 4); c.fill();
+      c.strokeStyle = "#c8ccd4"; c.lineWidth = 2; c.beginPath(); c.moveTo(-s * 0.18, -s * 0.4); c.lineTo(-s * 0.18, s * 0.4); c.stroke();
+    } else if (style === "lancer") { /* لانسر: فانوس حاد مائل */
+      c.beginPath(); c.moveTo(-s, -s * 0.3); c.lineTo(s * 0.5, -s * 0.42); c.lineTo(s * 0.85, 0); c.lineTo(s * 0.5, s * 0.34); c.lineTo(-s, s * 0.28); c.closePath();
+      c.fillStyle = red; c.fill(); stroke(c, 2.4);
+      c.strokeStyle = "rgba(255,200,190,.55)"; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-s * 0.8, -s * 0.12); c.lineTo(s * 0.45, -s * 0.22); c.stroke();
+      c.fillStyle = "#f2f5f8"; c.beginPath(); c.arc(s * 0.35, s * 0.08, s * 0.13, 0, 7); c.fill();
+    } else if (style === "benz") { /* بنز: فانوس قطعتين مع ليد */
+      rr(c, -s, -s * 0.36, s * 1.1, s * 0.72, s * 0.16); c.fillStyle = red; c.fill(); stroke(c, 2.4);
+      rr(c, s * 0.18, -s * 0.30, s * 0.62, s * 0.60, s * 0.14); c.fillStyle = red; c.fill(); stroke(c, 2.2);
+      c.strokeStyle = "rgba(255,210,200,.6)"; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(-s * 0.88, -s * 0.1); c.lineTo(s * 0.7, -s * 0.1); c.stroke();
+      c.fillStyle = "#eef1f5"; rr(c, -s * 0.5, s * 0.08, s * 0.3, s * 0.18, 2); c.fill();
+    }
+    c.restore();
+  }
+
+  /* ---------- عفشة/صدام ---------- */
+  function bumper(c, type, hw, bot) {
+    if (type === "chrome" || type === "chrome2") {
+      const t = type === "chrome2" ? 20 : 16;
+      rr(c, -hw - 4, bot - 2, hw * 2 + 8, t, 7);
+      c.fillStyle = vgrad(c, bot - 2, bot + t, [[0, "#e6eaef"], [0.45, "#9aa1ac"], [0.75, "#c9ced6"], [1, "#7d838e"]]);
+      c.fill(); stroke(c, 2.4);
+      c.fillStyle = "rgba(30,32,40,.55)"; rr(c, -hw, bot + t * 0.34, hw * 2, 3.5, 2); c.fill();
+      if (type === "chrome2") { /* كتل مطاط لادا */
+        c.fillStyle = "#26282f";
+        rr(c, -hw * 0.55, bot - 4, 26, t + 4, 4); c.fill();
+        rr(c, hw * 0.55 - 26, bot - 4, 26, t + 4, 4); c.fill();
+      }
+    } else { /* body-colored مع ديفيوزر */
+      rr(c, -hw, bot - 4, hw * 2, 20, 8);
+      c.fillStyle = vgrad(c, bot - 4, bot + 16, [[0, "rgba(0,0,0,.18)"], [1, "rgba(0,0,0,.42)"]]);
+      c.fill();
+      c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = "rgba(255,255,255,.16)"; rr(c, -hw + 8, bot - 4, hw * 2 - 16, 3, 2); c.fill();
+      c.fillStyle = "#23252d"; rr(c, -hw * 0.7, bot + 12, hw * 1.4, 9, 4); c.fill();
+    }
+  }
+  function exhaust(c, x, y, dual) {
+    [[x, y]].concat(dual ? [[-x, y]] : []).forEach(p => {
+      rr(c, p[0] - 11, p[1] - 6, 22, 12, 5);
+      c.fillStyle = vgrad(c, p[1] - 6, p[1] + 6, [[0, "#d6dbe2"], [1, "#787e89"]]); c.fill(); stroke(c, 2);
+      c.fillStyle = "#15161b"; rr(c, p[0] - 7, p[1] - 3, 14, 6, 3); c.fill();
+    });
+  }
+  return { _h: { sh, mk, vgrad, stroke, rr, glass, taillight, bumper, exhaust }, OL };
+})();
+
+/* ---------- منظر خلفي ---------- */
+(function () {
+  const P = window.MEZO_CARPAINT, H = P._h, OL = P.OL;
+  const { sh, mk, vgrad, stroke, rr, glass, taillight, bumper, exhaust } = H;
+
+  /* موديلات السيدان: معاملات الشكل */
+  const SEDAN = {
+    yoma:   { hw: 116, roof: 60, roofHW: 84, gT: 74, gB: 114, gTHW: 78, gBHW: 94, trunk: 124, tail: "sq",     bump: "chrome",  bot: 196, tailY: 150, tailX: 0.66, tailS: 30, chromeLine: true },
+    tcar1:  { hw: 118, roof: 62, roofHW: 86, gT: 76, gB: 112, gTHW: 80, gBHW: 94, trunk: 122, tail: "lada",   bump: "chrome2", bot: 196, tailY: 146, tailX: 0.60, tailS: 30 },
+    tcar2:  { hw: 118, roof: 66, roofHW: 88, gT: 80, gB: 116, gTHW: 82, gBHW: 96, trunk: 126, tail: "504",    bump: "chrome",  bot: 198, tailY: 150, tailX: 0.58, tailS: 30 },
+    lancer: { hw: 122, roof: 70, roofHW: 92, gT: 84, gB: 122, gTHW: 86, gBHW: 100, trunk: 130, tail: "lancer", bump: "body",    bot: 200, tailY: 148, tailX: 0.60, tailS: 34, brake3: true },
+    benz:   { hw: 122, roof: 68, roofHW: 92, gT: 82, gB: 118, gTHW: 86, gBHW: 100, trunk: 128, tail: "benz",   bump: "body",    bot: 200, tailY: 146, tailX: 0.58, tailS: 32, star: true, brake3: true },
+    hatch:  { hw: 114, roof: 66, roofHW: 88, gT: 72, gB: 110, gTHW: 82, gBHW: 94, trunk: 112, tail: "lada",   bump: "chrome2", bot: 194, tailY: 140, tailX: 0.60, tailS: 28 },
+    family: { hw: 120, roof: 64, roofHW: 88, gT: 78, gB: 114, gTHW: 82, gBHW: 96, trunk: 126, tail: "504",    bump: "chrome",  bot: 198, tailY: 150, tailX: 0.58, tailS: 30 },
+    suv:    { hw: 124, roof: 74, roofHW: 96, gT: 90, gB: 124, gTHW: 90, gBHW: 102, trunk: 134, tail: "lancer", bump: "body",    bot: 200, tailY: 150, tailX: 0.60, tailS: 32 },
+    pickup: { hw: 122, roof: 72, roofHW: 90, gT: 84, gB: 118, gTHW: 84, gBHW: 98, trunk: 138, tail: "sq",     bump: "chrome",  bot: 200, tailY: 154, tailX: 0.64, tailS: 30 },
+    coupe:  { hw: 122, roof: 52, roofHW: 80, gT: 72, gB: 112, gTHW: 74, gBHW: 96, trunk: 126, tail: "lancer", bump: "body",    bot: 198, tailY: 142, tailX: 0.60, tailS: 34, brake3: true },
+    muscle: { hw: 126, roof: 56, roofHW: 84, gT: 76, gB: 114, gTHW: 78, gBHW: 98, trunk: 130, tail: "sq",     bump: "body",    bot: 200, tailY: 146, tailX: 0.62, tailS: 36, brake3: true },
+    classic:{ hw: 120, roof: 66, roofHW: 90, gT: 80, gB: 116, gTHW: 84, gBHW: 98, trunk: 128, tail: "504",    bump: "chrome",  bot: 198, tailY: 150, tailX: 0.56, tailS: 30, chromeLine: true },
+    merc:   { hw: 123, roof: 66, roofHW: 92, gT: 80, gB: 118, gTHW: 86, gBHW: 100, trunk: 128, tail: "benz",   bump: "body",    bot: 200, tailY: 146, tailX: 0.58, tailS: 33, brake3: true, chromeLine: true },
+    bmw:    { hw: 122, roof: 64, roofHW: 90, gT: 78, gB: 116, gTHW: 84, gBHW: 98, trunk: 128, tail: "benz",   bump: "body",    bot: 200, tailY: 144, tailX: 0.58, tailS: 32, brake3: true },
+    rally:  { hw: 122, roof: 62, roofHW: 88, gT: 78, gB: 116, gTHW: 82, gBHW: 98, trunk: 128, tail: "lancer", bump: "body",    bot: 200, tailY: 148, tailX: 0.60, tailS: 34, brake3: true },
+    gt:     { hw: 124, roof: 54, roofHW: 82, gT: 74, gB: 112, gTHW: 76, gBHW: 98, trunk: 128, tail: "benz",   bump: "body",    bot: 200, tailY: 144, tailX: 0.58, tailS: 34, brake3: true },
+    lambo:  { hw: 128, roof: 46, roofHW: 76, gT: 68, gB: 108, gTHW: 70, gBHW: 96, trunk: 128, tail: "lancer", bump: "body",    bot: 200, tailY: 138, tailX: 0.62, tailS: 38, brake3: true },
+    ferrari:{ hw: 126, roof: 48, roofHW: 78, gT: 70, gB: 110, gTHW: 72, gBHW: 96, trunk: 126, tail: "sq",     bump: "body",    bot: 200, tailY: 142, tailX: 0.62, tailS: 36, brake3: true },
+    hyper:  { hw: 130, roof: 42, roofHW: 72, gT: 64, gB: 106, gTHW: 68, gBHW: 96, trunk: 128, tail: "lancer", bump: "body",    bot: 200, tailY: 134, tailX: 0.64, tailS: 40, brake3: true }
+  };
+
+  function sedanRear(kind, col) {
+    const M = SEDAN[kind], v = mk(300, 260), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = M.hw, bot = M.bot;
+    /* عجلات */
+    [-1, 1].forEach(sx => {
+      c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * (hw - 14), 214, 27, 0, 7); c.fill();
+      c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * (hw - 14), 214, 13, 0, 7); c.fill();
+    });
+    /* جسم */
+    const body = () => {
+      c.beginPath();
+      c.moveTo(-hw, bot);
+      c.lineTo(-hw, M.trunk + 8);
+      c.quadraticCurveTo(-hw, M.trunk - 6, -hw + 12, M.trunk - 8);
+      c.quadraticCurveTo(-M.roofHW - 14, M.roof + 22, -M.roofHW, M.roof + 4);
+      c.quadraticCurveTo(0, M.roof - 8, M.roofHW, M.roof + 4);
+      c.quadraticCurveTo(M.roofHW + 14, M.roof + 22, hw - 12, M.trunk - 8);
+      c.quadraticCurveTo(hw, M.trunk - 6, hw, M.trunk + 8);
+      c.lineTo(hw, bot);
+      c.closePath();
+    };
+    body(); c.fillStyle = vgrad(c, M.roof, bot, [[0, sh(col, 0.16)], [0.45, col], [1, sh(col, -0.16)]]); c.fill();
+    /* تظليل جانبي اسطواني */
+    body(); c.save(); c.clip();
+    const eg = c.createLinearGradient(-hw, 0, hw, 0);
+    eg.addColorStop(0, "rgba(0,0,0,.30)"); eg.addColorStop(0.22, "rgba(0,0,0,0)");
+    eg.addColorStop(0.78, "rgba(0,0,0,0)"); eg.addColorStop(1, "rgba(0,0,0,.30)");
+    c.fillStyle = eg; c.fillRect(-hw, 0, hw * 2, 260);
+    c.fillStyle = "rgba(255,255,255,.10)"; c.fillRect(-hw * 0.4, M.roof, hw * 0.5, 260);
+    c.restore();
+    body(); stroke(c, 3.2);
+    /* زجاج خلفي */
+    glass(c, () => {
+      c.beginPath();
+      c.moveTo(-M.gTHW, M.gT + 6); c.quadraticCurveTo(-M.gTHW, M.gT, -M.gTHW + 8, M.gT);
+      c.lineTo(M.gTHW - 8, M.gT); c.quadraticCurveTo(M.gTHW, M.gT, M.gTHW, M.gT + 6);
+      c.lineTo(M.gBHW, M.gB - 4); c.quadraticCurveTo(M.gBHW, M.gB, M.gBHW - 6, M.gB);
+      c.lineTo(-M.gBHW + 6, M.gB); c.quadraticCurveTo(-M.gBHW, M.gB, -M.gBHW, M.gB - 4);
+      c.closePath();
+    }, M.gT, M.gB);
+    if (M.brake3) { c.fillStyle = "#c01f16"; rr(c, -22, M.gB + 2, 44, 7, 3.5); c.fill(); }
+    /* خط الصندوق + لمعة */
+    c.strokeStyle = "rgba(0,0,0,.30)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-hw + 10, M.trunk + 10); c.quadraticCurveTo(0, M.trunk + 16, hw - 10, M.trunk + 10); c.stroke();
+    c.strokeStyle = "rgba(255,255,255,.30)"; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-M.roofHW, M.roof + 2); c.quadraticCurveTo(0, M.roof - 8, M.roofHW, M.roof + 2); c.stroke();
+    if (M.chromeLine) { c.strokeStyle = "#d5d9df"; c.lineWidth = 3; c.beginPath(); c.moveTo(-hw + 12, M.trunk + 16); c.lineTo(hw - 12, M.trunk + 16); c.stroke(); }
+    /* فوانيس */
+    taillight(c, M.tail, -hw * M.tailX, M.tailY, M.tailS);
+    taillight(c, M.tail, hw * M.tailX, M.tailY, M.tailS);
+    /* شعار/تفاصيل */
+    if (M.star) {
+      c.fillStyle = "#c8ccd4"; c.beginPath(); c.arc(0, M.trunk + 24, 3.4, 0, 7); c.fill(); /* قفل عادي */
+      c.fillStyle = "#d5d9df"; rr(c, -hw * 0.62, M.trunk + 42, hw * 1.24, 5, 2.5); c.fill(); /* شريط كروم */
+    } else {
+      c.fillStyle = "#c8ccd4"; c.beginPath(); c.arc(0, M.trunk + 24, 3.4, 0, 7); c.fill(); /* قفل/شعار */
+    }
+    /* صدام */
+    bumper(c, M.bump, hw, bot);
+    if (M.bump === "body") exhaust(c, hw * 0.45, bot + 10, kind === "benz");
+    else exhaust(c, hw * 0.4, bot + 22, false);
+    return v;
+  }
+
+  /* ---------- ميكروباص (هاياس) ---------- */
+  function microbusRear(col) {
+    const v = mk(300, 260), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = 108, top = 30, bot = 210;
+    [-1, 1].forEach(sx => {
+      c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * (hw - 10), 218, 26, 0, 7); c.fill();
+      c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * (hw - 10), 218, 12, 0, 7); c.fill();
+    });
+    const body = () => { c.beginPath(); c.moveTo(-hw, bot); c.lineTo(-hw, top + 16); c.quadraticCurveTo(-hw, top, -hw + 14, top); c.lineTo(hw - 14, top); c.quadraticCurveTo(hw, top, hw, top + 16); c.lineTo(hw, bot); c.closePath(); };
+    body(); c.fillStyle = vgrad(c, top, bot, [[0, sh(col, 0.10)], [0.5, col], [1, sh(col, -0.14)]]); c.fill();
+    body(); c.save(); c.clip();
+    const eg = c.createLinearGradient(-hw, 0, hw, 0);
+    eg.addColorStop(0, "rgba(0,0,0,.22)"); eg.addColorStop(0.25, "rgba(0,0,0,0)"); eg.addColorStop(0.75, "rgba(0,0,0,0)"); eg.addColorStop(1, "rgba(0,0,0,.22)");
+    c.fillStyle = eg; c.fillRect(-hw, 0, hw * 2, 260);
+    c.restore();
+    body(); stroke(c, 3.2);
+    /* شباك خلفي كبير + مساحة */
+    glass(c, () => { rr(c, -84, 52, 168, 58, 8); }, 52, 110);
+    c.strokeStyle = "rgba(20,22,28,.7)"; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(30, 104); c.quadraticCurveTo(38, 84, 52, 76); c.stroke();
+    /* لمبات سقف */
+    c.fillStyle = "#ff9d2e"; [-44, 0, 44].forEach(x => { c.beginPath(); c.arc(x, top + 8, 4, 0, 7); c.fill(); });
+    /* فوانيس طولية على الجوانب */
+    [-1, 1].forEach(sx => {
+      const x = sx * (hw - 14);
+      rr(c, x - 11, 118, 22, 74, 7); c.fillStyle = vgrad(c, 118, 192, [[0, "#ff6d5e"], [1, "#a3120a"]]); c.fill(); stroke(c, 2.4);
+      c.fillStyle = "#ff9d2e"; rr(c, x - 8, 122, 16, 16, 4); c.fill();
+      c.fillStyle = "#e8ecf2"; rr(c, x - 8, 172, 16, 14, 4); c.fill();
+    });
+    /* شريط أزرق ميكروباص + خط وسط البابين */
+    c.fillStyle = "#1b6ab0"; rr(c, -hw + 6, 158, hw * 2 - 12, 12, 3); c.fill();
+    c.fillStyle = "rgba(255,255,255,.25)"; rr(c, -hw + 6, 158, hw * 2 - 12, 3, 2); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.30)"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 116); c.lineTo(0, 156); c.stroke();
+    c.fillStyle = "#3c3f47"; rr(c, -16, 128, 12, 5, 2.5); c.fill(); rr(c, 4, 128, 12, 5, 2.5); c.fill(); /* مقابض */
+    /* عتبة/صدام */
+    rr(c, -hw - 2, bot - 6, hw * 2 + 4, 18, 6);
+    c.fillStyle = vgrad(c, bot - 6, bot + 12, [[0, "#9aa1ac"], [1, "#5f646e"]]); c.fill(); stroke(c, 2.2);
+    exhaust(c, hw * 0.5, bot + 16, false);
+    return v;
+  }
+
+
+  /* ---------- تريلا (رسم أصلي) ---------- */
+  function truckRear(col) {
+    const v = mk(300, 260), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = 104, top = 14, bot = 196;
+    [-1, 1].forEach(sx => {
+      [0, 1].forEach(k => {
+        c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * (hw - 4) - sx * k * 22, 220, 25, 0, 7); c.fill();
+        c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * (hw - 4) - sx * k * 22, 220, 11, 0, 7); c.fill();
+      });
+    });
+    const body = () => { c.beginPath(); c.moveTo(-hw, bot); c.lineTo(-hw, top + 8); c.quadraticCurveTo(-hw, top, -hw + 8, top); c.lineTo(hw - 8, top); c.quadraticCurveTo(hw, top, hw, top + 8); c.lineTo(hw, bot); c.closePath(); };
+    body(); c.fillStyle = vgrad(c, top, bot, [[0, sh(col, 0.08)], [0.5, col], [1, sh(col, -0.16)]]); c.fill();
+    body(); c.save(); c.clip();
+    const eg = c.createLinearGradient(-hw, 0, hw, 0);
+    eg.addColorStop(0, "rgba(0,0,0,.24)"); eg.addColorStop(0.2, "rgba(0,0,0,0)"); eg.addColorStop(0.8, "rgba(0,0,0,0)"); eg.addColorStop(1, "rgba(0,0,0,.24)");
+    c.fillStyle = eg; c.fillRect(-hw, 0, hw * 2, 260);
+    c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = 2;
+    for (let x = -hw + 20; x < hw; x += 20) { c.beginPath(); c.moveTo(x, top + 4); c.lineTo(x, bot); c.stroke(); }
+    c.restore();
+    body(); stroke(c, 3.2);
+    /* أبواب المقطورة */
+    c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = 2.6; c.beginPath(); c.moveTo(0, top + 6); c.lineTo(0, bot - 4); c.stroke();
+    c.fillStyle = "#c8ccd4"; [-1, 1].forEach(sx => [60, 110, 150].forEach(y => { rr(c, sx * 26 - 3, y, 6, 22, 2); c.fill(); }));
+    /* شريط ألوان */
+    c.fillStyle = "#e8e8ec"; rr(c, -hw + 4, 38, hw * 2 - 8, 8, 2); c.fill();
+    /* فوانيس */
+    [-1, 1].forEach(sx => {
+      rr(c, sx * (hw - 16) - 11, 160, 22, 26, 6); c.fillStyle = vgrad(c, 160, 186, [[0, "#ff6d5e"], [1, "#a3120a"]]); c.fill(); stroke(c, 2.2);
+    });
+    /* صدام + رفرف */
+    rr(c, -hw - 2, bot - 4, hw * 2 + 4, 14, 5); c.fillStyle = vgrad(c, bot - 4, bot + 10, [[0, "#9aa1ac"], [1, "#5f646e"]]); c.fill(); stroke(c, 2.2);
+    c.fillStyle = "#1b1d22"; [-1, 1].forEach(sx => { rr(c, sx * 62 - 14, bot + 8, 28, 24, 4); c.fill(); });
+    return v;
+  }
+
+  function truckFront(col) {
+    const v = mk(300, 240), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = 100, top = 14, bot = 196;
+    [-1, 1].forEach(sx => {
+      c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * (hw - 2), 204, 26, 0, 7); c.fill();
+      c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * (hw - 2), 204, 12, 0, 7); c.fill();
+    });
+    /* مراية */
+    [-1, 1].forEach(sx => { c.fillStyle = "#1b1d22"; rr(c, sx * (hw + 2) - (sx > 0 ? 0 : 14), 64, 14, 40, 4); c.fill(); });
+    const body = () => { c.beginPath(); c.moveTo(-hw, bot); c.lineTo(-hw, top + 12); c.quadraticCurveTo(-hw, top, -hw + 12, top); c.lineTo(hw - 12, top); c.quadraticCurveTo(hw, top, hw, top + 12); c.lineTo(hw, bot); c.closePath(); };
+    body(); c.fillStyle = vgrad(c, top, bot, [[0, sh(col, 0.1)], [0.55, col], [1, sh(col, -0.16)]]); c.fill();
+    body(); c.save(); c.clip();
+    const eg = c.createLinearGradient(-hw, 0, hw, 0);
+    eg.addColorStop(0, "rgba(0,0,0,.22)"); eg.addColorStop(0.25, "rgba(0,0,0,0)"); eg.addColorStop(0.75, "rgba(0,0,0,0)"); eg.addColorStop(1, "rgba(0,0,0,.22)");
+    c.fillStyle = eg; c.fillRect(-hw, 0, hw * 2, 240);
+    c.restore();
+    body(); stroke(c, 3.2);
+    /* سقف عالي + لمبات */
+    c.fillStyle = "#ff9d2e"; [-40, -20, 0, 20, 40].forEach(x => { c.beginPath(); c.arc(x, top + 8, 4, 0, 7); c.fill(); });
+    /* زجاج أمامي كبير */
+    glass(c, () => { rr(c, -84, 30, 168, 62, 8); }, 30, 92);
+    c.strokeStyle = "rgba(20,22,28,.7)"; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-40, 88); c.lineTo(-18, 52); c.stroke(); c.beginPath(); c.moveTo(40, 88); c.lineTo(18, 52); c.stroke();
+    /* جريل شرايط عريض */
+    c.fillStyle = "#26282f"; rr(c, -60, 108, 120, 44, 6); c.fill(); stroke(c, 2.2);
+    c.strokeStyle = "#d5d9df"; c.lineWidth = 3;
+    [118, 128, 138, 148].forEach(y => { c.beginPath(); c.moveTo(-54, y); c.lineTo(54, y); c.stroke(); });
+    /* فوانيس */
+    [-1, 1].forEach(sx => {
+      rr(c, sx * 78 - 14, 112, 28, 34, 6); c.fillStyle = vgrad(c, 112, 146, [[0, "#eef3f8"], [1, "#aeb9c6"]]); c.fill(); stroke(c, 2.2);
+      c.fillStyle = "#ff9d2e"; rr(c, sx * 78 - 12, 138, 24, 6, 2); c.fill();
+    });
+    /* صدام + نمرة */
+    rr(c, -hw - 2, 158, hw * 2 + 4, 26, 8); c.fillStyle = vgrad(c, 158, 184, [[0, "#8f96a1"], [1, "#5f646e"]]); c.fill(); stroke(c, 2.2);
+    c.fillStyle = "#f4f4f6"; rr(c, -30, 160, 60, 16, 3); c.fill(); stroke(c, 1.6);
+    c.fillStyle = "#1d4f9c"; rr(c, -28, 162, 56, 5.5, 2); c.fill();
+    c.fillStyle = "rgba(0,0,0,.30)"; c.beginPath(); c.ellipse(0, 212, hw * 0.9, 10, 0, 0, 7); c.fill();
+    return v;
+  }
+
+  /* ---------- توكتوك ---------- */
+  function tuktukRear(col) {
+    const v = mk(300, 260), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = 74, bot = 216;
+    /* عجلات */
+    [-1, 1].forEach(sx => {
+      c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * 56, bot - 2, 21, 0, 7); c.fill();
+      c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * 56, bot - 2, 9, 0, 7); c.fill();
+    });
+    /* جسم أصفر */
+    const body = () => { rr(c, -hw, 96, hw * 2, bot - 96, 14); };
+    body(); c.fillStyle = vgrad(c, 96, bot, [[0, sh(col, 0.12)], [0.55, col], [1, sh(col, -0.14)]]); c.fill(); stroke(c, 3.2);
+    /* قماش أسود مفتوح من ورا */
+    c.beginPath(); c.moveTo(-hw + 6, 100);
+    c.quadraticCurveTo(-hw + 2, 40, 0, 36);
+    c.quadraticCurveTo(hw - 2, 40, hw - 6, 100);
+    c.quadraticCurveTo(hw - 6, 108, hw - 14, 108);
+    c.lineTo(-hw + 14, 108);
+    c.quadraticCurveTo(-hw + 6, 108, -hw + 6, 100);
+    c.closePath();
+    c.fillStyle = vgrad(c, 36, 110, [[0, "#2a2b33"], [1, "#101116"]]); c.fill(); stroke(c, 3);
+    c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-hw + 16, 52); c.quadraticCurveTo(0, 44, hw - 16, 52); c.stroke();
+    /* فتحة الكابينة + طرابيزة/كنبة */
+    rr(c, -hw + 12, 112, hw * 2 - 24, 44, 8); c.fillStyle = "#17181d"; c.fill(); stroke(c, 2.4);
+    c.fillStyle = "#7a5230"; rr(c, -hw + 20, 138, hw * 2 - 40, 16, 6); c.fill();
+    c.fillStyle = "#5d3d22"; rr(c, -hw + 20, 120, hw * 2 - 40, 14, 6); c.fill();
+    c.strokeStyle = "#c8ccd4"; c.lineWidth = 3; c.beginPath(); c.moveTo(-hw + 16, 116); c.lineTo(-hw + 16, 152); c.moveTo(hw - 16, 116); c.lineTo(hw - 16, 152); c.stroke();
+    /* فوانيس صغيرة + عواكس */
+    [-1, 1].forEach(sx => {
+      c.fillStyle = vgrad(c, 164, 180, [[0, "#ff6d5e"], [1, "#a3120a"]]);
+      c.beginPath(); c.arc(sx * 56, 172, 8, 0, 7); c.fill(); stroke(c, 2);
+      c.fillStyle = "#ff9d2e"; c.beginPath(); c.arc(sx * 30, 176, 4, 0, 7); c.fill();
+    });
+    /* استيكر علم مصر صغير (على الشمال عشان اللوحة في النص) */
+    c.fillStyle = "#ce1126"; c.fillRect(-58, 160, 28, 6);
+    c.fillStyle = "#fff"; c.fillRect(-58, 166, 28, 6);
+    c.fillStyle = "#111"; c.fillRect(-58, 172, 28, 6);
+    c.strokeStyle = OL; c.lineWidth = 1.4; c.strokeRect(-58, 160, 28, 18);
+    /* شريط سفلي أسود + مطاط */
+    c.fillStyle = "#17181d"; rr(c, -hw, 190, hw * 2, 12, 5); c.fill();
+    [-1, 1].forEach(sx => { c.fillStyle = "#101116"; rr(c, sx * 56 - 12, bot - 2, 24, 22, 4); c.fill(); }); /* مطاط */
+    return v;
+  }
+
+  const REAR = { yoma: sedanRear.bind(null, "yoma"), tcar1: sedanRear.bind(null, "tcar1"), tcar2: sedanRear.bind(null, "tcar2"), lancer: sedanRear.bind(null, "lancer"), benz: sedanRear.bind(null, "benz"), microbus: microbusRear, truck: truckRear, merc: sedanRear.bind(null, "merc"), tuktuk: tuktukRear, hatch: sedanRear.bind(null, "hatch"), family: sedanRear.bind(null, "family"), suv: sedanRear.bind(null, "suv"), pickup: sedanRear.bind(null, "pickup"), coupe: sedanRear.bind(null, "coupe"), muscle: sedanRear.bind(null, "muscle"), classic: sedanRear.bind(null, "classic"), bmw: sedanRear.bind(null, "bmw"), rally: sedanRear.bind(null, "rally"), gt: sedanRear.bind(null, "gt"), lambo: sedanRear.bind(null, "lambo"), ferrari: sedanRear.bind(null, "ferrari"), hyper: sedanRear.bind(null, "hyper"), tros: tuktukRear, van: microbusRear };
+  P._truckFront = truckFront;
+  P.rear = (kind, col) => REAR[kind](col);
+  P._next = { sh, mk, vgrad, stroke, rr, glass };
+})();
+
+/* ---------- منظر أمامي (كروت المعرض) ---------- */
+(function () {
+  const P = window.MEZO_CARPAINT, OL = P.OL;
+  const { sh, mk, vgrad, stroke, rr, glass } = P._next;
+
+  function headlight(c, style, x, y, s) {
+    c.save(); c.translate(x, y);
+    if (style === "round2") { /* 128/504: عدسات دائرية */
+      rr(c, -s * 0.8, -s * 0.4, s * 1.6, s * 0.8, s * 0.2);
+      c.fillStyle = "#2a2c33"; c.fill(); stroke(c, 2.2);
+      [-0.4, 0.4].forEach(p => {
+        c.fillStyle = vgrad(c, -s * 0.3, s * 0.3, [[0, "#f4f8fc"], [1, "#b9c4d2"]]);
+        c.beginPath(); c.arc(s * p, 0, s * 0.3, 0, 7); c.fill(); stroke(c, 1.8);
+        c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(s * p - 2, -3, s * 0.1, 0, 7); c.fill();
+      });
+    } else if (style === "rect") { /* لادا */
+      rr(c, -s * 0.9, -s * 0.34, s * 1.8, s * 0.68, 4);
+      c.fillStyle = vgrad(c, -s * 0.3, s * 0.3, [[0, "#eef3f8"], [1, "#aeb9c6"]]); c.fill(); stroke(c, 2.2);
+      c.strokeStyle = "rgba(40,44,54,.5)"; c.lineWidth = 1.2;
+      for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * s * 0.3, -s * 0.34); c.lineTo(i * s * 0.3, s * 0.34); c.stroke(); }
+      c.fillStyle = "#ff9d2e"; rr(c, s * 0.62, -s * 0.3, s * 0.24, s * 0.6, 3); c.fill();
+    } else if (style === "angry") { /* لانسر */
+      c.beginPath(); c.moveTo(-s, s * 0.2); c.lineTo(-s * 0.7, -s * 0.34); c.lineTo(s * 0.9, -s * 0.1); c.lineTo(s, s * 0.3); c.closePath();
+      c.fillStyle = vgrad(c, -s * 0.3, s * 0.3, [[0, "#f0f5fa"], [1, "#9facbb"]]); c.fill(); stroke(c, 2.2);
+      c.fillStyle = "#394050"; c.beginPath(); c.arc(s * 0.3, 0, s * 0.2, 0, 7); c.fill();
+      c.fillStyle = "rgba(255,255,255,.75)"; c.beginPath(); c.arc(s * 0.24, -s * 0.06, s * 0.08, 0, 7); c.fill();
+    } else if (style === "led") { /* بنز */
+      c.beginPath(); c.moveTo(-s * 0.9, -s * 0.1); c.quadraticCurveTo(-s * 0.4, -s * 0.45, s * 0.8, -s * 0.28); c.lineTo(s * 0.9, s * 0.3); c.lineTo(-s * 0.7, s * 0.35); c.closePath();
+      c.fillStyle = vgrad(c, -s * 0.4, s * 0.35, [[0, "#eef3f9"], [1, "#a4b0bf"]]); c.fill(); stroke(c, 2.2);
+      c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-s * 0.6, s * 0.1); c.lineTo(s * 0.6, -s * 0.05); c.stroke();
+      c.fillStyle = "#394050"; c.beginPath(); c.arc(s * 0.35, 0, s * 0.16, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+
+  function grille(c, style, y, hw) {
+    if (style === "slim") { /* 128 */
+      c.fillStyle = "#26282f"; rr(c, -hw * 0.4, y, hw * 0.8, 10, 4); c.fill(); stroke(c, 1.8);
+      c.fillStyle = "#c8ccd4"; c.beginPath(); c.arc(0, y + 5, 4, 0, 7); c.fill();
+    } else if (style === "egg") { /* لادا */
+      c.fillStyle = "#26282f"; rr(c, -hw * 0.55, y - 2, hw * 1.1, 26, 5); c.fill(); stroke(c, 2);
+      c.fillStyle = "rgba(200,205,215,.5)";
+      for (let i = -4; i <= 4; i++) rr(c, i * hw * 0.11 - 3, y + 2, 6, 18, 2), c.fill();
+    } else if (style === "bars") { /* 504 */
+      c.fillStyle = "#26282f"; rr(c, -hw * 0.34, y - 4, hw * 0.68, 30, 5); c.fill(); stroke(c, 2);
+      c.strokeStyle = "#c8ccd4"; c.lineWidth = 2.4;
+      for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * hw * 0.12, y - 2); c.lineTo(i * hw * 0.12, y + 24); c.stroke(); }
+      c.fillStyle = "#c8ccd4"; c.beginPath(); c.arc(0, y + 11, 4.5, 0, 7); c.fill(); /* أسد بيجو تقريبي */
+    } else if (style === "shark") { /* لانسر */
+      c.fillStyle = "#26282f"; rr(c, -hw * 0.3, y - 4, hw * 0.6, 14, 5); c.fill(); stroke(c, 1.8);
+      c.beginPath(); c.moveTo(-hw * 0.5, y + 18); c.lineTo(hw * 0.5, y + 18); c.lineTo(hw * 0.34, y + 44); c.lineTo(-hw * 0.34, y + 44); c.closePath();
+      c.fillStyle = "#1d1f26"; c.fill(); stroke(c, 2);
+      c.fillStyle = "#c8ccd4"; c.beginPath(); c.arc(0, y + 3, 4.5, 0, 7); c.fill();
+    } else if (style === "star") { /* بنز */
+      c.fillStyle = "#26282f"; rr(c, -hw * 0.42, y - 4, hw * 0.84, 32, 8); c.fill(); stroke(c, 2);
+      c.strokeStyle = "#d5d9df"; c.lineWidth = 3;
+      [6, 14, 22].forEach(yy => { c.beginPath(); c.moveTo(-hw * 0.38, y + yy); c.lineTo(hw * 0.38, y + yy); c.stroke(); });
+    }
+  }
+
+  const SEDAN_F = {
+    yoma:   { hw: 116, roof: 46, wsT: 58, wsB: 108, wsTHW: 80, wsBHW: 92, hood: 116, lampY: 142, lamp: "round2", gr: "slim",  grY: 148, bump: "chrome" },
+    tcar1:  { hw: 118, roof: 48, wsT: 60, wsB: 106, wsTHW: 82, wsBHW: 94, hood: 114, lampY: 140, lamp: "rect",   gr: "egg",   grY: 148, bump: "chrome" },
+    tcar2:  { hw: 118, roof: 52, wsT: 64, wsB: 110, wsTHW: 84, wsBHW: 96, hood: 118, lampY: 142, lamp: "round2", gr: "bars",  grY: 146, bump: "chrome" },
+    lancer: { hw: 122, roof: 54, wsT: 68, wsB: 114, wsTHW: 88, wsBHW: 100, hood: 122, lampY: 142, lamp: "angry",  gr: "shark", grY: 146, bump: "body" },
+    benz:   { hw: 122, roof: 52, wsT: 66, wsB: 112, wsTHW: 88, wsBHW: 100, hood: 120, lampY: 140, lamp: "led",    gr: "star",  grY: 146, bump: "body" },
+    hatch:  { hw: 114, roof: 52, wsT: 62, wsB: 106, wsTHW: 82, wsBHW: 92, hood: 106, lampY: 138, lamp: "round2", gr: "egg",   grY: 146, bump: "chrome" },
+    family: { hw: 120, roof: 50, wsT: 62, wsB: 108, wsTHW: 84, wsBHW: 96, hood: 116, lampY: 142, lamp: "rect",   gr: "slim",  grY: 148, bump: "chrome" },
+    suv:    { hw: 124, roof: 56, wsT: 70, wsB: 114, wsTHW: 90, wsBHW: 102, hood: 124, lampY: 142, lamp: "rect",   gr: "bars",  grY: 148, bump: "body" },
+    pickup: { hw: 122, roof: 58, wsT: 70, wsB: 114, wsTHW: 86, wsBHW: 98, hood: 120, lampY: 144, lamp: "round2", gr: "bars",  grY: 148, bump: "chrome" },
+    coupe:  { hw: 122, roof: 62, wsT: 76, wsB: 114, wsTHW: 80, wsBHW: 98, hood: 124, lampY: 142, lamp: "angry",  gr: "slim",  grY: 148, bump: "body" },
+    muscle: { hw: 126, roof: 60, wsT: 74, wsB: 114, wsTHW: 82, wsBHW: 100, hood: 128, lampY: 142, lamp: "angry",  gr: "bars",  grY: 148, bump: "body" },
+    classic:{ hw: 120, roof: 50, wsT: 62, wsB: 108, wsTHW: 84, wsBHW: 96, hood: 118, lampY: 142, lamp: "round2", gr: "egg",   grY: 148, bump: "chrome" },
+    merc:   { hw: 123, roof: 53, wsT: 67, wsB: 112, wsTHW: 88, wsBHW: 100, hood: 121, lampY: 140, lamp: "led",    gr: "slim",  grY: 146, bump: "body" },
+    bmw:    { hw: 122, roof: 54, wsT: 68, wsB: 112, wsTHW: 86, wsBHW: 98, hood: 120, lampY: 140, lamp: "led",    gr: "egg",   grY: 146, bump: "body" },
+    rally:  { hw: 122, roof: 56, wsT: 70, wsB: 114, wsTHW: 86, wsBHW: 100, hood: 122, lampY: 142, lamp: "angry",  gr: "shark", grY: 146, bump: "body" },
+    gt:     { hw: 124, roof: 60, wsT: 74, wsB: 114, wsTHW: 80, wsBHW: 100, hood: 126, lampY: 142, lamp: "led",    gr: "shark", grY: 146, bump: "body" },
+    lambo:  { hw: 128, roof: 66, wsT: 80, wsB: 116, wsTHW: 76, wsBHW: 100, hood: 128, lampY: 144, lamp: "angry",  gr: "shark", grY: 148, bump: "body" },
+    ferrari:{ hw: 126, roof: 64, wsT: 78, wsB: 114, wsTHW: 78, wsBHW: 100, hood: 126, lampY: 142, lamp: "led",    gr: "slim",  grY: 148, bump: "body" },
+    hyper:  { hw: 130, roof: 68, wsT: 82, wsB: 116, wsTHW: 72, wsBHW: 100, hood: 130, lampY: 144, lamp: "led",    gr: "shark", grY: 148, bump: "body" }
+  };
+
+  function sedanFront(kind, col) {
+    const M = SEDAN_F[kind], v = mk(300, 240), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = M.hw, bot = 200;
+    [-1, 1].forEach(sx => {
+      c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * (hw - 12), 202, 25, 0, 7); c.fill();
+      c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * (hw - 12), 202, 12, 0, 7); c.fill();
+    });
+    const body = () => {
+      c.beginPath();
+      c.moveTo(-hw, bot);
+      c.lineTo(-hw, M.hood + 10);
+      c.quadraticCurveTo(-hw, M.hood - 2, -hw + 14, M.hood - 4);
+      c.quadraticCurveTo(-M.wsBHW - 12, M.wsB - 8, -M.wsTHW - 6, M.roof + 8);
+      c.quadraticCurveTo(0, M.roof - 4, M.wsTHW + 6, M.roof + 8);
+      c.quadraticCurveTo(M.wsBHW + 12, M.wsB - 8, hw - 14, M.hood - 4);
+      c.quadraticCurveTo(hw, M.hood - 2, hw, M.hood + 10);
+      c.lineTo(hw, bot);
+      c.closePath();
+    };
+    body(); c.fillStyle = vgrad(c, M.roof, bot, [[0, sh(col, 0.14)], [0.5, col], [1, sh(col, -0.15)]]); c.fill();
+    body(); c.save(); c.clip();
+    const eg = c.createLinearGradient(-hw, 0, hw, 0);
+    eg.addColorStop(0, "rgba(0,0,0,.28)"); eg.addColorStop(0.24, "rgba(0,0,0,0)"); eg.addColorStop(0.76, "rgba(0,0,0,0)"); eg.addColorStop(1, "rgba(0,0,0,.28)");
+    c.fillStyle = eg; c.fillRect(-hw, 0, hw * 2, 240);
+    c.fillStyle = "rgba(255,255,255,.10)"; c.fillRect(-hw * 0.35, M.roof, hw * 0.45, 240);
+    c.restore();
+    body(); stroke(c, 3.2);
+    /* زجاج أمامي */
+    glass(c, () => {
+      c.beginPath();
+      c.moveTo(-M.wsTHW, M.wsT); c.lineTo(M.wsTHW, M.wsT);
+      c.lineTo(M.wsBHW, M.wsB - 4); c.quadraticCurveTo(M.wsBHW, M.wsB, M.wsBHW - 8, M.wsB);
+      c.lineTo(-M.wsBHW + 8, M.wsB); c.quadraticCurveTo(-M.wsBHW, M.wsB, -M.wsBHW, M.wsB - 4);
+      c.closePath();
+    }, M.wsT, M.wsB);
+    /* مرايات */
+    [-1, 1].forEach(sx => { c.fillStyle = sh(col, -0.2); rr(c, sx * (hw + 2) - 6, M.wsB - 24, 14, 10, 4); c.fill(); stroke(c, 1.8); });
+    /* خطوط غطاء الموتور */
+    c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = 2;
+    [-1, 1].forEach(sx => { c.beginPath(); c.moveTo(sx * hw * 0.34, M.hood + 2); c.lineTo(sx * hw * 0.42, M.hood + 22); c.stroke(); });
+    c.strokeStyle = "rgba(0,0,0,.28)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-hw + 10, M.hood + 20); c.quadraticCurveTo(0, M.hood + 26, hw - 10, M.hood + 20); c.stroke();
+    /* فوانيس + شبك */
+    headlight(c, M.lamp, -hw * 0.62, M.lampY, 30);
+    headlight(c, M.lamp, hw * 0.62, M.lampY, 30);
+    grille(c, M.gr, M.grY, hw);
+    /* صدام */
+    if (M.bump === "chrome") {
+      rr(c, -hw - 4, 174, hw * 2 + 8, 18, 8);
+      c.fillStyle = vgrad(c, 174, 192, [[0, "#e6eaef"], [0.5, "#9aa1ac"], [1, "#c9ced6"]]); c.fill(); stroke(c, 2.4);
+      c.fillStyle = "rgba(30,32,40,.55)"; rr(c, -hw, 181, hw * 2, 3.5, 2); c.fill();
+    } else {
+      rr(c, -hw, 170, hw * 2, 22, 9);
+      c.fillStyle = vgrad(c, 170, 192, [[0, "rgba(0,0,0,.15)"], [1, "rgba(0,0,0,.4)"]]); c.fill();
+      c.fillStyle = "rgba(255,255,255,.15)"; rr(c, -hw + 8, 170, hw * 2 - 16, 3, 2); c.fill();
+      [-1, 1].forEach(sx => { c.fillStyle = "#23252d"; c.beginPath(); c.arc(sx * hw * 0.6, 182, 7, 0, 7); c.fill(); stroke(c, 1.6); }); /* كشافات ضباب */
+    }
+    /* لوحة أمامية */
+    const py = M.bump === "chrome" ? 158 : 164;
+    c.fillStyle = "#f4f4f6"; rr(c, -30, py, 60, 17, 3); c.fill(); stroke(c, 1.6);
+    c.fillStyle = "#1d4f9c"; rr(c, -28, py + 2, 56, 6, 2); c.fill();
+    /* ظل أرضي */
+    c.fillStyle = "rgba(0,0,0,.30)"; c.beginPath(); c.ellipse(0, 216, hw * 0.92, 12, 0, 0, 7); c.fill();
+    return v;
+  }
+
+  function microbusFront(col) {
+    const v = mk(300, 240), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = 106, top = 22, bot = 208;
+    [-1, 1].forEach(sx => {
+      c.fillStyle = "#0f1014"; c.beginPath(); c.arc(sx * (hw - 8), 206, 25, 0, 7); c.fill();
+      c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(sx * (hw - 8), 206, 12, 0, 7); c.fill();
+    });
+    const body = () => { c.beginPath(); c.moveTo(-hw, bot); c.lineTo(-hw, top + 14); c.quadraticCurveTo(-hw, top, -hw + 12, top); c.lineTo(hw - 12, top); c.quadraticCurveTo(hw, top, hw, top + 14); c.lineTo(hw, bot); c.closePath(); };
+    body(); c.fillStyle = vgrad(c, top, bot, [[0, sh(col, 0.1)], [0.55, col], [1, sh(col, -0.14)]]); c.fill();
+    body(); c.save(); c.clip();
+    const eg = c.createLinearGradient(-hw, 0, hw, 0);
+    eg.addColorStop(0, "rgba(0,0,0,.2)"); eg.addColorStop(0.25, "rgba(0,0,0,0)"); eg.addColorStop(0.75, "rgba(0,0,0,0)"); eg.addColorStop(1, "rgba(0,0,0,.2)");
+    c.fillStyle = eg; c.fillRect(-hw, 0, hw * 2, 240);
+    c.restore();
+    body(); stroke(c, 3.2);
+    /* شباك أمامي ضخم */
+    glass(c, () => { rr(c, -86, 40, 172, 70, 10); }, 40, 110);
+    /* مساحتين */
+    c.strokeStyle = "rgba(20,22,28,.7)"; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-44, 106); c.quadraticCurveTo(-36, 82, -20, 72); c.stroke();
+    c.beginPath(); c.moveTo(44, 106); c.quadraticCurveTo(36, 82, 20, 72); c.stroke();
+    /* فوانيس */
+    [-1, 1].forEach(sx => {
+      rr(c, sx * (hw - 24) - 16, 128, 32, 20, 6);
+      c.fillStyle = vgrad(c, 128, 148, [[0, "#eef3f8"], [1, "#aeb9c6"]]); c.fill(); stroke(c, 2.2);
+      c.fillStyle = "#ff9d2e"; rr(c, sx * (hw - 24) + (sx < 0 ? -16 : 8), 130, 8, 16, 3); c.fill();
+    });
+    /* شريط أزرق */
+    c.fillStyle = "#1b6ab0"; rr(c, -hw + 6, 152, hw * 2 - 12, 12, 3); c.fill();
+    c.fillStyle = "rgba(255,255,255,.25)"; rr(c, -hw + 6, 152, hw * 2 - 12, 3, 2); c.fill();
+    /* صدام */
+    rr(c, -hw - 2, 168, hw * 2 + 4, 22, 8);
+    c.fillStyle = vgrad(c, 168, 190, [[0, "#8f96a1"], [1, "#5f646e"]]); c.fill(); stroke(c, 2.2);
+    c.fillStyle = "#f4f4f6"; rr(c, -30, 158, 60, 16, 3); c.fill(); stroke(c, 1.6);
+    c.fillStyle = "#1d4f9c"; rr(c, -28, 160, 56, 5.5, 2); c.fill();
+    c.fillStyle = "rgba(0,0,0,.30)"; c.beginPath(); c.ellipse(0, 216, hw * 0.9, 11, 0, 0, 7); c.fill();
+    return v;
+  }
+
+  function tuktukFront(col) {
+    const v = mk(300, 240), c = v.getContext("2d");
+    c.translate(150, 0);
+    const hw = 76, bot = 204;
+    /* عجلة أمامية */
+    c.fillStyle = "#0f1014"; c.beginPath(); c.arc(0, bot + 4, 24, 0, 7); c.fill();
+    c.fillStyle = "#3a3d46"; c.beginPath(); c.arc(0, bot + 4, 11, 0, 7); c.fill();
+    /* جسم */
+    const body = () => { c.beginPath(); c.moveTo(-hw, bot - 6); c.lineTo(-hw, 96); c.quadraticCurveTo(-hw, 82, -hw + 14, 80); c.lineTo(hw - 14, 80); c.quadraticCurveTo(hw, 82, hw, 96); c.lineTo(hw, bot - 6); c.quadraticCurveTo(hw, bot + 2, hw - 10, bot + 2); c.lineTo(-hw + 10, bot + 2); c.quadraticCurveTo(-hw, bot + 2, -hw, bot - 6); c.closePath(); };
+    body(); c.fillStyle = vgrad(c, 80, bot, [[0, sh(col, 0.12)], [0.55, col], [1, sh(col, -0.15)]]); c.fill(); stroke(c, 3.2);
+    /* حرف القماش الأسود فوق الشباك */
+    c.beginPath(); c.moveTo(-hw + 4, 84); c.quadraticCurveTo(0, 66, hw - 4, 84); c.lineTo(hw - 4, 70); c.quadraticCurveTo(0, 52, -hw + 4, 70); c.closePath();
+    c.fillStyle = vgrad(c, 52, 84, [[0, "#2a2b33"], [1, "#101116"]]); c.fill(); stroke(c, 2.6);
+    /* شباك أمامي كبير */
+    glass(c, () => { rr(c, -56, 88, 112, 42, 8); }, 88, 130);
+    c.strokeStyle = "rgba(20,22,28,.8)"; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(8, 126); c.quadraticCurveTo(16, 108, 30, 100); c.stroke();
+    /* مقبض/هاندل تحت الشباك */
+    c.fillStyle = "#1c1d24"; rr(c, -34, 134, 68, 8, 4); c.fill();
+    /* فانوس أمامي دائري صغير عالي */
+    c.fillStyle = "#26282f"; c.beginPath(); c.arc(0, 156, 15, 0, 7); c.fill(); stroke(c, 2.2);
+    c.fillStyle = vgrad(c, 144, 168, [[0, "#f6fafd"], [1, "#b4bfcd"]]); c.beginPath(); c.arc(0, 156, 10, 0, 7); c.fill(); stroke(c, 1.8);
+    c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(-3, 152, 3, 0, 7); c.fill();
+    /* عواكس جنب الفانوس */
+    [-1, 1].forEach(sx => { c.fillStyle = "#ff9d2e"; c.beginPath(); c.arc(sx * 40, 150, 4.5, 0, 7); c.fill(); stroke(c, 1.5); });
+    /* شريط سفلي أسود */
+    c.fillStyle = "#17181d"; rr(c, -hw + 4, 178, hw * 2 - 8, 12, 5); c.fill();
+    /* علم مصر صغير على اليمين */
+    c.fillStyle = "#ce1126"; c.fillRect(26, 164, 24, 5);
+    c.fillStyle = "#fff"; c.fillRect(26, 169, 24, 5);
+    c.fillStyle = "#111"; c.fillRect(26, 174, 24, 5);
+    c.strokeStyle = OL; c.lineWidth = 1.2; c.strokeRect(26, 164, 24, 15);
+    /* رفرف أمامي ضام للعجلة */
+    c.beginPath(); c.arc(0, bot + 4, 29, Math.PI * 1.02, -Math.PI * 0.02);
+    c.fillStyle = sh(col, -0.08); c.fill(); stroke(c, 2.4);
+    c.fillStyle = "rgba(0,0,0,.30)"; c.beginPath(); c.ellipse(0, bot + 14, 64, 9, 0, 0, 7); c.fill();
+    return v;
+  }
+
+  const FRONT = { yoma: sedanFront.bind(null, "yoma"), tcar1: sedanFront.bind(null, "tcar1"), tcar2: sedanFront.bind(null, "tcar2"), lancer: sedanFront.bind(null, "lancer"), benz: sedanFront.bind(null, "benz"), microbus: microbusFront, truck: (col) => P._truckFront(col), merc: sedanFront.bind(null, "merc"), tuktuk: tuktukFront, hatch: sedanFront.bind(null, "hatch"), family: sedanFront.bind(null, "family"), suv: sedanFront.bind(null, "suv"), pickup: sedanFront.bind(null, "pickup"), coupe: sedanFront.bind(null, "coupe"), muscle: sedanFront.bind(null, "muscle"), classic: sedanFront.bind(null, "classic"), bmw: sedanFront.bind(null, "bmw"), rally: sedanFront.bind(null, "rally"), gt: sedanFront.bind(null, "gt"), lambo: sedanFront.bind(null, "lambo"), ferrari: sedanFront.bind(null, "ferrari"), hyper: sedanFront.bind(null, "hyper"), tros: tuktukFront, van: microbusFront };
+  P.front = (kind, col) => FRONT[kind](col);
+  delete P._next; delete P._h;
+})();
+</script>

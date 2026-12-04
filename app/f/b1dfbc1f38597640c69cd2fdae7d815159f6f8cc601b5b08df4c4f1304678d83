@@ -1,0 +1,1236 @@
+<script>/* =====================================================================
+   فول وطعمية - cooking game inside Kira Games
+   Separate in-game economy (fw money) from app coins (mezo_coins).
+   ===================================================================== */
+window.FW = (() => {
+  const $ = id => document.getElementById(id);
+  const M = () => window.MEZO; /* bridge from app.js: show, toast, snd, coins */
+
+  /* ---------- persistent state ---------- */
+  const DEF = {
+    money: 0, day: 1, best: 0,
+    items: { tea: false, pickles: false, salad: false, juice: false, mint: false },
+    upg: { spray: false, basbousa: false, bigpot: false, decor: false, helper: false, guard: false, expand: false, fryer: false, oven: false, sign: false },
+    giftDay: ""
+  };
+  let S;
+  try { S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem("mezo_fw") || "{}")); }
+  catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+  S.items = Object.assign({}, DEF.items, S.items); S.upg = Object.assign({}, DEF.upg, S.upg);
+  const save = () => localStorage.setItem("mezo_fw", JSON.stringify(S));
+
+  const SONG_DEF = [
+    { id: "custom", name: "ضيف أغاني", sub: "من تليفونك - تشتغل هنا وفي دور عربيتك", price: 500, avail: true }
+  ];
+  const ownedSongs = () => JSON.parse(localStorage.getItem("mezo_songs") || "{}");
+  const setOwnedSongs = o => localStorage.setItem("mezo_songs", JSON.stringify(o));
+  const ownedPosters = () => JSON.parse(localStorage.getItem("mezo_posters") || "{}");
+  const setOwnedPosters = o => localStorage.setItem("mezo_posters", JSON.stringify(o));
+  const KIRA = "mzbin:dcf520a520885067c22a5614b09ae96ea561450710ab8982cb8a029906ca1cdf";
+  /* poster gallery: كل الملصقات 200 كوينز + عرض خاص */
+  const POSTER_IMGS = { cart1: "mzbin:ca084b7b5d59b00e80f07cdf4cb5c9a8817b417064f933a787d69990447f2ea4", cart2: "mzbin:034ac592f348c35d6ffee303cfec981c05a2ee66a20f7bbb89aac0f110c68e0d", cart3: "mzbin:c45d8fbfd6547f114dee0cedd0faec2a8f369013e64fe91648beb065c59304f4", cart4: "mzbin:cfdbd684264747a53402f45fe061c49dd3800080214efb781e45c098a8108bb3", cat1: "mzbin:527dcf28b2b8d272dd227ed398218d6348941806b77778cea26feb28e8968835", cat2: "mzbin:9e1f70d0c90c508f3ea5037ff270b96fc81874d58181fc1ea38ecdced55881fe", cat3: "mzbin:3568ce1b5a2e25dc6bdf033adb51b31f8ca6b1c14e18745f7f1c64f34383ba30", cat4: "mzbin:ae5334918a4176b71536a294e02433e50a1af0c5b79d00126b03f6bade02c6dd", cat5: "mzbin:07c9c3b2e068ce5b87828e9f9a7620f39a8e206dc062a2e59aa6aaca5a0880ce", cat6: "mzbin:1ae44ba231d75c14db1211613b7efb090f7fd6ce6913704f00d692fb9c953803" };
+  const POSTER_DEF = [ { id: "cart1", name: "بطل بالكأس", price: 200 }, { id: "cart2", name: "حارس بيطير", price: 200 }, { id: "cart3", name: "استاد بالليل", price: 200 }, { id: "cart4", name: "قطة بشمسية", price: 200 }, { id: "cat1", name: "قطة على الكورة", price: 200 }, { id: "cat2", name: "قطة في التلج", price: 200 }, { id: "cat3", name: "قطة وبكرة صوف", price: 200 }, { id: "cat4", name: "قطة مقصية", price: 200 }, { id: "cat5", name: "قطة نايمة", price: 200 }, { id: "cat6", name: "قطة شيف", price: 200 } ];
+  const PHOTO_DEF = { id: "photo", name: "صورتك على الحيطة", sub: "صورتك ملصق في المطعم", price: 500 };
+
+  /* ---------- IndexedDB for custom songs + personal photo ---------- */
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("mezo_fw_db", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("blobs");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbPut(key, blob) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("blobs", "readwrite"); tx.objectStore("blobs").put(blob, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+  async function idbGet(key) { const db = await idb(); return new Promise((res, rej) => { const rq = db.transaction("blobs").objectStore("blobs").get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); }); }
+
+  /* ---------- catalog ---------- */
+  /* components: bread عيش / ful فول / falafel طعمية / pickles مخلل / salad سلطة / tea / mint / juice / basb بسبوسة */
+  const MENU = {
+    sf:    { name: "ساندويتش فول", price: 5, parts: ["bread", "ful"] },
+    st:    { name: "ساندويتش طعمية", price: 5, parts: ["bread", "falafel"] },
+    pf:    { name: "طبق فول", price: 8, parts: ["ful", "ful"] },
+    pt:    { name: "طبق طعمية", price: 8, parts: ["falafel", "falafel"] },
+    tea:   { name: "شاي", price: 3, parts: ["tea"], need: "tea" },
+    mint:  { name: "شاي بالنعناع", price: 4, parts: ["mint"], need: "mint" },
+    juice: { name: "علبة عصير", price: 5, parts: ["juice"], need: "juice" },
+    basb:  { name: "بسبوسة", price: 6, parts: ["basb"], needUpg: "basbousa" }
+  };
+  const ADDONS = { pickles: { name: "مخلل", plus: 2 }, salad: { name: "سلطة", plus: 2 } };
+  const ITEM_SHOP = [
+    { id: "tea", name: "شاي", price: 100 }, { id: "pickles", name: "مخلل", price: 80 },
+    { id: "salad", name: "سلطة", price: 80 }, { id: "juice", name: "علب عصير", price: 120 },
+    { id: "mint", name: "شاي بالنعناع", price: 150 }
+  ];
+  const UPG_SHOP = [
+    { id: "spray", name: "مبيد ذباب", price: 75, desc: "مفيش ذباب يبطّل الشغل" },
+    { id: "basbousa", name: "بسبوسة", price: 125, desc: "تهدي الزبون المتعصب" },
+    { id: "bigpot", name: "قدر فول أكبر", price: 250, desc: "سعة أكتر وتعبية أسرع" },
+    { id: "decor", name: "ديكور", price: 300, desc: "الزباين يصبروا أكتر" },
+    { id: "helper", name: "عامل مساعد", price: 400, desc: "يقدم المشروبات لوحده" },
+    { id: "guard", name: "حارس", price: 500, desc: "يمسك الحرامي على طول" },
+    { id: "expand", name: "توسعة المحل", price: 600, desc: "زبون رابع يقدر يقف" },
+    { id: "fryer", name: "قلاية أسرع", price: 350, desc: "الطعمية تتقلي أسرع" },
+    { id: "oven", name: "فرن عيش", price: 280, desc: "العيش يخلص أسرع" },
+    { id: "sign", name: "لافتة المحل", price: 450, desc: "+15% على كل طلب" }
+  ];
+  const DAYS = 30; /* طول الموسم، وبعد كده وضع لا نهائي */
+  const goalOf = d => d <= DAYS ? 20 + 25 * d : 20 + 25 * DAYS + 18 * (d - DAYS);
+  const dayTime = d => Math.min(180 + 15 * d, 300);
+  function hijriMonth() { try { return +(new Intl.DateTimeFormat("en-u-ca-islamic", { month: "numeric" }).format(new Date())); } catch (e) { return 0; } }
+
+  /* ---------- الشخصيات الجديدة (v37): أم سيد، أم متولي، أم حسين، أم فوزي، علي ---------- */
+  const NEWKINDS = { omsayed: 1, ommetwalli: 1, omhussein: 1, omfawzy: 1, ali: 1 };
+  function faceNew(kind, mood) {
+    const S0 = '<svg class="fw-face" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">';
+    const o = (a) => a.join("");
+    let h = S0, skin, cheek = "#e8806a";
+    /* ملامح مشتركة: العين والحاجب والبق حسب المزاج، بإزاحة وحجم خاص بكل شخصية */
+    function eyes(ey, gap, r, brow, lash, iris) {
+      let s = "";
+      const xl = 40 - gap, xr = 40 + gap;
+      const by = mood === "angry" ? ey - 8 : ey - 9;
+      if (mood === "angry") {
+        s += '<path d="M' + (xl - 6) + ' ' + (by - 2) + ' L' + (xl + 5) + ' ' + (by + 3) + '" stroke="' + brow + '" stroke-width="2.6" stroke-linecap="round"/>';
+        s += '<path d="M' + (xr + 6) + ' ' + (by - 2) + ' L' + (xr - 5) + ' ' + (by + 3) + '" stroke="' + brow + '" stroke-width="2.6" stroke-linecap="round"/>';
+      } else {
+        s += '<path d="M' + (xl - 6) + ' ' + (by + 1) + ' Q' + xl + ' ' + (by - 2) + ' ' + (xl + 5) + ' ' + (by + 1) + '" fill="none" stroke="' + brow + '" stroke-width="2.2" stroke-linecap="round"/>';
+        s += '<path d="M' + (xr - 5) + ' ' + (by + 1) + ' Q' + xr + ' ' + (by - 2) + ' ' + (xr + 6) + ' ' + (by + 1) + '" fill="none" stroke="' + brow + '" stroke-width="2.2" stroke-linecap="round"/>';
+      }
+      [xl, xr].forEach(x => {
+        s += '<ellipse cx="' + x + '" cy="' + ey + '" rx="' + (r + 1) + '" ry="' + r + '" fill="#fff"/>';
+        if (iris) { s += '<circle cx="' + x + '" cy="' + (ey + 0.3) + '" r="' + (r * 0.8) + '" fill="' + iris + '"/><circle cx="' + x + '" cy="' + (ey + 0.4) + '" r="' + (r * 0.42) + '" fill="#10243a"/>'; } else s += '<circle cx="' + x + '" cy="' + (ey + 0.4) + '" r="' + (r * 0.58) + '" fill="#2a1a10"/>';
+        s += '<circle cx="' + (x - r * 0.25) + '" cy="' + (ey - r * 0.25) + '" r="' + (r * 0.2) + '" fill="#fff"/>';
+        if (lash) s += '<path d="M' + (x - r - 1) + ' ' + (ey - 1) + ' Q' + x + ' ' + (ey - r - 2.2) + ' ' + (x + r + 1) + ' ' + (ey - 1) + '" fill="none" stroke="#1a1a1a" stroke-width="1.6"/><path d="M' + (x + (x < 40 ? -r - 1 : r + 1)) + ' ' + (ey - 1) + ' l' + (x < 40 ? -2 : 2) + ' -2" stroke="#1a1a1a" stroke-width="1.3" stroke-linecap="round"/>';
+      });
+      return s;
+    }
+    function mouth(my, w, lip, extra) {
+      const l = 40 - w, r = 40 + w;
+      if (mood === "happy") return '<path d="M' + l + ' ' + my + ' Q40 ' + (my + 11) + ' ' + r + ' ' + my + ' Q40 ' + (my + 3) + ' ' + l + ' ' + my + ' Z" fill="#7a2230"/><path d="M' + (l + 3) + ' ' + (my + 2) + ' Q40 ' + (my + 6) + ' ' + (r - 3) + ' ' + (my + 2) + '" fill="#fff"/>' + (extra || "");
+      if (mood === "angry") return '<path d="M' + l + ' ' + (my + 5) + ' Q40 ' + (my - 3) + ' ' + r + ' ' + (my + 5) + '" fill="none" stroke="' + lip + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="68" cy="24" r="3" fill="#e74c3c"/><circle cx="73" cy="18" r="2.2" fill="#e74c3c"/>';
+      return '<path d="M' + l + ' ' + my + ' Q40 ' + (my + 3) + ' ' + r + ' ' + my + '" fill="none" stroke="' + lip + '" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    if (kind === "omsayed") {
+      skin = "#a9744c";
+      /* جلابية سودا بزخرفة، جسم عريض */
+      h += '<path d="M8 100 Q8 68 40 66 Q72 68 72 100 Z" fill="#2b2b33"/><path d="M26 72 Q40 80 54 72" fill="none" stroke="#d9b24c" stroke-width="2"/><circle cx="22" cy="86" r="2" fill="#d9b24c"/><circle cx="58" cy="86" r="2" fill="#d9b24c"/><circle cx="40" cy="90" r="2" fill="#d9b24c"/>';
+      h += '<rect x="30" y="60" width="20" height="12" rx="5" fill="' + skin + '"/>';
+      /* وش مدوّر عريض */
+      h += '<ellipse cx="40" cy="42" rx="27" ry="25" fill="' + skin + '"/>';
+      /* طرحة سودا ملفوفة تحت الدقن */
+      h += '<path d="M10 46 Q6 6 40 5 Q74 6 70 46 Q70 62 58 66 Q54 54 40 54 Q26 54 22 66 Q10 62 10 46 Z" fill="#1d1d24"/>';
+      h += '<ellipse cx="40" cy="43" rx="22" ry="21" fill="' + skin + '"/>';
+      /* غضون */
+      h += '<path d="M22 30 Q40 25 58 30" fill="none" stroke="#7d5232" stroke-width="1.2"/><path d="M24 34 Q40 29 56 34" fill="none" stroke="#7d5232" stroke-width="1"/>';
+      h += '<path d="M24 50 Q27 55 31 58 M56 50 Q53 55 49 58" fill="none" stroke="#8a5d3a" stroke-width="1.3" stroke-linecap="round"/>';
+      h += eyes(41, 10, 3.6, "#3a2a1c", false);
+      h += '<path d="M37 46 Q40 54 43 46" fill="none" stroke="#8a5d3a" stroke-width="1.6" stroke-linecap="round"/>';
+      h += '<circle cx="23" cy="52" r="5" fill="' + cheek + '" opacity=".3"/><circle cx="57" cy="52" r="5" fill="' + cheek + '" opacity=".3"/>';
+      h += mouth(56, 8, "#6b2a2a", '<rect x="38" y="57" width="3" height="3" fill="#e0b84a"/>');
+      h += '<circle cx="12" cy="52" r="3" fill="none" stroke="#d9b24c" stroke-width="2"/><circle cx="68" cy="52" r="3" fill="none" stroke="#d9b24c" stroke-width="2"/>';
+    } else if (kind === "ommetwalli") {
+      skin = "#c89466";
+      /* جلابية بلدي خضرا بورد */
+      h += '<path d="M12 100 Q12 68 40 66 Q68 68 68 100 Z" fill="#3f8f6a"/><circle cx="24" cy="80" r="3.2" fill="#f2d86a"/><circle cx="48" cy="76" r="3.2" fill="#f2d86a"/><circle cx="58" cy="90" r="3.2" fill="#f2d86a"/><circle cx="32" cy="94" r="3.2" fill="#f2d86a"/><circle cx="24" cy="80" r="1.2" fill="#d9534f"/><circle cx="48" cy="76" r="1.2" fill="#d9534f"/><circle cx="58" cy="90" r="1.2" fill="#d9534f"/><circle cx="32" cy="94" r="1.2" fill="#d9534f"/>';
+      h += '<rect x="33" y="60" width="14" height="10" rx="4" fill="' + skin + '"/>';
+      /* وش طويل رفيع */
+      h += '<ellipse cx="40" cy="43" rx="20" ry="26" fill="' + skin + '"/>';
+      /* إيشارب برتقاني مربوط من ورا بضفيرة تحت */
+      h += '<path d="M14 44 Q10 6 40 6 Q70 6 66 44 Q62 30 52 26 Q40 20 28 26 Q18 30 14 44 Z" fill="#e8742c"/><path d="M14 44 Q18 56 24 62 Q18 60 13 52 Z M66 44 Q62 56 56 62 Q62 60 67 52 Z" fill="#e8742c"/>';
+      h += '<circle cx="24" cy="16" r="1.8" fill="#fff3d6"/><circle cx="40" cy="12" r="1.8" fill="#fff3d6"/><circle cx="56" cy="16" r="1.8" fill="#fff3d6"/><circle cx="32" cy="22" r="1.5" fill="#fff3d6"/><circle cx="48" cy="22" r="1.5" fill="#fff3d6"/>';
+      h += '<path d="M24 62 Q20 78 28 84" fill="none" stroke="#e8742c" stroke-width="4" stroke-linecap="round"/>';
+      h += eyes(40, 9.5, 3.2, "#4a3020", true);
+      h += '<path d="M39 44 Q37 51 41 51" fill="none" stroke="#a9744c" stroke-width="1.5" stroke-linecap="round"/>';
+      h += '<circle cx="52" cy="53" r="1.5" fill="#4a2a1a"/>'; /* شامة */
+      h += '<circle cx="26" cy="52" r="4.2" fill="' + cheek + '" opacity=".25"/>';
+      h += mouth(58, 6.5, "#a33a4a");
+      h += '<circle cx="19" cy="54" r="3" fill="none" stroke="#e0b84a" stroke-width="1.6"/><circle cx="61" cy="54" r="3" fill="none" stroke="#e0b84a" stroke-width="1.6"/>';
+    } else if (kind === "omhussein") {
+      skin = "#efc7a0";
+      /* فستان بمبي مشجّر */
+      h += '<path d="M10 100 Q12 68 40 66 Q68 68 70 100 Z" fill="#e66b9a"/><path d="M28 70 Q40 78 52 70 L52 66 L28 66 Z" fill="#fff"/><circle cx="20" cy="86" r="3" fill="#fff" opacity=".8"/><circle cx="60" cy="86" r="3" fill="#fff" opacity=".8"/><circle cx="40" cy="92" r="3" fill="#fff" opacity=".8"/>';
+      h += '<rect x="33" y="60" width="14" height="10" rx="4" fill="' + skin + '"/>';
+      h += '<circle cx="40" cy="42" r="23" fill="' + skin + '"/>';
+      /* حجاب أبيض دانتيل مع وردة */
+      h += '<path d="M12 46 Q8 6 40 5 Q72 6 68 46 Q68 58 60 66 Q56 52 40 50 Q24 52 20 66 Q12 58 12 46 Z" fill="#fbf4ee"/>';
+      h += '<ellipse cx="40" cy="42" rx="19" ry="19" fill="' + skin + '"/>';
+      h += '<path d="M21 34 Q40 24 59 34 Q54 22 40 20 Q26 22 21 34 Z" fill="#fbf4ee"/>';
+      h += '<g transform="translate(58 20)"><circle r="6.5" fill="#e66b9a"/><circle r="4" fill="#f598bb"/><circle r="1.6" fill="#fff3d6"/></g><path d="M52 24 Q50 30 56 30" fill="#6fb36b"/>';
+      h += '<circle cx="14" cy="22" r="1.4" fill="#e8d6cb"/><circle cx="26" cy="12" r="1.4" fill="#e8d6cb"/><circle cx="18" cy="38" r="1.4" fill="#e8d6cb"/>';
+      h += eyes(42, 9, 3.5, "#6a4a38", true);
+      h += '<path d="M40 46 L38.5 51 Q40 52 41.5 51 Z" fill="#d9a07a"/>';
+      h += '<circle cx="27" cy="52" r="4.6" fill="' + cheek + '" opacity=".45"/><circle cx="53" cy="52" r="4.6" fill="' + cheek + '" opacity=".45"/>';
+      h += mouth(57, 6.5, "#c2405e");
+    } else if (kind === "omfawzy") {
+      skin = "#d8a678";
+      /* بلوزة رمادي-بنفسجي وكاردigan */
+      h += '<path d="M10 100 Q12 68 40 66 Q68 68 70 100 Z" fill="#8c86b4"/><path d="M40 68 L40 100" stroke="#6e6896" stroke-width="2"/><rect x="20" y="82" width="12" height="9" rx="2" fill="#a29ccb"/><circle cx="46" cy="78" r="1.8" fill="#e8e4f7"/><circle cx="46" cy="88" r="1.8" fill="#e8e4f7"/>';
+      h += '<rect x="32" y="60" width="16" height="10" rx="4" fill="' + skin + '"/>';
+      h += '<circle cx="40" cy="43" r="24" fill="' + skin + '"/>';
+      /* طرحة تركواز مربوطة خفيف وشعر رمادي باين */
+      h += '<path d="M12 48 Q8 8 40 7 Q72 8 68 48 Q64 62 54 68 Q58 52 52 38 Q40 26 28 38 Q22 52 26 68 Q16 62 12 48 Z" fill="#2e9aa3"/>';
+      h += '<path d="M23 32 Q30 22 40 21 Q50 22 57 32 Q50 28 40 27 Q30 28 23 32 Z" fill="#e3e3e8"/><path d="M26 30 Q40 20 54 30" fill="none" stroke="#c4c4cc" stroke-width="1.2"/>';
+      h += '<path d="M18 20 Q40 6 62 20" fill="none" stroke="#7fd0d6" stroke-width="2" opacity=".6"/>';
+      /* نضارة مدورة */
+      h += '<circle cx="30" cy="42" r="8.4" fill="#ffffff" fill-opacity=".35" stroke="#5a3b2a" stroke-width="2"/><circle cx="50" cy="42" r="8.4" fill="#ffffff" fill-opacity=".35" stroke="#5a3b2a" stroke-width="2"/><line x1="38.4" y1="42" x2="41.6" y2="42" stroke="#5a3b2a" stroke-width="2"/>';
+      h += eyes(42, 10, 2.9, "#9a9aa2", false);
+      h += '<path d="M39 47 Q40 52 42 50" fill="none" stroke="#a97650" stroke-width="1.4" stroke-linecap="round"/>';
+      h += '<path d="M22 52 Q24 56 28 58 M58 52 Q56 56 52 58" fill="none" stroke="#b5835a" stroke-width="1.1" stroke-linecap="round"/>';
+      h += '<circle cx="27" cy="53" r="4.4" fill="' + cheek + '" opacity=".3"/><circle cx="53" cy="53" r="4.4" fill="' + cheek + '" opacity=".3"/>';
+      h += mouth(58, 7, "#8b3a3a");
+    } else {
+      /* علي: طفل بتيشيرت الزمالك */
+      skin = "#e2a878";
+      h += '<path d="M12 100 Q14 70 40 68 Q66 70 68 100 Z" fill="#fbfbfb" stroke="#d9d9d9" stroke-width="1"/>';
+      h += '<rect x="13" y="78" width="54" height="5" fill="#d8232a"/><rect x="12" y="88" width="56" height="5" fill="#d8232a"/>';
+      h += '<path d="M10 80 Q4 76 6 92 L16 92 Z M70 80 Q76 76 74 92 L64 92 Z" fill="#fbfbfb" stroke="#d9d9d9" stroke-width="1"/><rect x="6" y="86" width="10" height="3" fill="#d8232a"/><rect x="64" y="86" width="10" height="3" fill="#d8232a"/>';
+      h += '<path d="M30 68 Q40 80 50 68" fill="#d8232a"/><path d="M33 68 Q40 76 47 68" fill="' + skin + '"/>';
+      h += '<circle cx="56" cy="76" r="4" fill="#fff" stroke="#d8232a" stroke-width="1.6"/>';
+      h += '<rect x="34" y="60" width="12" height="10" rx="4" fill="' + skin + '"/>';
+      /* ودان */
+      h += '<circle cx="14" cy="46" r="5.4" fill="' + skin + '"/><circle cx="66" cy="46" r="5.4" fill="' + skin + '"/><circle cx="14" cy="46" r="2.4" fill="#cf8f5f"/><circle cx="66" cy="46" r="2.4" fill="#cf8f5f"/>';
+      /* راس كبير بالنسبة للجسم */
+      h += '<ellipse cx="40" cy="43" rx="25" ry="24" fill="' + skin + '"/>';
+      /* شعر أسود قصير بخصلة */
+      h += '<path d="M15 40 Q12 12 40 11 Q68 12 65 40 Q60 26 50 24 Q42 30 30 24 Q20 28 15 40 Z" fill="#f0c94a"/><path d="M42 12 Q50 2 56 8 Q50 8 48 16 Z" fill="#f0c94a"/><path d="M24 24 Q32 18 40 22 M46 20 Q54 20 60 28" fill="none" stroke="#d6a82c" stroke-width="1.4" stroke-linecap="round"/>';
+      h += eyes(43, 10, 4.6, "#c2952a", true, "#3b9be0");
+      /* نمش وخدود */
+      h += '<circle cx="24" cy="52" r="5.4" fill="' + cheek + '" opacity=".5"/><circle cx="56" cy="52" r="5.4" fill="' + cheek + '" opacity=".5"/>';
+      h += '<g fill="#b87a4c"><circle cx="30" cy="51" r=".8"/><circle cx="33" cy="53" r=".8"/><circle cx="27" cy="54" r=".8"/><circle cx="50" cy="51" r=".8"/><circle cx="47" cy="53" r=".8"/><circle cx="53" cy="54" r=".8"/></g>';
+      h += '<path d="M39 48 Q40 52 42 51" fill="none" stroke="#b5835a" stroke-width="1.3" stroke-linecap="round"/>';
+      h += mouth(57, 7, "#9a4a3a", '<rect x="38.5" y="57.5" width="3" height="3.4" fill="#e2a878"/>');
+    }
+    return h + "</svg>";
+  }
+
+  /* علي (v37): النسخة ب، من غير نمش */
+  function aliFace(v, mood) {
+    const id = "al" + v; /* معرّفات التدرجات */
+    let h = '<svg class="fw-face" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      '<radialGradient id="' + id + 's" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".55" stop-color="#f3b98c"/><stop offset="1" stop-color="#d98f63"/></radialGradient>' +
+      '<linearGradient id="' + id + 'n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5a97c"/><stop offset="1" stop-color="#b9764c"/></linearGradient>' +
+      '<linearGradient id="' + id + 'h" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset=".45" stop-color="#f5cf5a"/><stop offset="1" stop-color="#c8922a"/></linearGradient>' +
+      '<linearGradient id="' + id + 't" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef0f4"/><stop offset="1" stop-color="#cfd5df"/></linearGradient>' +
+      '<linearGradient id="' + id + 'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5323a"/><stop offset="1" stop-color="#b3151e"/></linearGradient>' +
+      '<radialGradient id="' + id + 'i" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#bfe9ff"/><stop offset=".45" stop-color="#4aa6ea"/><stop offset="1" stop-color="#1a4f98"/></radialGradient>' +
+      '<radialGradient id="' + id + 'c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8f8a" stop-opacity=".65"/><stop offset="1" stop-color="#ff8f8a" stop-opacity="0"/></radialGradient>' +
+      '<clipPath id="' + id + 'k"><path d="M6 100 C8 78 18 70 30 68 L50 68 C62 70 72 78 74 100 Z"/></clipPath>' +
+      '</defs>';
+    /* قميص: أبيض بطيات وتظليل وخطين أحمر */
+    h += '<path d="M6 100 C8 78 18 70 30 68 L50 68 C62 70 72 78 74 100 Z" fill="url(#' + id + 't)"/>';
+    h += '<g clip-path="url(#' + id + 'k)"><path d="M0 79 Q40 86 80 79 L80 83.4 Q40 90.4 0 83.4 Z" fill="url(#' + id + 'r)"/><path d="M0 89 Q40 96 80 89 L80 93.4 Q40 100.4 0 93.4 Z" fill="url(#' + id + 'r)"/>' +
+      '<path d="M24 74 Q26 86 20 100" fill="none" stroke="#9aa3b2" stroke-width="1.2" opacity=".35"/><path d="M58 74 Q55 86 62 100" fill="none" stroke="#9aa3b2" stroke-width="1.2" opacity=".35"/><path d="M38 84 Q40 92 36 100" fill="none" stroke="#9aa3b2" stroke-width="1" opacity=".25"/></g>';
+    /* رقبة وضل تحت الدقن */
+    h += '<path d="M33 56 L47 56 L48 71 Q40 78 32 71 Z" fill="url(#' + id + 'n)"/>';
+    h += '<path d="M30 68 Q40 80 50 68 L50 71 Q40 83 30 71 Z" fill="url(#' + id + 'r)"/>';
+    /* ودان */
+    h += '<ellipse cx="15.5" cy="44" rx="4.6" ry="6.2" fill="#eeb083"/><ellipse cx="15.8" cy="44.4" rx="2.2" ry="3.6" fill="#cf8960"/>';
+    h += '<ellipse cx="64.5" cy="44" rx="4.6" ry="6.2" fill="#eeb083"/><ellipse cx="64.2" cy="44.4" rx="2.2" ry="3.6" fill="#cf8960"/>';
+    /* الراس */
+    h += '<path d="M16 40 C16 21 27 12 40 12 C53 12 64 21 64 40 C64 56 54 67 40 67 C26 67 16 56 16 40 Z" fill="url(#' + id + 's)"/>';
+    h += '<path d="M24 60 Q40 72 56 60 Q40 66 24 60 Z" fill="#c9825a" opacity=".35"/>';
+    /* خدود */
+    h += '<ellipse cx="24" cy="52" rx="8" ry="6" fill="url(#' + id + 'c)"/><ellipse cx="56" cy="52" rx="8" ry="6" fill="url(#' + id + 'c)"/>';
+    /* شعر */
+    if (v === 1) { /* خصلة مرفوعة للجنب */
+      h += '<path d="M14 42 C10 18 24 6 42 7 C58 8 70 18 66 42 C64 34 62 29 56 25 C50 31 40 27 34 21 C28 28 20 30 14 42 Z" fill="url(#' + id + 'h)"/>';
+      h += '<path d="M40 8 C48 -1 58 2 60 9 C54 7 50 11 49 17 Z" fill="url(#' + id + 'h)"/>';
+      h += '<path d="M22 22 Q30 12 40 14 M44 12 Q56 12 62 24 M18 32 Q22 24 28 22" fill="none" stroke="#c8922a" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>';
+    } else if (v === 2) { /* غُرّة جانبية ناعمة */
+      h += '<path d="M14 44 C10 18 26 5 42 6 C58 7 70 19 66 44 C65 33 61 26 54 22 C46 24 36 20 28 18 C34 26 24 32 14 44 Z" fill="url(#' + id + 'h)"/>';
+      h += '<path d="M54 22 C48 30 40 30 30 26 C38 24 46 22 54 22 Z" fill="#d9a93a" opacity=".55"/>';
+      h += '<path d="M20 30 Q30 14 46 12 M30 18 Q40 22 52 21 M17 40 Q18 32 22 27" fill="none" stroke="#c8922a" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>';
+    } else { /* شعر منفوش قصير بشوكات */
+      h += '<path d="M14 42 C9 24 14 12 22 10 L24 3 L31 9 L37 1 L43 8 L50 2 L54 10 L61 6 L62 15 C70 20 70 32 66 42 C64 32 60 26 54 24 C48 28 34 28 28 24 C22 28 16 32 14 42 Z" fill="url(#' + id + 'h)"/>';
+      h += '<path d="M24 12 L28 22 M36 8 L38 20 M48 10 L46 21 M58 14 L54 23" fill="none" stroke="#c8922a" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>';
+    }
+    /* حواجب */
+    const by = mood === "angry" ? 30 : 31, tilt = mood === "angry" ? 3 : 0;
+    h += '<path d="M24 ' + (by + tilt) + ' Q30 ' + (by - 3) + ' 36 ' + (by + 1 - tilt) + '" fill="none" stroke="#b27f26" stroke-width="2.3" stroke-linecap="round"/>';
+    h += '<path d="M44 ' + (by + 1 - tilt) + ' Q50 ' + (by - 3) + ' 56 ' + (by + tilt) + '" fill="none" stroke="#b27f26" stroke-width="2.3" stroke-linecap="round"/>';
+    /* عيون */
+    const ex = [30, 50], ey = 40, lookX = v === 2 ? 1.2 : 0;
+    ex.forEach((x, k) => {
+      h += '<ellipse cx="' + x + '" cy="' + ey + '" rx="6.2" ry="' + (mood === "angry" ? 4.6 : 5.6) + '" fill="#fff"/>';
+      h += '<path d="M' + (x - 6.2) + ' ' + ey + ' Q' + x + ' ' + (ey - 8) + ' ' + (x + 6.2) + ' ' + ey + ' Q' + x + ' ' + (ey - 3) + ' ' + (x - 6.2) + ' ' + ey + ' Z" fill="#d79c75" opacity=".55"/>';
+      h += '<circle cx="' + (x + lookX) + '" cy="' + (ey + .4) + '" r="3.9" fill="url(#' + id + 'i)"/>';
+      h += '<circle cx="' + (x + lookX) + '" cy="' + (ey + .4) + '" r="1.7" fill="#0a1a30"/>';
+      h += '<circle cx="' + (x + lookX - 1.4) + '" cy="' + (ey - 1.3) + '" r="1.25" fill="#fff"/><circle cx="' + (x + lookX + 1.5) + '" cy="' + (ey + 1.6) + '" r=".6" fill="#fff" opacity=".8"/>';
+      h += '<path d="M' + (x - 6.4) + ' ' + (ey + .4) + ' Q' + x + ' ' + (ey - 7.4) + ' ' + (x + 6.4) + ' ' + (ey + .4) + '" fill="none" stroke="#3a2412" stroke-width="1.7" stroke-linecap="round"/>';
+      h += '<path d="M' + (x - 4.5) + ' ' + (ey + 4.6) + ' Q' + x + ' ' + (ey + 6.6) + ' ' + (x + 4.5) + ' ' + (ey + 4.6) + '" fill="none" stroke="#c98a62" stroke-width=".8" opacity=".7"/>';
+    });
+    /* مناخير */
+    h += '<path d="M40 44 C38.6 48 37.6 50 38.8 51.4 Q40 52.4 41.6 51.4" fill="none" stroke="#c07c55" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="39.4" cy="48" rx="1.1" ry="2" fill="#fff" opacity=".35"/>';
+    /* بق */
+    if (mood === "angry") {
+      h += '<path d="M31 60 Q40 53 49 60" fill="none" stroke="#8c3a2e" stroke-width="2.4" stroke-linecap="round"/><circle cx="68" cy="22" r="2.6" fill="#e74c3c"/><circle cx="73" cy="16" r="2" fill="#e74c3c"/>';
+    } else if (mood === "neutral") {
+      h += '<path d="M33 58 Q40 61 47 58" fill="none" stroke="#a24a3a" stroke-width="2.2" stroke-linecap="round"/><path d="M33 58 Q40 60.4 47 58 Q40 59 33 58Z" fill="#c9604e"/>';
+    } else if (v === 1) { /* ضحكة كبيرة بسنان وسنة فاصلة */
+      h += '<path d="M29 56 Q40 70 51 56 Q40 59 29 56 Z" fill="#7d1f2e"/><path d="M30.4 56.6 Q40 60 49.6 56.6 L49 59 Q40 62 31 59 Z" fill="#fff"/><rect x="38.6" y="56.8" width="2.8" height="3.4" rx=".6" fill="#f3b98c"/><path d="M33 64.5 Q40 69 47 64.5 Q40 66 33 64.5 Z" fill="#e36a76"/>';
+    } else if (v === 2) { /* ابتسامة جنب */
+      h += '<path d="M31 58 Q39 64 50 55.5" fill="none" stroke="#9a3a2c" stroke-width="2.4" stroke-linecap="round"/><path d="M35 60.6 Q42 62.6 48 58" fill="#fff"/><path d="M50 55.5 q2 -1 2.4 -2.6" fill="none" stroke="#c07c55" stroke-width="1.1" stroke-linecap="round"/>';
+    } else { /* ضحكة مفتوحة ولسان */
+      h += '<path d="M28 55 Q40 74 52 55 Q40 59 28 55 Z" fill="#7d1f2e"/><path d="M29.5 55.6 Q40 59.4 50.5 55.6 L49.4 58.4 Q40 61.6 30.6 58.4 Z" fill="#fff"/><path d="M33 65 Q40 72 47 65 Q40 62 33 65 Z" fill="#e8566a"/>';
+    }
+    /* لمعة على الشعر والجبهة */
+    h += '<ellipse cx="29" cy="24" rx="7" ry="2.4" fill="#fff" opacity=".35" transform="rotate(-22 29 24)"/>';
+    return h + "</svg>";
+  }
+
+  /* ---------- character faces (SVG) ---------- */
+  function face(kind, mood) {
+    if (kind === "ali") return aliFace(2, mood);
+    if (NEWKINDS[kind]) return faceNew(kind, mood);
+    /* mood: happy | neutral | angry */
+    const skin = { sobhy: "#c98d5f", hassanein: "#b97f52", karim: "#d9a06b", omahmed: "#d9a06b", madhat: "#c98d5f", thief: "#c98d5f", beggar: "#b97f52" }[kind] || "#c98d5f";
+    let h = '<svg class="fw-face" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg">';
+    /* body */
+    const shirt = { sobhy: "#f4f0e6", hassanein: "#3f7d6b", karim: "#f2d024", omahmed: "#8e5aa8", madhat: "#e8e8e8", thief: "#444", beggar: "#6b5b45" }[kind];
+    h += '<rect x="14" y="66" width="52" height="34" rx="12" fill="' + shirt + '"/>';
+    if (kind === "thief") { h += '<rect x="14" y="74" width="52" height="6" fill="#eee"/><rect x="14" y="86" width="52" height="6" fill="#eee"/>'; }
+    if (kind === "madhat") h += '<path d="M38 66 L40 78 L42 66 Z" fill="#a33"/>';
+    /* head */
+    h += '<circle cx="40" cy="42" r="24" fill="' + skin + '"/>';
+    /* hair / hats */
+    if (kind === "sobhy") h += '<path d="M16 40 Q40 2 64 40 Z" fill="#f7f3ea"/><path d="M16 40 Q40 32 64 40" fill="none" stroke="#d8d2c2" stroke-width="1.6"/>'; /* taqiyah cap */
+    if (kind === "hassanein") { h += '<path d="M20 34 Q40 12 60 34 L60 26 Q40 8 20 26 Z" fill="#ddd"/>'; }
+    if (kind === "karim") h += '<path d="M16 36 Q22 14 34 22 Q38 10 46 20 Q58 12 62 34 Q40 22 16 36 Z" fill="#2b2b2b"/>';
+    if (kind === "omahmed") h += '<path d="M14 46 Q10 8 40 8 Q70 8 66 46 L62 46 Q64 16 40 16 Q16 16 18 46 Z" fill="#e08aa0"/>';
+    if (kind === "madhat") h += '<path d="M18 34 Q40 12 62 34 L62 28 Q40 10 18 28 Z" fill="#3a2a1a"/>';
+    if (kind === "thief") h += '<path d="M16 34 Q40 12 64 34 L64 44 Q40 34 16 44 Z" fill="#222"/>';
+    if (kind === "beggar") h += '<path d="M16 36 Q40 14 64 36 L62 28 Q40 12 18 28 Z" fill="#7a6a4a"/>';
+    /* eyes */
+    const browY = mood === "angry" ? 34 : 31;
+    const angryL = mood === "angry" ? ' stroke="#222" stroke-width="2.4" stroke-linecap="round"' : ' stroke="#222" stroke-width="2" stroke-linecap="round"';
+    if (mood === "angry") {
+      h += '<line x1="26" y1="' + (browY - 3) + '" x2="34" y2="' + (browY + 2) + '"' + angryL + '/>';
+      h += '<line x1="54" y1="' + (browY - 3) + '" x2="46" y2="' + (browY + 2) + '"' + angryL + '/>';
+    } else {
+      h += '<line x1="26" y1="' + browY + '" x2="34" y2="' + browY + '"' + angryL + '/>';
+      h += '<line x1="46" y1="' + browY + '" x2="54" y2="' + browY + '"' + angryL + '/>';
+    }
+    h += '<circle cx="30" cy="40" r="3.4" fill="#fff"/><circle cx="30" cy="40" r="1.7" fill="#222"/>';
+    h += '<circle cx="50" cy="40" r="3.4" fill="#fff"/><circle cx="50" cy="40" r="1.7" fill="#222"/>';
+    if (kind === "hassanein" || kind === "madhat") h += '<circle cx="30" cy="40" r="6.4" fill="none" stroke="#333" stroke-width="1.6"/><circle cx="50" cy="40" r="6.4" fill="none" stroke="#333" stroke-width="1.6"/><line x1="36.4" y1="40" x2="43.6" y2="40" stroke="#333" stroke-width="1.6"/>';
+    if (kind === "karim") h += '<path d="M14 40 Q14 22 40 22" fill="none" stroke="#c0392b" stroke-width="4"/><rect x="10" y="34" width="6" height="14" rx="3" fill="#c0392b"/>';
+    /* mustache / beard */
+    if (kind === "sobhy" || kind === "madhat") h += '<path d="M24 50 Q40 44 56 50 Q40 56 24 50 Z" fill="#222"/>';
+    if (kind === "hassanein") h += '<path d="M22 52 Q40 48 58 52 Q56 72 40 74 Q24 72 22 52 Z" fill="#eee"/>';
+    if (kind === "beggar") h += '<path d="M24 52 Q40 48 56 52 Q53 68 40 69 Q27 68 24 52 Z" fill="#8a8378"/>';
+    if (kind === "thief") h += '<path d="M22 36 Q40 30 58 36 L58 46 Q40 40 22 46 Z" fill="#222"/>';
+    /* mouth */
+    if (mood === "happy") h += '<path d="M30 56 Q40 66 50 56" fill="none" stroke="#222" stroke-width="2.6" stroke-linecap="round"/>';
+    else if (mood === "angry") h += '<path d="M30 60 Q40 52 50 60" fill="none" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><circle cx="66" cy="26" r="3" fill="#e74c3c"/><circle cx="71" cy="20" r="2.2" fill="#e74c3c"/>';
+    else h += '<line x1="32" y1="57" x2="48" y2="57" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>';
+    return h + "</svg>";
+  }
+
+  /* ---------- customers ---------- */
+  const KINDS = [
+    { id: "hassanein", name: "عم حسنين", pat: 45 },
+    { id: "karim", name: "كريم", pat: 30 },
+    { id: "omahmed", name: "أم أحمد", pat: 36 },
+    { id: "madhat", name: "أستاذ مدحت", pat: 21, minDay: 2 },
+    { id: "omsayed", name: "أم سيد", pat: 40 },
+    { id: "ommetwalli", name: "أم متولي", pat: 34 },
+    { id: "omhussein", name: "أم حسين", pat: 38 },
+    { id: "omfawzy", name: "أم فوزي", pat: 42 },
+    { id: "ali", name: "علي", pat: 30 }
+  ];
+
+  /* ---------- day state ---------- */
+  let G = null, timer = null;
+  const FROZEN = /[?&]froz=1/.test(location.search);
+
+  function potCap() { return S.upg.bigpot ? 10 : 6; }
+  function unlockedMenu() {
+    return Object.keys(MENU).filter(k => {
+      const m = MENU[k];
+      if (m.need && !S.items[m.need]) return false;
+      if (m.needUpg && !S.upg[m.needUpg]) return false;
+      return true;
+    });
+  }
+
+  function newOrder(day) {
+    const pool = unlockedMenu();
+    const basic = pool.filter(k => ["sf", "st", "pf", "pt"].includes(k));
+    const n = day >= 6 ? (Math.random() < 0.35 ? 3 : 2) : day >= 3 ? (Math.random() < 0.4 ? 2 : 1) : 1;
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      let pick;
+      if (i === 0) pick = basic[Math.floor(Math.random() * basic.length)];
+      else pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!items.some(x => x.id === pick)) {
+        const it = { id: pick, got: false, addons: [] };
+        if (["sf", "st"].includes(pick)) {
+          for (const a of ["pickles", "salad"]) if (S.items[a] && Math.random() < 0.4) it.addons.push(a);
+        }
+        items.push(it);
+      }
+    }
+    return items;
+  }
+
+  /* ---------- events (unlock progressively by day) ---------- */
+  const EVENTS = [
+    { id: "rush",  name: "زحمة!", desc: "زباين كتير بتيجي بسرعة - كل طلب بيدفع +20%", minDay: 2, dur: 18, weight: 10 },
+    { id: "vip",   name: "عميل مهم", desc: "زبون مشهور عايز طلبين بسرعة - بيدفع 3 أضعاف", minDay: 3, dur: 26, weight: 9 },
+    { id: "fix",   name: "القدر باظ!", desc: "دوس على زر التصليح 3 مرات", minDay: 4, dur: 20, weight: 8 },
+    { id: "offer", name: "عرض نص اليوم", desc: "كل طلب بيدفع الضعف", minDay: 5, dur: 15, weight: 8 },
+    { id: "big",   name: "طلبية كبيرة", desc: "زبون عايز 3 أصناف - بيدفع 4 أضعاف", minDay: 6, dur: 28, weight: 7 },
+    { id: "check", name: "التفتيش!", desc: "اخدم 3 زباين في 20 ثانية", minDay: 7, dur: 20, weight: 7 },
+    { id: "rain",  name: "مطر", desc: "الزباين بيقلّوا بس صبرهم أطول", minDay: 8, dur: 20, weight: 6 },
+    { id: "deliv", name: "طلب توصيل", desc: "طلب كبير بيوصلك لحد المحل - بيدفع 2.5 ضعف", minDay: 5, dur: 30, weight: 7 },
+    { id: "crowd", name: "زحمة العيد", desc: "الدنيا زحمة - كل طلب +50% بس بسرعة", minDay: 9, dur: 15, weight: 7 },
+    { id: "power", name: "النور قطع!", desc: "الزباين مستنية - صبرهم واقف لحد ما يرجع", minDay: 10, dur: 9, weight: 6 },
+    { id: "match", name: "ماتش الأهلي والزمالك", desc: "الكل قدام التلفزيون - زباين أقل بس كل طلب +30%", minDay: 4, dur: 20, weight: 6 },
+    { id: "students", name: "طلبة الجامعة", desc: "زباين كتير مستعجلة - صبرهم أقل وكل طلب +20%", minDay: 3, dur: 18, weight: 7 },
+    { id: "generous", name: "زبون كريم", desc: "الطلبات بتدفع 80% زيادة لفترة قصيرة", minDay: 6, dur: 12, weight: 6 },
+    { id: "sahour", name: "سحور رمضان", desc: "زباين الليل بيدفعوا أكتر وصبرهم أطول", minDay: 2, dur: 20, weight: 9, season: 9 },
+    { id: "eid", name: "لمة العيد", desc: "كل طلب بيدفع الضعف والدنيا مبسوطة", minDay: 2, dur: 16, weight: 9, season: 10 },
+    { id: "adha", name: "لمة العيد الكبير", desc: "الزباين كتير والطلب مضاعف", minDay: 2, dur: 16, weight: 9, season: 12 }
+  ];
+  function evDef(id) { return EVENTS.filter(e => e.id === id)[0] || null; }
+  function evPool() {
+    const hm = hijriMonth();
+    return EVENTS.filter(e => G.day >= e.minDay && (!e.season || e.season === hm));
+  }
+  function payMul() { if (!G.ev) return 1; const m = { offer: 2, match: 1.3, students: 1.2, generous: 1.8, rush: 1.2, crowd: 1.5, sahour: 1.6, eid: 2, adha: 2 }; return m[G.ev.id] || 1; }
+  function patMul() { if (!G.ev) return 1; if (G.ev.id === "rain" || G.ev.id === "sahour") return 1.3; return G.ev.id === "rush" || G.ev.id === "students" ? 0.8 : 1; }
+  function spawnMul() { if (!G.ev) return 1; const m = { rush: 0.45, match: 1.4, students: 0.5, crowd: 0.4, rain: 1.8 }; return m[G.ev.id] || 1; }
+  function freeSlot() { return G.custs.findIndex((c, i) => !c && i < custSlots()); }
+  function specialOrder(n) {
+    const pool = unlockedMenu();
+    const basic = pool.filter(k => ["sf", "st", "pf", "pt"].indexOf(k) >= 0);
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      const pick = i === 0 ? basic[Math.floor(Math.random() * basic.length)] : pool[Math.floor(Math.random() * pool.length)];
+      if (pick && !items.some(x => x.id === pick)) items.push({ id: pick, got: false, addons: [] });
+    }
+    return items;
+  }
+  function renderEv() {
+    const el = $("fwEv"); if (!el) return;
+    if (!G || !G.ev) { el.classList.remove("on"); el.classList.remove("isFix"); return; }
+    const e = evDef(G.ev.id);
+    el.classList.add("on");
+    el.classList.toggle("isFix", G.ev.id === "fix");
+    $("fwEvT").textContent = e ? e.name : "";
+    $("fwEvD").textContent = e ? e.desc : "";
+  }
+  function startEvent(id) {
+    const e = evDef(id);
+    if (!e || !G || G.over || G.ev) return false;
+    if ((e.id === "vip" || e.id === "big" || e.id === "deliv") && freeSlot() < 0) return false;
+    G.ev = { id: e.id, t: e.dur, dur: e.dur, got: 0 };
+    if (e.id === "vip" || e.id === "big" || e.id === "deliv") {
+      const i = freeSlot();
+      const n = e.id === "vip" ? 2 : 3;
+      const pm = e.id === "vip" ? 3 : e.id === "deliv" ? 2.5 : 4;
+      const pat = e.id === "vip" ? 26 : e.id === "deliv" ? 40 : 34;
+      G.custs[i] = {
+        kind: e.id === "vip" ? "madhat" : "sobhy",
+        name: e.id === "vip" ? "العميل المهم" : e.id === "deliv" ? "طلب توصيل" : "طلبية كبيرة",
+        pat, patMax: pat, order: specialOrder(n), mood: "neutral", served: 0,
+        payMul: pm, vip: e.id === "vip", big: e.id === "big"
+      };
+    }
+    if (e.id === "fix") { G.broken = true; G.fixHits = 0; }
+    if (e.id === "power") { const gs = $("fwGame"); if (gs) gs.classList.add("dim"); }
+    renderEv();
+    renderAll();
+    toast2(e.name + " — " + e.desc);
+    snd(3);
+    return true;
+  }
+  function endEvent(silent) {
+    if (!G || !G.ev) return;
+    const id = G.ev.id, got = G.ev.got;
+    if (id === "fix") G.broken = false;
+    if (id === "power") { const gs = $("fwGame"); if (gs) gs.classList.remove("dim"); }
+    if (id === "check" && !silent) {
+      if (got >= 3) { S.money += 40; save(); toast2("التفتيش عدى تمام! (+40)"); snd(6); }
+      else { S.money = Math.max(0, S.money - 25); save(); toast2("التفتيش زعلان! (-25)"); snd(5); }
+    }
+    G.ev = null;
+    G.evCool = 22 + Math.random() * 14;
+    renderEv();
+    renderAll();
+  }
+  function maybeEvent() {
+    const needSlot = { vip: 1, big: 1, deliv: 1 };
+    const pool = evPool().filter(e => !needSlot[e.id] || freeSlot() >= 0);
+    if (!pool.length) { G.evCool = 4; return; }
+    let total = 0; for (let i = 0; i < pool.length; i++) total += pool[i].weight;
+    let r = Math.random() * total, pick = pool[0];
+    for (let i = 0; i < pool.length; i++) { r -= pool[i].weight; if (r <= 0) { pick = pool[i]; break; } }
+    if (!startEvent(pick.id)) G.evCool = 5;
+  }
+  function fixPot() {
+    if (!G || !G.ev || G.ev.id !== "fix") return;
+    G.fixHits = (G.fixHits || 0) + 1;
+    snd(1);
+    if (G.fixHits >= 3) { G.broken = false; toast2("القدر اتصلح!"); endEvent(); }
+    else toast2("بيتصلّح... (" + G.fixHits + "/3)");
+  }
+
+  function startDay() {
+    const d = S.day;
+    G = {
+      day: d, time: dayTime(d), earned: 0, goal: goalOf(d), over: false,
+      pot: potCap(), potT: 0, falafel: 0, fryT: -1, bread: 12, breadT: 0,
+      tray: [], custs: [null, null, null, null], spawnT: 0.5,
+      thiefOn: false, beggarT: -1, flyT: S.upg.spray ? -1 : 12, flyOn: false,
+      ev: null, evCool: 10 + Math.random() * 12, broken: false, fixHits: 0,
+      song: localStorage.getItem("mezo_fw_song") || "", audio: null
+    };
+    custSig = ""; custArcs = []; custEls = [];
+    renderStatics(); renderAll();
+    M().show("fwGame");
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+    if (/[?&]shot=fw/.test(location.search)) {
+      spawnCust(0); spawnCust(1); spawnCust(2);
+      if (custSlots() > 3) spawnCust(3);
+      G.tray = ["bread", "ful"];
+      G.time = 195; G.earned = 37;
+      renderDynamic();
+    }
+    renderEv();
+    if (/[?&]shot=fwev/.test(location.search)) {
+      const evq = (location.search.match(/[?&]ev=([a-z]+)/) || [])[1];
+      if (evq) setTimeout(function () {
+        if (evq === "vip" || evq === "big" || evq === "deliv") { for (let i = G.custs.length - 1; i >= 0; i--) if (G.custs[i]) { G.custs[i] = null; break; } renderAll(); }
+        startEvent(evq);
+      }, 80);
+    }
+    $("fwEndOv").style.display = "none";
+    $("fwCassOv").style.display = "none";
+    startSong();
+    clearInterval(timer);
+    if (!FROZEN) timer = setInterval(tick, 250);
+  }
+
+  function custSlots() { return S.upg.expand ? 4 : 3; }
+
+  function tick() {
+    if (!G || G.over) return;
+    G.time -= 0.25;
+    /* stations */
+    if (G.pot < potCap()) { G.potT += 0.25; const need = S.upg.bigpot ? 2.5 : 4; if (G.potT >= need) { G.potT = 0; G.pot++; } }
+    if (G.fryT >= 0) { G.fryT += 0.25; if (G.fryT >= (S.upg.fryer ? 4 : 6)) { G.fryT = -1; G.falafel += 5; snd(3); } }
+    else if (G.falafel < 5 && !G.flyOn) G.fryT = 0; /* the fryer keeps working on its own */
+    if (G.bread < 12) { G.breadT += 0.25; if (G.breadT >= (S.upg.oven ? 1.6 : 2.5)) { G.breadT = 0; G.bread++; } }
+    /* flies */
+    if (G.flyT >= 0 && !G.flyOn) { G.flyT -= 0.25; if (G.flyT <= 0) { G.flyOn = true; toast2("ذبابة على القدر! دوس عليها"); } }
+    /* spawning */
+    G.spawnT -= 0.25;
+    if (G.spawnT <= 0) {
+      const free = G.custs.findIndex((c, i) => !c && i < custSlots());
+      if (free >= 0) {
+        spawnCust(free);
+        const base = Math.max(4, 9 - G.day * 0.4);
+        G.spawnT = (base + Math.random() * 2.5) * spawnMul();
+      } else G.spawnT = 2 * spawnMul();
+    }
+    /* thief & beggar events */
+    if (G.day >= 4 && !G.thiefOn && Math.random() < 0.0009 * G.day) spawnThief();
+    if (G.day >= 3 && G.beggarT < 0 && Math.random() < 0.0006 * G.day) spawnBeggar();
+    if (G.beggarT >= 0) { G.beggarT -= 0.25; if (G.beggarT <= 0) { G.beggarT = -1; removeSpecial("beggar"); } }
+    /* events */
+    if (G.ev) { G.ev.t -= 0.25; if (G.ev.t <= 0) endEvent(); }
+    else { G.evCool -= 0.25; if (G.evCool <= 0 && Math.random() < 0.02) maybeEvent(); }
+    /* patience */
+    for (let i = 0; i < G.custs.length; i++) {
+      const c = G.custs[i];
+      if (!c) continue;
+      if (c.special === "thief") {
+        c.stealT -= 0.25;
+        if (c.stealT <= 0) { /* steals and runs */
+          const loot = Math.min(G.earned > 0 ? Math.round(G.earned * 0.25) : S.money > 20 ? 15 : 0, 60);
+          if (G.earned > 0) G.earned = Math.max(0, G.earned - loot); else S.money = Math.max(0, S.money - loot);
+          toast2(loot > 0 ? "الحرامي سرق " + loot + " وجري!" : "الحرامي جري!");
+          G.custs[i] = null; G.thiefOn = false; snd(5);
+        }
+        continue;
+      }
+      if (G.ev && G.ev.id === "power") { continue; }
+      c.pat -= 0.25 * (c.angryBoost ? 0 : 1);
+      if (c.pat <= 0) {
+        if (c.special === "beggar") { G.custs[i] = null; continue; }
+        if (c.vip) { S.money = Math.max(0, S.money - 20); save(); toast2("العميل المهم مشي زعلان! (-20)"); }
+        else if (c.big) { toast2("الطلبية الكبيرة ضاعت!"); }
+        else toast2(c.name + " زعل ومشي!");
+        snd(5);
+        G.custs[i] = null;
+      }
+    }
+    if (G.ev) { const bb = $("fwEvBar"); if (bb) bb.style.width = Math.max(0, (G.ev.t / G.ev.dur) * 100).toFixed(1) + "%"; }
+    renderDynamic();
+    if (G.time <= 0) endDay();
+  }
+
+  function spawnCust(i) {
+    const taken = new Set(G.custs.filter(c => c && !c.special).map(c => c.kind));
+    const avail = KINDS.filter(k => (!k.minDay || G.day >= k.minDay) && !taken.has(k.id));
+    if (!avail.length) return;
+    const k = avail[Math.floor(Math.random() * avail.length)];
+    const patMax = Math.round(k.pat * (S.upg.decor ? 1.25 : 1) * patMul());
+    G.custs[i] = { kind: k.id, name: k.name, pat: patMax, patMax, order: newOrder(G.day), mood: "neutral", served: 0 };
+  }
+  function spawnThief() {
+    const free = G.custs.findIndex((c, i) => !c && i < custSlots());
+    if (free < 0) return;
+    if (S.upg.guard) { toast2("الحارس مسك الحرامي قبل ما يدخل!"); snd(4); return; }
+    G.thiefOn = true;
+    G.custs[free] = { kind: "thief", name: "الحرامي", special: "thief", pat: 99, patMax: 99, stealT: 6, order: [], mood: "neutral", hits: 0 };
+    toast2("حرامي دخل المحل! دوس عليه تلات مرات!");
+    snd(5);
+  }
+  function spawnBeggar() {
+    const free = G.custs.findIndex((c, i) => !c && i < custSlots());
+    if (free < 0) return;
+    G.beggarT = 40;
+    G.custs[free] = { kind: "beggar", name: "الشحات", special: "beggar", pat: 40, patMax: 40, order: [{ id: "any", got: false, addons: [] }], mood: "neutral" };
+  }
+  function removeSpecial(kind) {
+    const i = G.custs.findIndex(c => c && c.special === kind);
+    if (i >= 0) G.custs[i] = null;
+  }
+
+  /* ---------- cooking actions ---------- */
+  function addToTray(part) {
+    if (G.over) return;
+    const flyBlock = G.flyOn && (part === "ful" || part === "falafel");
+    if (flyBlock) { toast2("شيل الذبابة الأول!"); return; }
+    if (part === "ful" && G.broken) return toast2("القدر باظ! صلّحه الأول");
+    if (part === "ful") { if (G.pot < 1) return toast2("القدر فاضي - استنى شوية"); G.pot--; }
+    if (part === "falafel") { if (G.falafel < 1) return toast2("مفيش طعمية جاهزة - شغّل الطاسة"); G.falafel--; }
+    if (part === "bread") { if (G.bread < 1) return toast2("العيش خلص - استنى"); G.bread--; }
+    if (part === "pickles" && !S.items.pickles) return;
+    if (part === "salad" && !S.items.salad) return;
+    if (part === "tea" && !S.items.tea) return;
+    if (part === "mint" && !S.items.mint) return;
+    if (part === "juice" && !S.items.juice) return;
+    if (part === "basb" && !S.upg.basbousa) return;
+    G.tray.push(part);
+    snd(1);
+    renderDynamic();
+  }
+
+  function matchItem(trayParts) {
+    for (const [id, m] of Object.entries(MENU)) {
+      if (m.need && !S.items[m.need]) continue;
+      if (m.needUpg && !S.upg[m.needUpg]) continue;
+      const base = m.parts.slice();
+      const rest = trayParts.slice();
+      let ok = true;
+      for (const p of base) { const j = rest.indexOf(p); if (j < 0) { ok = false; break; } rest.splice(j, 1); }
+      if (!ok) continue;
+      /* leftovers must be valid addons */
+      if (rest.every(p => ADDONS[p] && S.items[p])) {
+        let price = m.price;
+        rest.forEach(p => price += ADDONS[p].plus);
+        return { id, price, addons: rest.slice() };
+      }
+    }
+    return null;
+  }
+
+  function coinPop(i, amount) {
+    const el = custEls[i]; if (!el || !amount) return;
+    const d = document.createElement("div");
+    d.className = "fw-coinpop";
+    d.textContent = "\u2066+" + amount + "\u2069";
+    el.appendChild(d);
+    setTimeout(() => { if (d.parentNode) d.remove(); }, 1100);
+  }
+
+  function serveFlash(i) {
+    const el = custEls[i]; if (!el) return;
+    el.classList.remove("served");
+    void el.offsetWidth;
+    el.classList.add("served");
+  }
+
+  function serveCust(i) {
+    const c = G.custs[i];
+    if (!c || G.over) return;
+    if (c.special === "thief") {
+      c.hits++;
+      snd(2);
+      if (c.hits >= 3) { G.custs[i] = null; G.thiefOn = false; toast2("رجّعت الحرامي جري!"); snd(4); }
+      else toast2("دوس تاني! (" + c.hits + "/3)");
+      renderDynamic();
+      return;
+    }
+    if (!G.tray.length) return;
+    const made = matchItem(G.tray);
+    if (!made) { toast2("التشكيلة دي مش صنف - راجع المكونات"); return; }
+    if (c.special === "beggar") {
+      if (["sf", "st", "pf", "pt"].includes(made.id)) {
+        G.tray = [];
+        G.custs[i] = null; G.beggarT = -1;
+        S.money += 2; save();
+        coinPop(i, 2);
+        toast2("الشحات دعالك وامشى (+2)");
+        snd(4);
+      } else toast2("الشحات عايز أكل، مش مشروبات");
+      renderDynamic(); return;
+    }
+    const want = c.order.find(o => !o.got && o.id === made.id &&
+      JSON.stringify(o.addons.slice().sort()) === JSON.stringify(made.addons.slice().sort()));
+    if (!want) { toast2("الزبون ده مش طالب الصنف ده"); return; }
+    want.got = true;
+    G.tray = [];
+    const pay = Math.round(made.price * payMul() * (c.payMul || 1) * (S.upg.sign ? 1.15 : 1));
+    G.earned += pay;
+    c.served++;
+    c.pat = Math.min(c.patMax, c.pat + 8);
+    snd(4);
+    coinPop(i, pay);
+    serveFlash(i);
+    if (G.ev && G.ev.id === "check") { G.ev.got++; if (G.ev.got >= 3) endEvent(); }
+    if (c.order.every(o => o.got)) {
+      c.mood = "happy";
+      const ci = i;
+      setTimeout(() => { if (G && G.custs[ci] === c) G.custs[ci] = null; }, FROZEN ? 0 : 900);
+    }
+    renderDynamic();
+  }
+
+  function calmWithBasb(i) { /* serve basbousa to angry-ish customer also possible via tray; this is the quick-calm */
+  }
+
+  function fryStart() {
+    if (G.fryT >= 0) return;
+    if (G.flyOn) return toast2("شيل الذبابة الأول!");
+    G.fryT = 0; snd(1); renderDynamic();
+  }
+  function swatFly() { G.flyOn = false; G.flyT = 14 + Math.random() * 10; toast2("شيلت الذبابة"); snd(2); renderDynamic(); }
+
+  /* ---------- station scenes (inline SVG) ---------- */
+  function svgPot() {
+    return '<svg viewBox="0 0 72 56">' +
+      '<g class="fw-steam" id="fwPotSteam" stroke="#eef4f6" stroke-width="2.4" fill="none" stroke-linecap="round">' +
+      '<path d="M26 16 q3 -4 0 -8 q-3 -4 0 -7"/><path d="M36 16 q3 -4 0 -8 q-3 -4 0 -7"/><path d="M46 16 q3 -4 0 -8 q-3 -4 0 -7"/></g>' +
+      '<rect x="4" y="24" width="8" height="6" rx="3" fill="#3a3a3a"/><rect x="60" y="24" width="8" height="6" rx="3" fill="#3a3a3a"/>' +
+      '<path d="M10 20 h52 v16 q0 14 -26 14 q-26 0 -26 -14 Z" fill="#54575e" stroke="#33363c" stroke-width="2"/>' +
+      '<ellipse cx="36" cy="20" rx="26" ry="7" fill="#33363c"/>' +
+      '<g id="fwPotBeans"><ellipse cx="36" cy="20" rx="22" ry="5.4" fill="#8a5a26"/>' +
+      '<circle cx="26" cy="19" r="2.2" fill="#6e4519"/><circle cx="36" cy="21" r="2.2" fill="#6e4519"/><circle cx="46" cy="19" r="2.2" fill="#6e4519"/>' +
+      '<circle cx="31" cy="17" r="1.8" fill="#a06a2e"/><circle cx="42" cy="22" r="1.8" fill="#a06a2e"/></g>' +
+      '<g id="fwFly" style="display:none"><ellipse cx="52" cy="12" rx="3.4" ry="2.6" fill="#222"/>' +
+      '<ellipse cx="49" cy="9" rx="2.6" ry="1.6" fill="#cfd8dc" opacity=".85"/><ellipse cx="55" cy="9" rx="2.6" ry="1.6" fill="#cfd8dc" opacity=".85"/></g>' +
+      '</svg>';
+  }
+  function svgPan() {
+    let balls = "";
+    const pos = [[22, 26], [34, 22], [44, 28], [28, 32], [40, 34]];
+    for (let i = 0; i < 5; i++)
+      balls += '<circle class="fw-fball" cx="' + pos[i][0] + '" cy="' + pos[i][1] + '" r="4.6" fill="#5f8f3e" stroke="#40621f" stroke-width="1.6" style="display:none"/>';
+    return '<svg viewBox="0 0 72 56">' +
+      '<rect x="50" y="28" width="20" height="7" rx="3.5" fill="#33363c"/>' +
+      '<ellipse cx="32" cy="34" rx="28" ry="13" fill="#33363c"/>' +
+      '<ellipse cx="32" cy="31" rx="25" ry="11" fill="#4a4e55"/>' +
+      '<ellipse id="fwFryOil" cx="32" cy="31" rx="25" ry="11" fill="none" stroke="#e8b13c" stroke-width="2.4" opacity="0"/>' +
+      balls + '</svg>';
+  }
+  function svgBasket() {
+    let br = "";
+    const pos = [[20, 18], [30, 14], [40, 16], [48, 20], [26, 24], [38, 26]];
+    for (let i = 0; i < 6; i++)
+      br += '<g class="fw-bun" style="display:none"><ellipse cx="' + pos[i][0] + '" cy="' + pos[i][1] + '" rx="8.5" ry="5" fill="#e6c088" stroke="#b98947" stroke-width="1.6"/>' +
+        '<line x1="' + (pos[i][0] - 3) + '" y1="' + pos[i][1] + '" x2="' + (pos[i][0] + 3) + '" y2="' + pos[i][1] + '" stroke="#b98947" stroke-width="1.4"/></g>';
+    return '<svg viewBox="0 0 72 56">' + br +
+      '<path d="M10 26 h52 l-6 24 h-40 Z" fill="#a8763e" stroke="#7a5426" stroke-width="2"/>' +
+      '<path d="M14 32 h44 M16 39 h40 M18 46 h36" stroke="#7a5426" stroke-width="1.6" fill="none"/></svg>';
+  }
+
+  /* ---------- rendering ---------- */
+  function renderStatics() {
+    $("fwDayLbl").textContent = "اليوم " + G.day;
+    const posters = ownedPosters();
+    const wall = $("fwWall");
+    wall.querySelectorAll(".fw-poster").forEach(el => el.remove());
+    POSTER_DEF.forEach(p => {
+      if (!posters[p.id]) return;
+      const d = document.createElement("div");
+      d.className = "fw-poster";
+      d.style.display = "block";
+      d.style.backgroundImage = "url(" + POSTER_IMGS[p.id] + ")";
+      wall.appendChild(d);
+    });
+    if (posters.photo) {
+      const d = document.createElement("div");
+      d.className = "fw-poster";
+      d.style.display = "block";
+      wall.appendChild(d);
+      idbGet("photo").then(b => { if (b) d.style.backgroundImage = "url(" + URL.createObjectURL(b) + ")"; });
+    }
+    /* stations */
+    $("fwStations").innerHTML =
+      '<div class="fw-st" id="fwStPot"><span class="ico fw-scene">' + svgPot() + '</span>قدر الفول<span class="cnt" id="fwPotCnt"></span><div class="bar"><i id="fwPotBar"></i></div></div>' +
+      '<div class="fw-st" id="fwStFry"><span class="ico fw-scene">' + svgPan() + '</span>طاسة الطعمية<span class="cnt" id="fwFryCnt"></span><div class="bar"><i id="fwFryBar"></i></div></div>' +
+      '<div class="fw-st" id="fwStBread"><span class="ico fw-scene">' + svgBasket() + '</span>العيش<span class="cnt" id="fwBreadCnt"></span><div class="bar"><i id="fwBreadBar"></i></div></div>';
+    $("fwStPot").onclick = () => { if (G.flyOn) swatFly(); else addToTray("ful"); };
+    $("fwStFry").onclick = () => {
+      if (G.flyOn) return swatFly();
+      if (G.falafel > 0) addToTray("falafel");
+      else toast2("الطعمية بتستوي - استنى ثواني");
+    };
+    $("fwStBread").onclick = () => addToTray("bread");
+    /* ingredients */
+    const ings = [];
+    if (S.items.pickles) ings.push(["pickles", "🥒 مخلل"]);
+    if (S.items.salad) ings.push(["salad", "🥗 سلطة"]);
+    if (S.items.tea) ings.push(["tea", "🍵 شاي"]);
+    if (S.items.mint) ings.push(["mint", "🌿 شاي نعناع"]);
+    if (S.items.juice) ings.push(["juice", "🧃 عصير"]);
+    if (S.upg.basbousa) ings.push(["basb", "🍮 بسبوسة"]);
+    $("fwIngs").innerHTML = ings.map(x => '<div class="fw-ing" data-part="' + x[0] + '">' + x[1] + "</div>").join("") ||
+      '<div style="color:#fff;opacity:.7;font-weight:800;font-size:13px;text-align:center;width:100%">افتح أصناف جديدة من متجر المحل</div>';
+    $("fwIngs").querySelectorAll(".fw-ing").forEach(el => el.onclick = () => addToTray(el.getAttribute("data-part")));
+    $("fwTrash").onclick = () => { G.tray = []; renderDynamic(); };
+    $("fwQuit").onclick = quitDay;
+    $("fwRadio").onclick = openCass;
+    $("fwCassClose").onclick = () => $("fwCassOv").style.display = "none";
+    $("fwEndNext").onclick = () => { M().show("fwMenu"); renderMenu(); };
+    $("fwEndMenu").onclick = () => { unlockOrient(); M().show("fwMenu"); renderMenu(); };
+    renderRadio();
+  }
+
+  function orderLabel(o) {
+    if (o.id === "any") return "أي أكل 🙏";
+    let s = MENU[o.id].name;
+    if (o.addons.length) s += " + " + o.addons.map(a => ADDONS[a].name).join(" + ");
+    return s;
+  }
+
+  function renderDynamic() {
+    if (!G) return;
+    const t = Math.max(0, Math.ceil(G.time));
+    $("fwTimer").textContent = Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
+    $("fwGoalLbl").innerHTML = '<span dir="ltr">' + G.earned + " / " + G.goal + "</span> <i class='kcoin'></i>";
+    const tmax = dayTime(G.day) || 1;
+    const tb = $("fwTimeBar"), gb = $("fwGoalBar");
+    if (tb) { tb.style.width = Math.max(0, Math.min(100, (G.time / tmax) * 100)) + "%"; tb.className = G.time < 30 ? "low" : ""; }
+    if (gb) gb.style.width = Math.min(100, (G.earned / G.goal) * 100) + "%";
+    $("fwTimer").className = "fw-chip fw-timer" + (G.time < 30 ? " low" : "");
+    $("fwGoalLbl").className = "fw-chip fw-goal" + (G.earned >= G.goal ? " done" : "");
+    const stp = $("fwStPot"), stf = $("fwStFry"), stb = $("fwStBread");
+    if (stp) { stp.classList.toggle("ready", G.pot >= potCap()); stp.classList.toggle("empty", G.pot < 1); }
+    if (stf) { stf.classList.toggle("ready", G.falafel >= 5); stf.classList.toggle("empty", G.falafel < 1); }
+    if (stb) { stb.classList.toggle("ready", G.bread >= 12); }
+    $("fwPotCnt").textContent = G.pot + (G.flyOn ? " 🪰" : "");
+    $("fwPotBar").style.width = (G.pot >= potCap() ? 100 : (G.potT / (S.upg.bigpot ? 2.5 : 4)) * 100) + "%";
+    $("fwFryCnt").textContent = G.falafel;
+    $("fwFryBar").style.width = (G.fryT >= 0 ? (G.fryT / 6) * 100 : 0) + "%";
+    $("fwBreadCnt").textContent = G.bread;
+    $("fwBreadBar").style.width = (G.bread >= 12 ? 100 : (G.breadT / 2.5) * 100) + "%";
+    /* station scenes */
+    const potPct = G.pot / potCap();
+    const beans = $("fwPotBeans"); if (beans) beans.style.opacity = (0.2 + 0.8 * potPct).toFixed(2);
+    const steam = $("fwPotSteam"); if (steam) steam.style.display = G.pot > 0 ? "" : "none";
+    const fly = $("fwFly"); if (fly) fly.style.display = G.flyOn ? "" : "none";
+    const oil = $("fwFryOil"); if (oil) oil.setAttribute("opacity", G.fryT >= 0 ? "0.75" : "0");
+    document.querySelectorAll("#fwStFry .fw-fball").forEach((el, i) => el.style.display = i < G.falafel ? "" : "none");
+    document.querySelectorAll("#fwStBread .fw-bun").forEach((el, i) => el.style.display = i < Math.ceil(G.bread / 2) ? "" : "none");
+    /* tray */
+    const lbl = { bread: "🫓", ful: "🫘", falafel: "🧆", pickles: "🥒", salad: "🥗", tea: "🍵", mint: "🌿", juice: "🧃", basb: "🍮" };
+    const made = matchItem(G.tray);
+    $("fwTray").innerHTML = G.tray.length
+      ? G.tray.map(p => "<span>" + lbl[p] + "</span>").join("") + (made ? '<span style="font-size:12px;color:#ffe08a"> = ' + MENU[made.id].name + "</span>" : "")
+      : '<span style="opacity:.6;font-size:12px">جمع الطلب هنا ودوس على الزبون</span>';
+    /* customers: نفس العناصر بتتحدث كل تكة، مش بتتبني من الأول (عشان الأنيميشن ميقطعش) */
+    const sig = G.custs.map(c => c ? [c.kind, c.name, c.mood, c.order.map(o => o.id + (o.got ? "1" : "0")).join("+")].join("~") : "-").join("|") + "#" + custSlots();
+    if (sig !== custSig) { custSig = sig; renderCusts(); }
+    updateCusts();
+  }
+
+  let custSig = "", custArcs = [], custEls = [];
+  function moodOf(c) { return c.special ? c.mood : (c.mood === "happy" ? "happy" : (c.pat < c.patMax * 0.3 ? "angry" : "neutral")); }
+
+  function renderCusts() {
+    let h = "";
+    custArcs = []; custEls = [];
+    for (let i = 0; i < custSlots(); i++) {
+      const c = G.custs[i];
+      if (!c) { h += '<div class="fw-cust" style="visibility:hidden"></div>'; custArcs.push(null); custEls.push(null); continue; }
+      const mood = moodOf(c);
+      const ord = c.special === "thief" ? "💰 دوس عليه!" : c.order.map(o => '<div class="' + (o.got ? "done" : "") + '">' + orderLabel(o) + "</div>").join("");
+      h += '<div class="fw-cust' + (mood === "angry" ? " angry" : (c.mood === "happy" ? " happy" : "")) + '" data-i="' + i + '">' +
+        '<div class="fw-order">' + ord + "</div>" +
+        '<div class="fw-fig">' +
+        '<svg class="fw-arc" viewBox="0 0 96 96">' +
+        '<defs><linearGradient id="fwag' + i + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#e74c3c"/><stop offset=".5" stop-color="#f1c40f"/><stop offset="1" stop-color="#2ecc71"/></linearGradient></defs>' +
+        '<circle cx="48" cy="48" r="41" fill="none" stroke="rgba(70,40,10,.18)" stroke-width="7"/>' +
+        '<circle class="arcf" cx="48" cy="48" r="41" fill="none" stroke="url(#fwag' + i + ')" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 48 48)"/>' +
+        "</svg>" +
+        face(c.kind, mood) + "</div>" +
+        '<div class="fw-cname">' + c.name + "</div></div>";
+    }
+    const box = $("fwCusts");
+    box.innerHTML = h;
+    box.querySelectorAll(".fw-cust[data-i]").forEach((el, k) => {
+      const i = +el.getAttribute("data-i");
+      el.onclick = () => serveCust(i);
+      custEls[i] = el;
+      custArcs[i] = el.querySelector(".arcf");
+    });
+  }
+
+  function updateCusts() {
+    for (let i = 0; i < G.custs.length; i++) {
+      const c = G.custs[i], el = custEls[i], arc = custArcs[i];
+      if (!c || !el) continue;
+      const pc = Math.max(0, Math.min(100, (c.pat / c.patMax) * 100));
+      if (arc) arc.style.strokeDashoffset = (100 - pc).toFixed(1);
+      const mood = moodOf(c);
+      el.classList.toggle("angry", mood === "angry");
+      el.classList.toggle("happy", c.mood === "happy");
+    }
+  }
+
+  function renderAll() { renderDynamic(); }
+
+  /* ---------- day end ---------- */
+  const ACH = [
+    { id: "first", t: "أول يوم ناجح", c: 20, f: () => Object.keys(S.stars || {}).length >= 1 },
+    { id: "d5", t: "خلصت 5 أيام", c: 40, f: () => Object.keys(S.stars || {}).length >= 5 },
+    { id: "d10", t: "خلصت 10 أيام", c: 80, f: () => Object.keys(S.stars || {}).length >= 10 },
+    { id: "d20", t: "خلصت 20 يوم", c: 150, f: () => Object.keys(S.stars || {}).length >= 20 },
+    { id: "d30", t: "خلصت الـ30 يوم", c: 300, f: () => Object.keys(S.stars || {}).length >= 30 },
+    { id: "s9", t: "جمعت 9 نجوم", c: 50, f: () => Object.keys(S.stars || {}).reduce((a, k) => a + (S.stars[k] || 0), 0) >= 9 },
+    { id: "s30", t: "جمعت 30 نجمة", c: 150, f: () => Object.keys(S.stars || {}).reduce((a, k) => a + (S.stars[k] || 0), 0) >= 30 },
+    { id: "rich", t: "كسبت 500 في يوم واحد", c: 100, f: () => (S.best || 0) >= 500 }
+  ];
+  function checkAch() {
+    S.ach = S.ach || [];
+    const won = [];
+    for (let i = 0; i < ACH.length; i++) {
+      const a = ACH[i];
+      if (S.ach.indexOf(a.id) >= 0) continue;
+      let ok = false;
+      try { ok = !!a.f(); } catch (e) { ok = false; }
+      if (ok) { S.ach.push(a.id); won.push(a); }
+    }
+    if (won.length) {
+      const curA = +(localStorage.getItem("mezo_coins") || 0);
+      M().coins(curA + won.reduce((s, a) => s + a.c, 0));
+      save();
+      setTimeout(function () {
+        toast2("إنجاز جديد: " + won[0].t + " (+" + won[0].c + " كوين)");
+        snd(6);
+      }, 1400);
+    }
+  }
+
+  const MILESTONES = [{ s: 6, c: 30 }, { s: 12, c: 60 }, { s: 20, c: 100 }, { s: 30, c: 150 }, { s: 45, c: 220 }];
+  function checkMilestones() {
+    S.stars = S.stars || {};
+    S.mClaimed = S.mClaimed || [];
+    const tot = Object.keys(S.stars).reduce((a, k) => a + (S.stars[k] || 0), 0);
+    const won = [];
+    for (let i = 0; i < MILESTONES.length; i++) {
+      const m = MILESTONES[i];
+      if (tot >= m.s && S.mClaimed.indexOf(m.s) < 0) { S.mClaimed.push(m.s); won.push(m); }
+    }
+    if (won.length) {
+      const curM = +(localStorage.getItem("mezo_coins") || 0);
+      M().coins(curM + won.reduce((s, m) => s + m.c, 0));
+      save();
+      setTimeout(function () {
+        toast2("مكافأة نجوم: " + won.map(function (m) { return m.c + " كوين"; }).join(" + ") + "!");
+        snd(6);
+      }, 900);
+    }
+  }
+
+  function endDay() {
+    if (G.over) return;
+    G.over = true;
+    clearInterval(timer);
+    stopSong();
+    S.money += G.earned;
+    const win = G.earned >= G.goal;
+    const ratio = G.goal > 0 ? G.earned / G.goal : 0;
+    const stars = ratio >= 2 ? 3 : ratio >= 1.5 ? 2 : ratio >= 1 ? 1 : 0;
+    S.stars = S.stars || {};
+    if (win) {
+      S.stars[G.day] = Math.max(S.stars[G.day] || 0, stars);
+      S.day++; S.best = Math.max(S.best, G.earned);
+    }
+    save();
+    if (win) { checkMilestones(); checkAch(); }
+    const starTxt = "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars);
+    $("fwEndTitle").textContent = win ? "يوم ناجح! 🎉" : "الهدف ما اتحققش";
+    $("fwEndBody").innerHTML = "كسبت النهارده: <b style='color:var(--gold)'>" + G.earned + "</b> من هدف " + G.goal +
+      "<br>فلوس المحل دلوقتي: <b style='color:var(--gold)'>" + S.money + "</b>" +
+      "<br>تقييمك: <b style='color:var(--gold);letter-spacing:2px'>" + starTxt + "</b>" +
+      (win ? "<br>اليوم الجاي: " + S.day + " - الهدف " + goalOf(S.day) : "<br>محتاج " + G.goal + " جنيه بالظبط عشان تعدي اليوم");
+    $("fwEndNext").textContent = win ? "اليوم الجاي ▶" : "إعادة اليوم ▶";
+    $("fwEndNext").onclick = () => { startDay(); };
+    $("fwEndMenu").onclick = () => { unlockOrient(); M().show("fwMenu"); renderMenu(); };
+    $("fwEndOv").style.display = "flex";
+    snd(win ? 6 : 5);
+  }
+  function unlockOrient() { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} }
+  function quitDay() {
+    if (!G) return;
+    G.over = true;
+    clearInterval(timer);
+    stopSong();
+    unlockOrient();
+    S.money += G.earned; save();
+    M().show("fwMenu"); renderMenu();
+  }
+
+  /* ---------- radio ---------- */
+  const songUrlCache = {};
+  function songObjectUrl(def) {
+    if (songUrlCache[def.id]) return Promise.resolve(songUrlCache[def.id]);
+    return fetch(def.src).then(r => r.blob()).then(b => {
+      const u = URL.createObjectURL(b);
+      songUrlCache[def.id] = u;
+      return u;
+    });
+  }
+  function renderRadio() {
+    const el = $("fwRadio");
+    el.classList.toggle("playing", !!(G && G.audio && !G.audio.paused));
+    el.classList.toggle("loading", !!(G && G.songLoading));
+  }
+  function openCass() {
+    const own = ownedSongs();
+    let h = '<div class="fw-cassrow' + (!G.song ? " on" : "") + '" data-s="">بدون أغنية</div>';
+    let any = false;
+    for (const s of SONG_DEF) {
+      if (s.id === "custom") {
+        (own.custom || []).forEach((c, ci) => {
+          if (!c) return;
+          any = true;
+          h += '<div class="fw-cassrow' + (G.song === "custom:" + ci ? " on" : "") + '" data-s="custom:' + ci + '">🎵 ' + c.name + "</div>";
+        });
+        continue;
+      }
+      if (!own[s.id]) continue;
+      any = true;
+      h += '<div class="fw-cassrow' + (G.song === s.id ? " on" : "") + '" data-s="' + s.id + '">🎵 ' + s.name + (s.sub ? " - " + s.sub : "") + "</div>";
+    }
+    if (!any) h += '<div class="hint" style="margin:8px 0">مفيش أغاني عندك لسه - افتح «ضيف أغاني» من المتجر الرئيسي وضيف أغنية من تليفونك</div>';
+    $("fwCassList").innerHTML = h;
+    $("fwCassList").querySelectorAll(".fw-cassrow").forEach(el => el.onclick = () => {
+      G.song = el.getAttribute("data-s");
+      localStorage.setItem("mezo_fw_song", G.song);
+      startSong();
+      openCass();
+    });
+    $("fwCassOv").style.display = "flex";
+  }
+  async function startSong() {
+    stopSong();
+    if (window.CARS && window.CARS._radioStop) { try { window.CARS._radioStop(); } catch (e) {} }
+    if (!G || !G.song) { renderRadio(); return; }
+    const wanted = G.song;
+    try {
+      let url = null;
+      if (wanted.startsWith("custom:")) {
+        const ci = +wanted.split(":")[1];
+        const b = await idbGet("song" + ci);
+        if (!b) return;
+        url = URL.createObjectURL(b);
+      } else {
+        const def = SONG_DEF.find(s => s.id === wanted);
+        if (!def || !def.src) return;
+        if (!songUrlCache[def.id]) M().toast("بيحضّر الأغنية...");
+        G.songLoading = true; renderRadio();
+        try { url = await songObjectUrl(def); }
+        catch (e) { G.songLoading = false; renderRadio(); M().toast("مش قادر أحضّر الأغنية دي"); return; }
+      }
+      if (!G || G.song !== wanted) return; /* changed selection while loading */
+      G.songLoading = false;
+      const a = new Audio(url);
+      a.loop = true;
+      a.volume = 0.45; a.muted = localStorage.getItem("mezo_sound") === "0";
+      a.onerror = () => { if (G && G.audio === a) M().toast("الأغنية مش شغالة على الجهاز ده"); };
+      G.audio = a;
+      a.play().catch(() => { if (G && G.audio === a) M().toast("الأغنية مش شغالة على الجهاز ده"); });
+    } catch (e) {}
+    renderRadio();
+  }
+  function stopSong() { if (G && G.audio) { try { G.audio.pause(); } catch (e) {} G.audio = null; } renderRadio(); }
+
+  /* ---------- menu screen ---------- */
+  function renderMenu() {
+    $("fwOwner").innerHTML = face("sobhy", "happy");
+    S.stars = S.stars || {};
+    const totStars = Object.keys(S.stars).reduce((a, k) => a + (S.stars[k] || 0), 0);
+    const played = Object.keys(S.stars).length;
+    $("fwDayInfo").innerHTML = "اليوم <b style='color:var(--gold)'>" + S.day + "</b> - الهدف <b style='color:var(--gold)'>" + goalOf(S.day) + "</b> جنيه" +
+      "<br>فلوس المحل: <b style='color:var(--gold)'>" + S.money + "</b>" +
+      "<br>" + (played ? "نجومك: <b style='color:var(--gold);letter-spacing:2px'>" + totStars + "</b> من " + (played * 3) + " في " + played + " يوم"
+        : "<span style='color:var(--sub)'>لسه ما خلصتش أول يوم - أول نجوم مستنياك</span>") +
+      (S.day > DAYS ? "<br><b style='color:var(--gold)'>وضع لا نهائي</b> - اليوم " + (S.day - DAYS) : "") +
+      "<br>إنجازاتك: <b style='color:var(--gold)'>" + (S.ach || []).length + "</b> من " + ACH.length;
+    $("fwPlay").onclick = startDay;
+    $("fwGoShop").onclick = () => { renderShop(); M().show("fwShop"); };
+    /* daily gift */
+    const today = new Date().toDateString();
+    if (S.giftDay !== today) {
+      $("fwGift").innerHTML = '<button id="fwGiftBtn">🎁 هديتك اليومية</button>';
+      $("fwGiftBtn").onclick = () => {
+        S.giftDay = today; save();
+        M().coins(M().coins() + 20);
+        $("fwGift").innerHTML = "خدت 20 كوين كيرا هدية 🎁 تعالى بكرة تاني";
+        snd(6);
+      };
+    } else $("fwGift").innerHTML = '<span style="color:var(--sub);font-size:14px">هدية بكرة مستنياك 🎁</span>';
+  }
+
+  /* ---------- in-game shop ---------- */
+  function renderShop() {
+    $("fwShopMoney").textContent = "فلوس المحل: " + S.money + " جنيه";
+    $("fwShopItems").innerHTML = ITEM_SHOP.map(it => shopCard(it, S.items[it.id])).join("");
+    $("fwShopUpgs").innerHTML = UPG_SHOP.map(u => shopCard(u, S.upg[u.id])).join("");
+    document.querySelectorAll("#fwShopItems .cass button, #fwShopUpgs .cass button").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-id"), kind = b.getAttribute("data-kind");
+      const def = (kind === "item" ? ITEM_SHOP : UPG_SHOP).find(x => x.id === id);
+      if (S.money < def.price) return toast2("فلوس المحل مش كفاية");
+      S.money -= def.price;
+      if (kind === "item") S.items[id] = true; else S.upg[id] = true;
+      save(); snd(4);
+      toast2("اتشتري: " + def.name + " ✅");
+      renderShop();
+    });
+  }
+  function shopCard(x, owned) {
+    return '<div class="cass' + (owned ? " owned" : "") + '">' +
+      '<div class="cass-name">' + x.name + "</div>" +
+      (x.desc ? '<div class="cass-sub">' + x.desc + "</div>" : "") +
+      '<div class="cass-price">' + (owned ? "عندك ✅" : x.price + ' <i class="kcoin"></i>') + "</div>" +
+      (owned ? "" : '<button data-id="' + x.id + '" data-kind="' + (ITEM_SHOP.includes(x) ? "item" : "upg") + '"' + (S.money < x.price ? " disabled" : "") + ">اشتري</button>") +
+      "</div>";
+  }
+
+  /* ---------- main store (app coins): cassettes + posters ---------- */
+  function renderMainStore() {
+    const own = ownedSongs(), posters = ownedPosters();
+    $("cassList").innerHTML = SONG_DEF.map(s => {
+      const owned = s.id === "custom" ? own.customBought : own[s.id];
+      let cls = "cass", price = s.price + ' <i class="kcoin"></i>', btn = "";
+      if (!s.avail) { cls += " soon2"; price = "الأغنية لسه جاية"; }
+      else if (owned) { cls += " owned"; price = "عندك ✅"; if (s.id === "custom") btn = '<button data-song="custom">ضيف أغنية من تليفونك</button>'; }
+      else btn = '<button data-song="' + s.id + '"' + (M().coins() < s.price ? " disabled" : "") + ">اشتري</button>";
+      return '<div class="' + cls + '"><div class="cass-name">' + s.name + '</div><div class="cass-sub">' + s.sub + '</div><div class="cass-price">' + price + "</div>" + btn + "</div>";
+    }).join("");
+    $("posterList").innerHTML =
+      POSTER_DEF.map(p => posterCard(p, posters[p.id])).join("") +
+      posterCard(PHOTO_DEF, posters.photo);
+    $("cassList").querySelectorAll("button").forEach(b => b.onclick = () => buySong(b.getAttribute("data-song")));
+    $("posterList").querySelectorAll("button").forEach(b => b.onclick = () => buyPoster(b.getAttribute("data-poster")));
+  }
+  function posterCard(p, owned) {
+    let btn = "";
+    if (owned && p.id === "photo") btn = '<button data-poster="photo">غيّر الصورة</button>';
+    else if (!owned) btn = '<button data-poster="' + p.id + '"' + (M().coins() < p.price ? " disabled" : "") + ">اشتري</button>";
+    const mid = p.id === "photo" ? '<div class="cass-sub">' + p.sub + "</div>" : '<div class="cass-offer">عرض خاص 🔥</div>';
+    return '<div class="cass poster' + (owned ? " owned" : "") + '">' + (POSTER_IMGS[p.id] ? '<img class="poster-img" alt="" src="' + POSTER_IMGS[p.id] + '">' : "") + '<div class="cass-name">' + p.name + '</div>' + mid + '<div class="cass-price">' + (owned ? "عندك ✅" : p.price + ' <i class="kcoin"></i>') + "</div>" + btn + "</div>";
+  }
+  function buySong(id) {
+    const s = SONG_DEF.find(x => x.id === id);
+    if (!s || !s.avail) return;
+    const own = ownedSongs();
+    if (id === "custom" && own.customBought) { pickSongFile(); return; }
+    if (M().coins() < s.price) return toast2("مش معاك كوين كيرا كفاية");
+    M().coins(M().coins() - s.price);
+    if (id === "custom") { own.customBought = true; own.custom = own.custom || []; setOwnedSongs(own); pickSongFile(); }
+    else { own[id] = true; setOwnedSongs(own); toast2("الكاسيت بقى بتاعك 🎵"); }
+    snd(4);
+    renderMainStore();
+  }
+  function pickSongFile() {
+    const inp = $("fwSongInput");
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const own = ownedSongs();
+      own.custom = own.custom || [];
+      const ci = own.custom.length;
+      await idbPut("song" + ci, f);
+      own.custom.push({ name: f.name.replace(/\.[^.]+$/, "") });
+      setOwnedSongs(own);
+      toast2("الأغنية اتضافت للراديو 🎵");
+      inp.value = "";
+    };
+    inp.click();
+  }
+  function buyPoster(id) {
+    const posters = ownedPosters();
+    if (id === "photo") {
+      if (posters.photo) { pickPhoto(); return; }
+      if (M().coins() < PHOTO_DEF.price) return toast2("مش معاك كوين كيرا كفاية");
+      pickPhoto(); return; /* pay after pick */
+    }
+    const def = POSTER_DEF.find(p => p.id === id);
+    if (!def || posters[id]) return;
+    if (M().coins() < def.price) return toast2("مش معاك كوين كيرا كفاية");
+    M().coins(M().coins() - def.price);
+    posters[id] = true; setOwnedPosters(posters);
+    toast2("الملصق بقى على الحيطة 🖼️");
+    snd(4);
+    renderMainStore();
+  }
+  function pickPhoto() {
+    const inp = $("fwPhotoInput");
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = async () => {
+        const cv = document.createElement("canvas");
+        const sc = Math.min(1, 240 / img.width);
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.82));
+        const posters = ownedPosters();
+        if (!posters.photo) {
+          if (M().coins() < PHOTO_DEF.price) { toast2("مش معاك كوين كيرا كفاية"); return; }
+          M().coins(M().coins() - PHOTO_DEF.price);
+          posters.photo = true; setOwnedPosters(posters);
+        }
+        await idbPut("photo", blob);
+        toast2("صورتك بقت على حيطة المحل 🔥");
+        snd(4);
+        renderMainStore();
+        inp.value = "";
+      };
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click();
+  }
+
+  /* ---------- misc ---------- */
+  function toast2(m) { M().toast(m); }
+  function snd(k) {
+    const s = M().snd; if (!s) return;
+    if (k === 1) s(520, 0.06, "triangle", 0.07);
+    else if (k === 2) s(300, 0.08, "triangle", 0.08);
+    else if (k === 3) s(660, 0.12, "sine", 0.08);
+    else if (k === 4) { s(660, 0.08, "sine", 0.08); s(880, 0.1, "sine", 0.08, 0.08); }
+    else if (k === 5) s(220, 0.25, "triangle", 0.09, 0, 140);
+    else if (k === 6) { s(523, 0.12, "sine", 0.08); s(659, 0.12, "sine", 0.08, 0.12); s(784, 0.2, "sine", 0.08, 0.24); }
+  }
+
+  function open() {
+    const fb = $("fwEvBtn");
+    if (fb) fb.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fixPot(); };
+    renderMenu(); M().show("fwMenu");
+  }
+
+  return { _openShop() { renderShop(); M().show("fwShop"); }, _applyMute() { try { if (G && G.audio) G.audio.muted = localStorage.getItem("mezo_sound") === "0"; } catch (e) {} }, open, renderMainStore, renderMenu, startDay, _state: () => S, _game: () => G, _face: face, _songs: () => SONG_DEF, _events: EVENTS, _startEvent: startEvent, _check: checkMilestones, _checkAch: checkAch, _ach: ACH, _endEvent: endEvent, _fixPot: fixPot, _songUrl: songObjectUrl, _stopSong: stopSong, _buySong: buySong };
+})();
+</script>

@@ -1,0 +1,510 @@
+<script>/* Kira Games - LAN 1v1 (experimental). Pure protocol + host authority. No DOM: node-testable. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./engine.js"));
+  else root.LANNET = factory(root.ENGINE);
+})(typeof self !== "undefined" ? self : this, function (E) {
+  "use strict";
+  const PORT = 7355;
+  const ROUND_SECONDS = 20;  /* مدة دور واحد - المزايدة بتبديل أدوار */
+
+  /* ---------- message shapes (documented in NATIVE_NOTES.md) ----------
+     joiner->host : hello{name} / bid{amount} / skip{} / xo-move{i} / xo-new{} / bye{}
+     host->joiner : lobby{you,oppName} / start{game,mode} / round{...} / bid{who,amount}
+                    tick{left} / sold{who,amount,player} / unsold{player}
+                    match{m,su,sb} / xo-start{you} / xo-move{i,mark} / end{}
+  --------------------------------------------------------------------- */
+
+  /* ---------- host auction controller (authoritative) ---------- */
+  function LanAuctionHost(PLAYERS, nameA, nameB) {
+    const { order, reserve } = E.auctionOrder(PLAYERS);
+    return {
+      PLAYERS, order, reserve, idx: 0, round: 0,
+      A: { name: nameA, budget: E.BUDGET, squad: [] },
+      B: { name: nameB, budget: E.BUDGET, squad: [] },
+      cur: null, unsold: [], reoffer: false,
+      bid: 0, bidder: null, timeLeft: ROUND_SECONDS, over: false, done: false,
+      turn: "A", drawWinner: Math.random() < 0.5 ? "A" : "B",
+      match: null, _lastWhole: -1
+    };
+  }
+
+  function hostRoundMsg(H) {
+    const p = H.cur;
+    return {
+      t: "round", i: H.round, turn: H.turn,
+      player: { n: p.n, r: p.r, pos: p.pos, t: p.t }
+    };
+  }
+
+  function hostFinish(H) {
+    if (H.done) return [];
+    H.done = true;
+    const pl = E.shuffle(H.PLAYERS.slice());
+    const su = E.fillSquad(H.A.squad, pl);
+    const sb = E.fillSquad(H.B.squad, pl);
+    H.A.squad = su; H.B.squad = sb;
+    H.match = E.simMatch(su, sb, { uName: H.A.name, bName: H.B.name });
+    return [{ t: "match", m: H.match, su, sb }];
+  }
+
+  function maxBidForLan(s) { return Math.max(0, s.budget - (E.SQUAD_SIZE - 1 - s.squad.length)); }
+
+  function hostNextRound(H) {
+    const out = [];
+    if (H.A.squad.length >= E.SQUAD_SIZE && H.B.squad.length >= E.SQUAD_SIZE) return hostFinish(H);
+    if (H.idx >= H.order.length) {
+      if (!H.reoffer && H.unsold.length) {
+        H.reoffer = true;
+        H.order = E.shuffle(H.unsold);
+        H.unsold = [];
+        H.idx = 0;
+      } else return hostFinish(H);
+    }
+    H.cur = H.PLAYERS[H.order[H.idx]];
+    H.idx++;
+    H.round++;
+    H.bid = 0; H.bidder = null; H.outA = false; H.outB = false;
+    H.turn = (H.round % 2 === 1) ? H.drawWinner : (H.drawWinner === "A" ? "B" : "A");
+    H.timeLeft = ROUND_SECONDS; H.over = false; H._lastWhole = -1;
+    out.push(hostRoundMsg(H));
+    return out;
+  }
+
+  function sideNeeds(H, side) { return E.needsPos(H[side].squad, H.cur.pos); }
+
+  /* validate + apply a bid intent for side ("A"|"B"); returns msgs to broadcast or null */
+  function hostBid(H, side, amount) {
+    if (H.over || H.done || H["out" + side]) return null;
+    if (side !== H.turn) return null;              /* مفيش مزايدة بره الدور */
+    const s = H[side];
+    amount = Math.floor(+amount);
+    if (!sideNeeds(H, side)) return null;
+    if (amount > maxBidForLan(s)) amount = maxBidForLan(s);
+    if (!(amount > H.bid)) return null;
+    H.bid = amount; H.bidder = side;
+    H.turn = side === "A" ? "B" : "A";
+    H.timeLeft = ROUND_SECONDS; H._lastWhole = -1;
+    return [{ t: "bid", who: side, amount, turn: H.turn }];
+  }
+
+  function hostSkip(H, side) {
+    if (H.over || H.done) return null;
+    if (side !== H.turn) return null;              /* اللي عليه الدور بس اللي يعدّي */
+    H["out" + side] = true;
+    const other = side === "A" ? "B" : "A";
+    if (H.bidder && H.bidder !== side) return hostResolve(H);
+    if (H["out" + other]) return hostResolve(H);
+    H.turn = other;
+    H.timeLeft = ROUND_SECONDS; H._lastWhole = -1;
+    return [{ t: "skip", who: side, turn: H.turn }];
+  }
+
+  /* the side that lost a sold player immediately gets a random hidden player
+     of the same position from the reserve, free */
+  function hostHidden(H, winnerSide) {
+    const other = winnerSide === "A" ? "B" : "A";
+    const r = H.reserve[H.cur.pos];
+    if (!r || !r.length || !E.needsPos(H[other].squad, H.cur.pos)) return null;
+    const hp = H.PLAYERS[r.splice(Math.floor(Math.random() * r.length), 1)[0]];
+    H[other].squad.push(hp);
+    return { t: "hidden", who: other, player: hp };
+  }
+
+  function hostResolve(H) {
+    if (H.over || H.done) return [];
+    H.over = true;
+    const out = [];
+    if (H.bidder) {
+      const w = H[H.bidder];
+      w.budget -= H.bid;
+      w.squad.push(H.cur);
+      out.push({ t: "sold", who: H.bidder, amount: H.bid, player: H.cur });
+      const hm = hostHidden(H, H.bidder);
+      if (hm) out.push(hm);
+    } else if (!H.reoffer) {
+      H.unsold.push(H.order[H.idx - 1]);
+      out.push({ t: "unsold", player: H.cur });
+    } else {
+      /* second time unsold: force-sell for 1M to a side still needing the position */
+      const needers = ["A", "B"].filter(sd => E.needsPos(H[sd].squad, H.cur.pos) && H[sd].budget >= 1);
+      if (needers.length) {
+        const sd = needers.length === 1 ? needers[0] : (H.A.squad.length <= H.B.squad.length ? "A" : "B");
+        H[sd].budget -= 1; H[sd].squad.push(H.cur);
+        out.push({ t: "sold", who: sd, amount: 1, player: H.cur, forced: true });
+        const hm = hostHidden(H, sd);
+        if (hm) out.push(hm);
+      } else {
+        out.push({ t: "unsold", player: H.cur });
+      }
+    }
+    return out;
+  }
+
+  /* advance timer; returns msgs to broadcast (tick once per whole second, resolve at 0) */
+  function hostTick(H, dt) {
+    if (H.over || H.done) return [];
+    H.timeLeft -= dt;
+    const out = [];
+    const whole = Math.ceil(Math.max(0, H.timeLeft));
+    if (whole !== H._lastWhole) { H._lastWhole = whole; out.push({ t: "tick", left: whole }); }
+    if (H.timeLeft <= 0) {
+      H["out" + H.turn] = true;
+      const other = H.turn === "A" ? "B" : "A";
+      out.push({ t: "skip", who: H.turn, turn: other, timeout: true });
+      if ((H.bidder && H.bidder !== H.turn) || H["out" + other]) out.push(...hostResolve(H));
+      else { H.turn = other; H.timeLeft = ROUND_SECONDS; H._lastWhole = -1; }
+    }
+    return out;
+  }
+
+  /* ---------- joiner/self state reconstruction (both sides use this) ----------
+     View model shaped like the single-player A object so app.js renderers work. */
+  function createView(selfName) {
+    return {
+      coach: selfName,
+      user: { name: selfName, budget: E.BUDGET, squad: [] },
+      bot: { name: "...", budget: E.BUDGET, squad: [] },
+      cur: null, round: 0,
+      bid: 0, bidder: null, timeLeft: ROUND_SECONDS, roundSecs: ROUND_SECONDS, turnSecs: ROUND_SECONDS,
+      turn: "user",
+      step: 5, pend: 0, over: false, done: false, userOut: false,
+      match: null
+    };
+  }
+
+  /* apply one host broadcast to the view; selfSide is "A" (host) or "B" (joiner) */
+  function applyMsg(V, msg, selfSide) {
+    const me = selfSide, opp = selfSide === "A" ? "B" : "A";
+    switch (msg.t) {
+      case "lobby":
+        V.bot.name = msg.oppName;
+        break;
+      case "round":
+        V.round = msg.i;
+        V.bid = 0; V.bidder = null; V.over = false; V.pend = 0;
+        V.timeLeft = ROUND_SECONDS;
+        if (msg.turn) V.turn = msg.turn === me ? "user" : "bot";
+        V.cur = { n: msg.player.n, r: msg.player.r, pos: msg.player.pos, t: msg.player.t };
+        break;
+      case "bid":
+        V.bid = msg.amount;
+        V.bidder = msg.who === me ? V.user : V.bot;
+        if (msg.turn) V.turn = msg.turn === me ? "user" : "bot";
+        if (V.timeLeft < 8) V.timeLeft = 8;
+        break;
+      case "tick":
+        V.timeLeft = msg.left;
+        break;
+      case "skip":
+        if (msg.who === me) V.userOut = true; else V.botOut = true;
+        if (msg.turn) V.turn = msg.turn === me ? "user" : "bot";
+        break;
+      case "sold": {
+        const w = msg.who === me ? V.user : V.bot;
+        w.budget -= msg.amount;
+        w.squad.push(msg.player);
+        V.cur = msg.player;
+        V.over = true;
+        break;
+      }
+      case "hidden": {
+        const hw = msg.who === me ? V.user : V.bot;
+        hw.squad.push(msg.player);
+        break;
+      }
+      case "unsold":
+        V.over = true;
+        break;
+      case "match": {
+        V.done = true;
+        /* host simmed from A perspective; flip for B */
+        if (selfSide === "B") {
+          V.user.squad = msg.sb; V.bot.squad = msg.su;
+          V.match = E.flipMatch(msg.m);
+        } else {
+          V.user.squad = msg.su; V.bot.squad = msg.sb;
+          V.match = msg.m;
+        }
+        break;
+      }
+    }
+    return V;
+  }
+
+  /* ---------- مزاد LAN جماعي (2-4 لاعبين) - هوست authoritative ----------
+     نفس رسائل الـ1v1، بس who/side ممكن تكون "A"|"B"|"C"|"D" */
+  const SIDES = ["A", "B", "C", "D"];
+
+  function LanAuctionHostN(PLAYERS, names) {
+    const { order, reserve } = E.auctionOrder(PLAYERS);
+    return {
+      PLAYERS, order, reserve, idx: 0, round: 0,
+      players: names.slice(0, 4).map((n, i) => ({ side: SIDES[i], name: n, budget: E.BUDGET, squad: [], out: false })),
+      cur: null, unsold: [], reoffer: false,
+      bid: 0, bidder: null, timeLeft: ROUND_SECONDS, over: false, done: false,
+      turnIx: 0, drawWinnerIx: Math.floor(Math.random() * Math.min(4, names.length)),
+      _lastWhole: -1
+    };
+  }
+
+  function hNPl(H, side) { return H.players.find(p => p.side === side); }
+  function hNAlive(H) { return H.players.filter(p => !p.out); }
+  function hNNextAliveIx(H, fromIx) {
+    for (let k = 1; k <= H.players.length; k++) {
+      const ix = (fromIx + k) % H.players.length;
+      if (!H.players[ix].out) return ix;
+    }
+    return -1;
+  }
+  function hNTurnMsg(H) { return { turn: H.players[H.turnIx].side }; }
+
+  function hostNNextRound(H) {
+    const out = [];
+    if (H.players.every(p => p.squad.length >= E.SQUAD_SIZE)) return hostNFinish(H);
+    if (H.idx >= H.order.length) {
+      if (!H.reoffer && H.unsold.length) {
+        H.reoffer = true;
+        H.order = E.shuffle(H.unsold);
+        H.unsold = [];
+        H.idx = 0;
+      } else return hostNFinish(H);
+    }
+    H.cur = H.PLAYERS[H.order[H.idx]];
+    H.idx++;
+    H.round++;
+    H.bid = 0; H.bidder = null;
+    H.players.forEach(p => { p.out = false; });
+    H.turnIx = (H.drawWinnerIx + (H.round - 1)) % H.players.length;
+    H.timeLeft = ROUND_SECONDS; H.over = false; H._lastWhole = -1;
+    const m = hostRoundMsg(H);
+    m.turn = H.players[H.turnIx].side;
+    out.push(m);
+    return out;
+  }
+
+  function hostNBid(H, side, amount) {
+    if (H.over || H.done) return null;
+    const pl = hNPl(H, side);
+    if (!pl || pl.out) return null;
+    if (H.players[H.turnIx].side !== side) return null;
+    if (!E.needsPos(pl.squad, H.cur.pos)) return null;
+    amount = Math.floor(+amount);
+    if (amount > maxBidForLan(pl)) amount = maxBidForLan(pl);
+    if (!(amount > H.bid)) return null;
+    H.bid = amount; H.bidder = side;
+    const nIx = hNNextAliveIx(H, H.turnIx);
+    if (nIx >= 0) H.turnIx = nIx;
+    H.timeLeft = ROUND_SECONDS; H._lastWhole = -1;
+    return [{ t: "bid", who: side, amount, turn: H.players[H.turnIx].side }];
+  }
+
+  function hostNSkip(H, side) {
+    if (H.over || H.done) return null;
+    const pl = hNPl(H, side);
+    if (!pl || pl.out) return null;
+    if (H.players[H.turnIx].side !== side) return null;
+    pl.out = true;
+    if (H.bidder && !hNAlive(H).some(p => p.side !== H.bidder)) return hostNResolve(H);
+    if (!hNAlive(H).length) return hostNResolve(H);
+    const nIx = hNNextAliveIx(H, H.turnIx);
+    if (nIx < 0) return hostNResolve(H);
+    H.turnIx = nIx;
+    H.timeLeft = ROUND_SECONDS; H._lastWhole = -1;
+    return [{ t: "skip", who: side, turn: H.players[H.turnIx].side }];
+  }
+
+  function hostNResolve(H) {
+    if (H.over || H.done) return [];
+    H.over = true;
+    const out = [];
+    if (H.bidder) {
+      const w = hNPl(H, H.bidder);
+      w.budget -= H.bid;
+      w.squad.push(H.cur);
+      out.push({ t: "sold", who: H.bidder, amount: H.bid, player: H.cur });
+    } else if (!H.reoffer) {
+      H.unsold.push(H.order[H.idx - 1]);
+      out.push({ t: "unsold", player: H.cur });
+    } else {
+      const needers = H.players.filter(p => E.needsPos(p.squad, H.cur.pos) && p.budget >= 1);
+      if (needers.length) {
+        needers.sort((a, b) => a.squad.length - b.squad.length || H.players.indexOf(a) - H.players.indexOf(b));
+        const w = needers[0];
+        w.budget -= 1; w.squad.push(H.cur);
+        out.push({ t: "sold", who: w.side, amount: 1, player: H.cur, forced: true });
+      } else {
+        out.push({ t: "unsold", player: H.cur });
+      }
+    }
+    return out;
+  }
+
+  function hostNTick(H, dt) {
+    if (H.over || H.done) return [];
+    H.timeLeft -= dt;
+    const out = [];
+    const whole = Math.ceil(Math.max(0, H.timeLeft));
+    if (whole !== H._lastWhole) { H._lastWhole = whole; out.push({ t: "tick", left: whole }); }
+    if (H.timeLeft <= 0) {
+      const side = H.players[H.turnIx].side;
+      const msgs = hostNSkip(H, side);
+      if (msgs) msgs.forEach(m => { m.timeout = true; out.push(m); });
+    }
+    return out;
+  }
+
+  /* النهاية: ملء النواقص + بطولة خروج مغلوب بين كل اللاعبين */
+  function hostNFinish(H) {
+    if (H.done) return [];
+    H.done = true;
+    const pl = E.shuffle(H.PLAYERS.slice());
+    H.players.forEach(p => { p.squad = E.fillSquad(p.squad, pl); });
+    const alive = E.shuffle(H.players.slice());
+    const results = [];
+    let cur = alive;
+    while (cur.length > 1) {
+      const nxt = [];
+      for (let i = 0; i < cur.length; i += 2) {
+        if (i + 1 >= cur.length) { nxt.push(cur[i]); continue; }
+        const m = E.simMatch(cur[i].squad, cur[i + 1].squad, { uName: cur[i].name, bName: cur[i + 1].name });
+        const winner = m.result === "win" ? cur[i] : cur[i + 1];
+        results.push({ a: cur[i].name, b: cur[i + 1].name, gf: m.gu, ga: m.gb, w: winner.name });
+        nxt.push(winner);
+      }
+      cur = nxt;
+    }
+    return [{
+      t: "ko",
+      results,
+      champ: cur[0].name,
+      squads: H.players.map(p => ({ side: p.side, name: p.name, squad: p.squad, budget: p.budget }))
+    }];
+  }
+
+  /* ---------- LAN ديل أور نو ديل (host-authoritative) ----------
+     كل موبايل يبني تشكيلته لوحده، الهوست بيجمع التشكيلات والكروت والخطط،
+     بيحل السرقات، وبيدير بطولة الخروج المغلوب */
+  function LanDndHostN(names) {
+    return {
+      names, need: names.length,   /* اللاعبين البشر (1..4) - الباقي لحد 4 AI */
+      squads: [],                  /* ix -> {slots, cards} */
+      plans: [],                   /* ix -> plan */
+      comps: null,                 /* 4 فرق: {name, squad, coach, cards, human} */
+      bracket: null,               /* {round, teams, rows} - teams فيها _out و owner */
+      done: false
+    };
+  }
+  function dndNAddSquad(H, ix, slots, cards) {
+    H.squads[ix] = { slots, cards };
+    return H.squads.filter(Boolean).length;
+  }
+  function dndNAllSquads(H) { return H.squads.filter(Boolean).length >= H.need; }
+  function dndNAddPlan(H, ix, plan) {
+    H.plans[ix] = plan;
+    return H.plans.filter(Boolean).length;
+  }
+  function dndNAllPlans(H) { return H.plans.filter(Boolean).length >= H.need; }
+
+  /* تنفيذ السرقات والدروع - نفس منطق اللعب المحلي بالظبط، بس pure على arrays */
+  function dndNResolve(comps, humanPlans) {
+    const squads = comps.map(c => c.squad.slice());
+    const names = comps.map(c => c.name);
+    const plans = comps.map((c, ix) => {
+      if (humanPlans[ix]) {
+        const pl = humanPlans[ix];
+        return { shields: (pl.shields || []).slice(), steals: (pl.steals || []).map(st => ({ give: st.give, who: st.who, take: st.take })) };
+      }
+      /* خطة AI: دروع على أقوى لاعبيه، سرقات لأقوى لاعيبة الغير */
+      const mine = c.squad.map((p, i) => ({ p, i })).sort((x, y) => y.p.r - x.p.r);
+      const nSh = (c.cards || []).filter(x => x === "shield").length;
+      const nSt = (c.cards || []).filter(x => x === "steal").length;
+      const shields = mine.slice(0, nSh).map(x => x.i);
+      const weak = c.squad.map((p, i) => ({ p, i })).sort((x, y) => x.p.r - y.p.r);
+      const targets = [];
+      squads.forEach((sq, t) => {
+        if (t === ix) return;
+        sq.forEach((p, i) => targets.push({ p, i, t }));
+      });
+      targets.sort((x, y) => y.p.r - x.p.r);
+      const steals = [];
+      for (let k = 0; k < nSt && k < weak.length && k < targets.length; k++) {
+        steals.push({ give: weak[k].i, who: targets[k].t, take: targets[k].i });
+      }
+      return { shields, steals };
+    });
+    const moves = [];
+    const stolen = new Set();
+    const stealGroups = {};
+    plans.forEach(pl => {
+      pl.steals.forEach(st => {
+        const key = st.who + "|" + st.take;
+        (stealGroups[key] = stealGroups[key] || []).push(st);
+      });
+    });
+    plans.forEach((pl, who) => {
+      pl.steals.forEach(st => {
+        const key = st.who + "|" + st.take;
+        const target = squads[st.who] && squads[st.who][st.take];
+        const given = squads[who] && squads[who][st.give];
+        if (!target || !given) return;
+        const tName = target.n, gName = given.n;
+        if (stealGroups[key].length >= 2) {
+          moves.push({ who, txt: names[who] + " حاول يسرق " + tName + " من " + names[st.who], ok: false, why: "أكتر من سارق على نفس اللاعب - كل السرقات اتلغت" });
+          return;
+        }
+        if (plans[st.who].shields.indexOf(st.take) >= 0) {
+          moves.push({ who, txt: names[who] + " حاول يسرق " + tName + " من " + names[st.who], ok: false, why: "الدرع صدّ السرقة" });
+          return;
+        }
+        if (stolen.has(key) || stolen.has(who + "|" + st.give)) {
+          moves.push({ who, txt: names[who] + " حاول يسرق " + tName + " من " + names[st.who], ok: false, why: "اللاعب اتحرك في سرقة تانية" });
+          return;
+        }
+        squads[st.who][st.take] = given;
+        squads[who][st.give] = target;
+        stolen.add(key); stolen.add(who + "|" + st.give);
+        moves.push({ who, txt: names[who] + " سرق " + tName + " من " + names[st.who] + " ودّى " + gName, ok: true });
+      });
+      pl.shields.forEach(ix => {
+        const p = squads[who][ix];
+        if (p) moves.push({ who, txt: names[who] + " حطّ درع على " + p.n, ok: true, shield: true });
+      });
+    });
+    return { moves, squads };
+  }
+
+  /* ---------- بطولة الخروج المغلوب على الشبكة ----------
+     teams: [{name, squad, coach, owner}] - owner = رقم اللاعب البشري أو -1
+     قاعدة اللعب: الزوج (x,y) - لو x بشري يبقى موبايله اللي يلعب، غير كده لو y بشري يبقى موبايله، غير كده الهوست يسيّم */
+  function dndNPairs(teams) {
+    const alive = teams.map((t, i) => ({ t, i })).filter(x => !x.t._out);
+    const pairs = [];
+    for (let i = 0; i + 1 < alive.length; i += 2) pairs.push([alive[i].i, alive[i + 1].i]);
+    return pairs;
+  }
+  function dndNPairOwner(x, y) {
+    if (x.owner >= 0) return x.owner;
+    if (y.owner >= 0) return y.owner;
+    return -1;
+  }
+  function dndNAlive(teams) { return teams.filter(t => !t._out); }
+
+  /* XO LAN validation (host checks, both sides apply) */
+  /* XO LAN validation (host checks, both sides apply) */
+  function xoApplyMove(board, i, mark, expectedTurn) {
+    if (i < 0 || i > 8 || board[i] || mark !== expectedTurn) return null;
+    const b = board.slice();
+    b[i] = mark;
+    return b;
+  }
+
+  return {
+    PORT, ROUND_SECONDS,
+    LanAuctionHost, hostNextRound, hostBid, hostSkip, hostResolve, hostTick, hostFinish,
+    createView, applyMsg, xoApplyMove,
+    SIDES, LanAuctionHostN, hostNNextRound, hostNBid, hostNSkip, hostNResolve, hostNTick, hostNFinish,
+    LanDndHostN, dndNAddSquad, dndNAllSquads, dndNAddPlan, dndNAllPlans, dndNResolve,
+    dndNPairs, dndNPairOwner, dndNAlive
+  };
+});
+</script>

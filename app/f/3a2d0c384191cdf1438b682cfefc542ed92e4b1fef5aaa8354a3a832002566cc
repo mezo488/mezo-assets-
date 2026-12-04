@@ -1,0 +1,294 @@
+<script>/* =====================================================================
+   بلوكات كيرا - block puzzle inside Kira Games
+   8x10 grid, drag 3 pieces, clear full rows/columns. Combo streaks.
+   500 points = 1 app coin, cap 20 coins/day.
+   ===================================================================== */
+window.BLOCKS = (() => {
+  const $ = id => document.getElementById(id);
+  const M = () => window.MEZO; /* bridge: show, toast, snd, coins */
+
+  /* ---------- persistent state ---------- */
+  const DEF = { best: 0, coinDay: "", coinsToday: 0, runs: 0, sound: true };
+  let S;
+  try { S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem("mezo_blocks") || "{}")); }
+  catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+  const save = () => localStorage.setItem("mezo_blocks", JSON.stringify(S));
+  const today = () => new Date().toISOString().slice(0, 10);
+  const DAILY_CAP = 20;
+
+  /* ---------- sounds ---------- */
+  function snd(k) {
+    if (S && S.sound === false) return;
+    const s = M().snd; if (!s) return;
+    if (k === "place") s(440, 0.05, "triangle", 0.07);
+    else if (k === "clear") { s(660, 0.09, "sine", 0.09); s(880, 0.12, "sine", 0.09, 0.07); }
+    else if (k === "combo") { s(660, 0.08, "sine", 0.09); s(880, 0.08, "sine", 0.09, 0.08); s(1175, 0.14, "sine", 0.09, 0.16); }
+    else if (k === "coin") { s(988, 0.07, "triangle", 0.08); s(1319, 0.12, "triangle", 0.08, 0.07); }
+    else if (k === "over") { s(330, 0.2, "triangle", 0.09); s(220, 0.3, "triangle", 0.09, 0.18); }
+    else if (k === "pick") s(520, 0.04, "sine", 0.04);
+  }
+
+  /* ---------- بانر الكلام: كلمات من عندنا، بتتغير مع اللعب ---------- */
+  const WORDS = ["يلا بينا!", "تمام كده!", "كمّل!", "قرّب خلاص!", "نار! 🔥", "شغل نضيف!"];
+  let wordIx = 0;
+  function banner(word) {
+    const el = $("blkBanner"); if (!el) return;
+    const t = word || WORDS[wordIx++ % WORDS.length];
+    el.textContent = t;
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  }
+
+  /* ---------- pieces ---------- */
+  /* each shape: array of [r,c] cells + color */
+  const COLORS = ["#ff5f6d", "#ffb84d", "#ffe14d", "#5ddb6d", "#4dc9ff", "#7d6bff", "#ff6bd6"];
+  const SHAPES = [
+    [[0, 0]],                                          // 1
+    [[0, 0], [0, 1]],                                  // 2h
+    [[0, 0], [1, 0]],                                  // 2v
+    [[0, 0], [0, 1], [0, 2]],                          // 3h
+    [[0, 0], [1, 0], [2, 0]],                          // 3v
+    [[0, 0], [0, 1], [0, 2], [0, 3]],                  // 4h
+    [[0, 0], [1, 0], [2, 0], [3, 0]],                  // 4v
+    [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]],          // 5h
+    [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]],          // 5v
+    [[0, 0], [0, 1], [1, 0], [1, 1]],                  // sq2
+    [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], // sq3
+    [[0, 0], [1, 0], [1, 1]],                          // corner small
+    [[0, 0], [0, 1], [1, 0]],                          // corner small 2
+    [[0, 0], [1, 0], [2, 0], [2, 1]],                  // L
+    [[0, 1], [1, 1], [2, 1], [2, 0]],                  // L mirror
+    [[0, 0], [0, 1], [0, 2], [1, 1]],                  // T
+    [[0, 1], [1, 0], [1, 1], [1, 2]],                  // T up
+    [[0, 0], [0, 1], [1, 1], [1, 2]],                  // Z
+    [[0, 1], [0, 2], [1, 0], [1, 1]],                  // Z mirror
+    [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]],          // plus
+    [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]],          // L big
+    [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]],          // L big mirror
+  ];
+
+  /* ---------- game state ---------- */
+  const COLS = 8, ROWS = 10;
+  let G = null; /* { grid[8][8] color|null, tray[3] piece|null, score, streak, over, coinsRun, awarded } */
+  const newPiece = () => {
+    const sh = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    return { cells: sh, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  };
+  function newGame() {
+    G = { grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)), tray: [newPiece(), newPiece(), newPiece()], score: 0, streak: 0, over: false, coinsRun: 0, awarded: 0 };
+    renderAll();
+  }
+
+  const fits = (cells, r0, c0) => cells.every(([r, c]) => {
+    const rr = r0 + r, cc = c0 + c;
+    return rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && !G.grid[rr][cc];
+  });
+  const anyFit = cells => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (fits(cells, r, c)) return true; return false; };
+
+  function place(ti, r0, c0) {
+    const p = G.tray[ti]; if (!p || !fits(p.cells, r0, c0)) return false;
+    p.cells.forEach(([r, c]) => { G.grid[r0 + r][c0 + c] = p.color; });
+    G.score += p.cells.length;
+    if (Math.random() < 0.35) banner();
+    G.tray[ti] = null;
+    snd("place");
+    const cleared = sweep();
+    if (cleared === 0) G.streak = 0;
+    if (G.tray.every(t => !t)) G.tray = [newPiece(), newPiece(), newPiece()];
+    awardCoins();
+    /* game-over check must wait for the sweep animation to empty the cells */
+    setTimeout(() => {
+      if (G.over) return;
+      if (!G.tray.some(t => t && anyFit(t.cells))) gameOver();
+      else renderAll();
+    }, cleared ? 260 : 0);
+    renderAll();
+    return true;
+  }
+
+  function sweep() {
+    const rows = [], cols = [];
+    for (let r = 0; r < ROWS; r++) if (G.grid[r].every(x => x)) rows.push(r);
+    for (let c = 0; c < COLS; c++) if (G.grid.every(row => row[c])) cols.push(c);
+    const lines = rows.length + cols.length;
+    if (!lines) return 0;
+    const cells = new Set();
+    rows.forEach(r => { for (let c = 0; c < COLS; c++) cells.add(r * COLS + c); });
+    cols.forEach(c => { for (let r = 0; r < ROWS; r++) cells.add(r * COLS + c); });
+    G.streak += 1;
+    const mult = Math.min(G.streak, 5);
+    G.score += cells.size * 10 * mult + (lines - 1) * 40;
+    /* clear animation then empty */
+    cells.forEach(i => {
+      const el = $("blkGrid").children[i];
+      if (el) el.classList.add("blk-pop");
+    });
+    const gd = $("blkGrid");
+    if (gd) {
+      gd.classList.remove("flash"); void gd.offsetWidth; gd.classList.add("flash");
+      if (lines >= 2) { gd.classList.remove("shake"); void gd.offsetWidth; gd.classList.add("shake"); }
+    }
+    snd(G.streak > 1 ? "combo" : "clear");
+    banner(lines >= 2 ? "نار! 🔥" : "تمام كده!");
+    setTimeout(() => {
+      cells.forEach(i => { G.grid[(i / COLS) | 0][i % COLS] = null; });
+      renderAll();
+    }, 240);
+    return cells.size;
+  }
+
+  function awardCoins() {
+    if (S.coinDay !== today()) { S.coinDay = today(); S.coinsToday = 0; }
+    const due = Math.floor(G.score / 500) - G.awarded;
+    if (due <= 0) return;
+    if (S.coinsToday >= DAILY_CAP) return;
+    const give = Math.min(due, DAILY_CAP - S.coinsToday);
+    G.awarded += give; G.coinsRun += give; S.coinsToday += give;
+    M().coins(M().coins() + give);
+    save();
+    snd("coin");
+    M().toast("+" + give + " كوين كيرا 🪙");
+  }
+
+  function gameOver() {
+    G.over = true;
+    const isBest = G.score > S.best;
+    if (isBest) { S.best = G.score; }
+    S.runs += 1; save();
+    snd("over");
+    $("blkOverScore").textContent = G.score;
+    $("blkOverBest").textContent = S.best;
+    $("blkOverCoins").textContent = G.coinsRun;
+    $("blkOverNew").style.display = isBest && G.score > 0 ? "" : "none";
+    $("blkOver").style.display = "flex";
+    renderAll();
+  }
+
+  /* ---------- rendering ---------- */
+  const CELL = 34, PITCH = 38, PAD = 8;
+  function renderGrid() {
+    const g = $("blkGrid");
+    if (g.children.length !== ROWS * COLS) {
+      g.innerHTML = "";
+      for (let i = 0; i < ROWS * COLS; i++) { const d = document.createElement("div"); d.className = "blk-cell"; g.appendChild(d); }
+    }
+    for (let i = 0; i < ROWS * COLS; i++) {
+      const el = g.children[i], col = G.grid[(i / COLS) | 0][i % COLS];
+      el.classList.toggle("on", !!col);
+      el.style.background = col || "";
+    }
+    const sc = $("blkScore");
+    const txt = String(G.score) + (G.streak >= 2 ? " ×" + Math.min(G.streak, 5) : "");
+    if (sc.textContent !== txt) { sc.textContent = txt; sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
+    else sc.textContent = txt;
+    $("blkBest").textContent = S.best;
+    const cc = $("blkCoins"); if (cc) cc.textContent = M().coins();
+  }
+  function pieceEl(p, cellPx, cls) {
+    const maxR = Math.max(...p.cells.map(c => c[0])) + 1, maxC = Math.max(...p.cells.map(c => c[1])) + 1;
+    const el = document.createElement("div");
+    el.className = cls || "blk-piece";
+    el.style.width = maxC * cellPx + "px"; el.style.height = maxR * cellPx + "px";
+    p.cells.forEach(([r, c]) => {
+      const b = document.createElement("div");
+      b.className = "blk-b";
+      b.style.cssText = "left:" + c * cellPx + "px;top:" + r * cellPx + "px;width:" + (cellPx - 3) + "px;height:" + (cellPx - 3) + "px;background:" + p.color;
+      el.appendChild(b);
+    });
+    return el;
+  }
+  function renderTray() {
+    const t = $("blkTray");
+    t.innerHTML = "";
+    G.tray.forEach((p, i) => {
+      const slot = document.createElement("div");
+      slot.className = "blk-slot" + (p ? "" : " empty");
+      if (p) {
+        const pe = pieceEl(p, 20);
+        pe.dataset.slot = i;
+        if (!anyFit(p.cells)) pe.classList.add("dead");
+        slot.appendChild(pe);
+      }
+      t.appendChild(slot);
+    });
+  }
+  function renderAll() { renderGrid(); renderTray(); }
+
+  /* ---------- drag & drop ---------- */
+  let drag = null; /* { ti, ghost, dx, dy } */
+  function gridPos(x, y, p) {
+    const r = $("blkGrid").getBoundingClientRect();
+    const c0 = Math.round((x - r.left - drag.dx - PAD) / PITCH), r0 = Math.round((y - r.top - drag.dy - PAD) / PITCH);
+    return { r0, c0 };
+  }
+  function clearHints() {
+    Array.from($("blkGrid").children).forEach(el => el.classList.remove("hint", "hintline"));
+  }
+  function showHint(p, r0, c0) {
+    clearHints();
+    if (!fits(p.cells, r0, c0)) return;
+    /* would-be completed lines */
+    const test = G.grid.map(row => row.slice());
+    p.cells.forEach(([r, c]) => { test[r0 + r][c0 + c] = 1; });
+    for (let r = 0; r < ROWS; r++) if (test[r].every(x => x)) for (let c = 0; c < COLS; c++) $("blkGrid").children[r * COLS + c].classList.add("hintline");
+    for (let c = 0; c < COLS; c++) if (test.every(row => row[c])) for (let r = 0; r < ROWS; r++) $("blkGrid").children[r * COLS + c].classList.add("hintline");
+    p.cells.forEach(([r, c]) => $("blkGrid").children[(r0 + r) * COLS + c0 + c].classList.add("hint"));
+  }
+  function onDown(e) {
+    const pe = e.target.closest(".blk-piece"); if (!pe || !G || G.over) return;
+    const ti = +pe.dataset.slot, p = G.tray[ti];
+    if (!p || !anyFit(p.cells)) return;
+    snd("pick");
+    const ghost = pieceEl(p, CELL, "blk-piece blk-ghost");
+    document.body.appendChild(ghost);
+    const w = ghost.offsetWidth, h = ghost.offsetHeight;
+    /* hold the piece by its center, lifted above the finger */
+    drag = { ti, ghost, p, dx: w / 2, dy: h + 56 };
+    moveGhost(e);
+    e.preventDefault();
+  }
+  function moveGhost(e) {
+    if (!drag) return;
+    const x = e.clientX, y = e.clientY;
+    drag.ghost.style.left = (x - drag.dx) + "px";
+    drag.ghost.style.top = (y - drag.dy) + "px";
+    const { r0, c0 } = gridPos(x, y, drag.p);
+    showHint(drag.p, r0, c0);
+  }
+  function onMove(e) { if (drag) { moveGhost(e); e.preventDefault(); } }
+  function onUp(e) {
+    if (!drag) return;
+    const { r0, c0 } = gridPos(e.clientX, e.clientY, drag.p);
+    const ti = drag.ti, p = drag.p;
+    drag.ghost.remove(); drag = null; clearHints();
+    if (fits(p.cells, r0, c0)) place(ti, r0, c0);
+    else renderTray();
+  }
+
+  /* ---------- wiring ---------- */
+  let wired = false;
+  function open() {
+    if (!wired) {
+      wired = true;
+      $("blkTray").addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onMove, { passive: false });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", () => { if (drag) { drag.ghost.remove(); drag = null; clearHints(); } });
+      $("blkAgain").onclick = () => { $("blkOver").style.display = "none"; newGame(); };
+      const gear = $("blkGear"), panel = $("blkSet");
+      if (gear && panel) {
+        gear.onclick = () => { panel.style.display = panel.style.display === "flex" ? "none" : "flex"; };
+        $("blkSetClose").onclick = () => { panel.style.display = "none"; };
+        $("blkSetSound").onclick = () => { S.sound = S.sound === false; save(); $("blkSetSound").textContent = S.sound === false ? "الصوت: مقفول" : "الصوت: شغال"; };
+        $("blkSetSound").textContent = S.sound === false ? "الصوت: مقفول" : "الصوت: شغال";
+        $("blkSetNew").onclick = () => { panel.style.display = "none"; newGame(); };
+      }
+      $("blkBack").onclick = () => { $("blkOver").style.display = "none"; M().show("games"); };
+    }
+    M().show("blocks");
+    banner("يلا بينا!");
+    newGame();
+  }
+
+  return { open, _state: () => S, _game: () => G, _place: place, _render: renderAll, _newPiece: newPiece, _anyFit: anyFit, _fits: fits };
+})();
+</script>

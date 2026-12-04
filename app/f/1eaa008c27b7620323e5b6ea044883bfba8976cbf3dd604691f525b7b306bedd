@@ -1,0 +1,230 @@
+<script>/* =====================================================================
+   كونكت فور - Connect Four داخل كيرا جيمز
+   ضد كيرا (AI) أو ضد صاحب على نفس الموبايل. كسب ضد كيرا = 10 كوين كيرا.
+   ===================================================================== */
+window.CONNECT = (() => {
+  const $ = id => document.getElementById(id);
+  const M = () => window.MEZO; /* bridge: show, toast, snd, coins */
+  const ROWS = 6, COLS = 7;
+
+  /* ---------- persistent score ---------- */
+  const DEF = { wins: 0, losses: 0, draws: 0, pvp1: 0, pvp2: 0 };
+  let S;
+  try { S = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem("mezo_connect") || "{}")); }
+  catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+  const save = () => localStorage.setItem("mezo_connect", JSON.stringify(S));
+
+  let G = null, wired = false;
+
+  /* ---------- core rules ---------- */
+  const other = p => (p === 1 ? 2 : 1);
+  function dropRow(b, col) { for (let r = ROWS - 1; r >= 0; r--) if (!b[r][col]) return r; return -1; }
+  function winAt(b, r, c, p) {
+    const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (const [dr, dc] of dirs) {
+      const cells = [[r, c]];
+      for (const s of [1, -1]) {
+        let rr = r + dr * s, cc = c + dc * s;
+        while (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && b[rr][cc] === p) { cells.push([rr, cc]); rr += dr * s; cc += dc * s; }
+      }
+      if (cells.length >= 4) return cells;
+    }
+    return null;
+  }
+  function boardFull(b) { return b[0].every(x => x); }
+
+  /* ---------- AI (negamax + alpha-beta) ---------- */
+  const COL_ORDER = [3, 2, 4, 1, 5, 0, 6];
+  function evalWindow(a, b2, c, d, me) {
+    const w = [a, b2, c, d], o = other(me);
+    const m = w.filter(x => x === me).length, t = w.filter(x => x === o).length, e = w.filter(x => !x).length;
+    if (m === 4) return 100000;
+    if (m === 3 && e === 1) return 60;
+    if (m === 2 && e === 2) return 8;
+    if (t === 3 && e === 1) return -90;
+    if (t === 2 && e === 2) return -7;
+    return 0;
+  }
+  function scoreBoard(b, me) {
+    let s = 0;
+    for (let r = 0; r < ROWS; r++) if (b[r][3] === me) s += 6;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c <= COLS - 4; c++) s += evalWindow(b[r][c], b[r][c + 1], b[r][c + 2], b[r][c + 3], me);
+    for (let c = 0; c < COLS; c++) for (let r = 0; r <= ROWS - 4; r++) s += evalWindow(b[r][c], b[r + 1][c], b[r + 2][c], b[r + 3][c], me);
+    for (let r = 0; r <= ROWS - 4; r++) for (let c = 0; c <= COLS - 4; c++) s += evalWindow(b[r][c], b[r + 1][c + 1], b[r + 2][c + 2], b[r + 3][c + 3], me);
+    for (let r = 0; r <= ROWS - 4; r++) for (let c = 3; c < COLS; c++) s += evalWindow(b[r][c], b[r + 1][c - 1], b[r + 2][c - 2], b[r + 3][c - 3], me);
+    return s;
+  }
+  function winnerScan(b) {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (b[r][c] && winAt(b, r, c, b[r][c])) return b[r][c];
+    return boardFull(b) ? -1 : 0;
+  }
+  function search(b, depth, alpha, beta, me, toMove) {
+    const w = winnerScan(b);
+    if (w === me) return 1000000 + depth * 100;
+    if (w === other(me)) return -(1000000 + depth * 100);
+    if (w === -1) return 0;
+    if (depth === 0) return scoreBoard(b, me);
+    let best = toMove === me ? -Infinity : Infinity;
+    for (const col of COL_ORDER) {
+      const r = dropRow(b, col); if (r < 0) continue;
+      b[r][col] = toMove;
+      const v = search(b, depth - 1, alpha, beta, me, other(toMove));
+      b[r][col] = 0;
+      if (toMove === me) { if (v > best) best = v; if (best > alpha) alpha = best; }
+      else { if (v < best) best = v; if (best < beta) beta = best; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function bestMove(b, me, depth) {
+    let bestV = -Infinity, bestC = 3;
+    for (const col of COL_ORDER) {
+      const r = dropRow(b, col); if (r < 0) continue;
+      b[r][col] = me;
+      const v = search(b, depth - 1, -Infinity, Infinity, me, other(me));
+      b[r][col] = 0;
+      if (v > bestV) { bestV = v; bestC = col; }
+    }
+    return bestC;
+  }
+  function aiPlay() {
+    if (!G || G.over) return;
+    G.turn = 2;
+    const col = bestMove(G.board, 2, 5);
+    drop(col, true);
+  }
+
+  /* ---------- أسماء الأطراف: إنت/الكمبيوتر أو اسمين PvP (مفيش شخصيات) ---------- */
+  const charName = (p) => {
+    if (G && G.mode === "pvp") { const n = pvpNames(); return p === 1 ? n.a : n.b; }
+    return p === 1 ? "إنت" : "الكمبيوتر";
+  };
+  /* أسماء لاعبين PvP: بتتسأل قبل الجولة، والفاضي بياخد اسم افتراضي */
+  const cnEsc = t => String(t).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const pvpNames = () => {
+    let n = {}; try { n = JSON.parse(localStorage.getItem("mezo_cn_names") || "{}"); } catch (e) {}
+    return { a: (n.a || "").trim() || "اللاعب 1", b: (n.b || "").trim() || "اللاعب 2" };
+  };
+  function openNames() {
+    let box = $("cnNames");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "cnNames";
+      box.style.cssText = "display:none;flex-direction:column;align-items:center;gap:10px;margin:6px 0 12px;padding:14px 12px;border:1.5px solid #b8932c;border-radius:16px;background:rgba(184,147,44,.08);width:100%";
+      box.innerHTML =
+        '<div style="font-family:\'Changa\';font-weight:700;font-size:16px">اسم كل لاعب</div>' +
+        '<input id="cnNameA" maxlength="14" placeholder="اللاعب 1 (الدهبي 🪙)" style="width:100%;padding:11px;border-radius:10px;border:1.5px solid #b8932c;font-size:15px;text-align:center">' +
+        '<input id="cnNameB" maxlength="14" placeholder="اللاعب 2 (الغامق 🖤)" style="width:100%;padding:11px;border-radius:10px;border:1.5px solid #8a8a8a;font-size:15px;text-align:center">' +
+        '<button class="mbtn play" id="cnNamesGo" style="margin:4px 0 0">ابدأ اللعب</button>' +
+        '<div style="font-size:11.5px;opacity:.85">سيبهم فاضيين لو مش عايز تكتب - هنسميهم اللاعب 1 واللاعب 2</div>';
+      $("cnPick").parentNode.insertBefore(box, $("cnPick"));
+      $("cnNamesGo").onclick = () => {
+        localStorage.setItem("mezo_cn_names", JSON.stringify({ a: $("cnNameA").value, b: $("cnNameB").value }));
+        box.style.display = "none";
+        newGame("pvp");
+      };
+    }
+    let n = {}; try { n = JSON.parse(localStorage.getItem("mezo_cn_names") || "{}"); } catch (e) {}
+    $("cnNameA").value = n.a || ""; $("cnNameB").value = n.b || "";
+    $("cnMenu").style.display = "none"; $("cnGame").style.display = "none";
+    box.style.display = "flex";
+  }
+  /* اختيار الشخصية اتشال: ضد الكمبيوتر بتبدأ إنت على طول */
+  function openPick() { newGame("ai"); }
+
+  /* ---------- UI ---------- */
+  function renderCell(r, c, fall) {
+    const el = $("cnCell" + r + "_" + c);
+    if (!el) return;
+    const f = G.board[r][c];
+    el.className = "cn-cell" + (f ? " p" + f : "") + (fall ? " fall" : "");
+    el.innerHTML = "";
+  }
+  function renderBoard() {
+    let h = "";
+    for (let r = 0; r < ROWS; r++) { for (let c = 0; c < COLS; c++) h += '<div class="cn-cell" id="cnCell' + r + "_" + c + '" data-col="' + c + '"></div>'; }
+    $("cnBoard").innerHTML = h;
+    $("cnBoard").querySelectorAll(".cn-cell").forEach(el => el.onclick = () => {
+      if (!G || G.over) return;
+      if (G.mode === "ai" && G.turn !== 1) return;
+      drop(+el.getAttribute("data-col"), false);
+    });
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) renderCell(r, c, false);
+  }
+  function renderStatus() {
+    const el = $("cnStatus");
+    if (G.over) return; /* onOver كتبها */
+    el.innerHTML = G.mode === "ai"
+      ? (G.turn === 1 ? "دورك 👑" : "💀 الكمبيوتر بيفكر...")
+      : (G.turn === 1 ? "دور <b style='color:var(--gold)'>" + cnEsc(pvpNames().a) + "</b> 🪙" : "دور <b style='color:#ff7b7b'>" + cnEsc(pvpNames().b) + "</b> 🖤");
+  }
+  function renderScore() {
+    $("cnScore").innerHTML = "إنت 👑 <b>" + S.wins + "</b> - الكمبيوتر 💀 <b>" + S.losses + "</b>" +
+      (S.draws ? " - تعادل " + S.draws : "") +
+      (S.pvp1 + S.pvp2 ? " | مع صاحبك: " + S.pvp1 + "×" + S.pvp2 : "");
+  }
+  function onOver() {
+    const el = $("cnStatus");
+    if (G.winner === 0) { el.innerHTML = "تعادل! حد متكبرش 🤝"; S.draws++; M().snd(330, 0.2, "sine", 0.06); }
+    else if (G.mode === "ai") {
+      if (G.winner === 1) {
+        el.innerHTML = "👑 كسبت! +10 كوين كيرا";
+        S.wins++; M().coins(M().coins() + 10);
+        [523, 659, 784, 1046].forEach((f, i) => M().snd(f, 0.12, "sine", 0.08, i * 0.12));
+      } else {
+        el.innerHTML = "💀 الكمبيوتر كسب... جولة تانية؟";
+        S.losses++; M().snd(220, 0.25, "triangle", 0.09); M().snd(160, 0.3, "triangle", 0.09, 0.2);
+      }
+    } else {
+      el.innerHTML = "🏆 " + cnEsc(G.winner === 1 ? pvpNames().a : pvpNames().b) + " كسب!";
+      if (G.winner === 1) S.pvp1++; else S.pvp2++;
+      [440, 554, 659].forEach((f, i) => M().snd(f, 0.12, "sine", 0.07, i * 0.1));
+    }
+    save(); renderScore();
+  }
+
+  function drop(col, fromAi) {
+    if (!G || G.over) return false;
+    const r = dropRow(G.board, col);
+    if (r < 0) { if (!fromAi) M().toast("العمود ده مليان 😅"); return false; }
+    const p = G.turn;
+    G.board[r][col] = p;
+    M().snd(180 + col * 20, 0.08, "sine", 0.06);
+    renderCell(r, col, true);
+    const win = winAt(G.board, r, col, p);
+    if (win) {
+      G.over = true; G.winner = p;
+      win.forEach(([rr, cc]) => { const el = $("cnCell" + rr + "_" + cc); if (el) el.classList.add("win"); });
+      onOver();
+    } else if (boardFull(G.board)) { G.over = true; G.winner = 0; onOver(); }
+    else G.turn = other(p);
+    renderStatus();
+    if (!G.over && G.mode === "ai" && G.turn === 2 && !fromAi) setTimeout(aiPlay, 450);
+    return true;
+  }
+
+  function newGame(mode) {
+    G = { board: Array.from({ length: ROWS }, () => Array(COLS).fill(0)), mode, turn: 1, over: false, winner: null };
+    $("cnMenu").style.display = "none";
+    $("cnGame").style.display = "block";
+    renderBoard(); renderStatus();
+  }
+
+  function open() {
+    if (!wired) {
+      wired = true;
+      $("cnGoAi").onclick = () => { M().snd(440, 0.06, "sine", 0.05); openPick(); };
+      $("cnGoPvp").onclick = () => { M().snd(440, 0.06, "sine", 0.05); openNames(); };
+      $("cnAgain").onclick = () => newGame(G ? G.mode : "ai");
+      $("cnExit").onclick = () => { $("cnGame").style.display = "none"; $("cnMenu").style.display = "block"; const _pk = $("cnPick"); if (_pk) _pk.style.display = "none"; const _nm = $("cnNames"); if (_nm) _nm.style.display = "none"; renderScore(); };
+    }
+    renderScore();
+    $("cnGame").style.display = "none"; $("cnMenu").style.display = "block";
+    const _pk = $("cnPick"); if (_pk) _pk.style.display = "none";
+    const _nm = $("cnNames"); if (_nm) _nm.style.display = "none";
+    M().show("connect");
+  }
+
+  return { open, _openPick: openPick, _openNames: openNames, _newGame: newGame, _drop: drop, _aiNow: aiPlay, _board: () => G.board, _game: () => G, _score: () => S };
+})();
+</script>

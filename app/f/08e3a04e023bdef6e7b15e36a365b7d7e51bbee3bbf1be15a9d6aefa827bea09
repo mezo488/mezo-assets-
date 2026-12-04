@@ -1,0 +1,738 @@
+
+</head>
+<body>
+<div id="updBar" class="upd-bar" style="display:none"></div>
+<div class="wn-ovl" id="whatsNew" style="display:none">
+  <div class="wn-box">
+    <div class="wn-pill">🚀 فيه تحديث · إنت كبير</div>
+    <div class="wn-title">إيه الجديد</div>
+    <ul class="wn-list" id="wnList"></ul>
+    <button class="wn-ok" id="wnOk">تمام</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen namescr" id="name">
+  <div class="title" style="margin-top:90px">كيرا جيمز</div>
+  <div class="latin">KIRA GAMES</div>
+  <div class="hint" style="margin-top:6px">من تطوير كيرا</div>
+  <div class="hint" style="margin-top:44px;font-size:16px">أول مرة هنا؟ قولنا اسمك يا بطل 👑</div>
+  <input id="nameInput" maxlength="14" placeholder="اكتب اسمك">
+  <button class="btn gold" id="nameGo" style="max-width:300px;margin-top:14px">ابدأ الرحلة</button>
+</div>
+
+<div class="screen" id="home">
+  <div class="topbar">
+    <button class="iconbtn" id="bell" aria-label="إشعارات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>
+      <span class="reddot" id="bellDot"></span>
+    </button>
+    <button class="toggle" id="themeToggle">
+      <svg id="icoSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg id="icoMoon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.8 6.8 0 0 0 20 13.5z"/></svg>
+      <span id="themeLbl">ليلي</span>
+    </button>
+    <button class="toggle sndtog" id="soundHome" aria-label="الصوت">🔊</button>
+    <div class="spacer"></div>
+    <div class="coinchip">
+      <img class="coinchip-img" alt="" src="mzbin:f3106a1c9fa90153b2451b038ffa58dd1ed03bc6b537394ccc1cb82fdcedb85a">
+      <span id="coinCount">0</span>
+    </div>
+  </div>
+  <svg class="hero-emblem" viewBox="0 0 200 150" aria-hidden="true">
+    <defs>
+      <radialGradient id="heG" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2b3a78"/><stop offset="1" stop-color="#0d1330"/></radialGradient>
+      <linearGradient id="heGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient>
+    </defs>
+    <circle cx="100" cy="82" r="62" fill="rgba(212,175,55,.16)"/>
+    <circle cx="100" cy="82" r="54" fill="url(#heG)" stroke="url(#heGold)" stroke-width="4"/>
+    <circle cx="100" cy="82" r="46" fill="none" stroke="rgba(240,199,94,.35)" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <path d="M62 24l14 20 24-30 24 30 14-20-6 34H68z" fill="url(#heGold)" stroke="#6b4f10" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="62" cy="22" r="4" fill="#fff1b8"/><circle cx="100" cy="11" r="4.5" fill="#fff1b8"/><circle cx="138" cy="22" r="4" fill="#fff1b8"/>
+    <path d="M62 86c0-12 8-20 18-20h40c10 0 18 8 18 20 0 14-6 24-14 24-6 0-8-8-14-8H90c-6 0-8 8-14 8-8 0-14-10-14-24z" fill="url(#heGold)" stroke="#6b4f10" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M80 80v12M74 86h12" stroke="#14213d" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="121" cy="82" r="4.2" fill="#14213d"/><circle cx="131" cy="90" r="4.2" fill="#14213d"/>
+    <path d="M70 70c8-4 20-5 30-5" stroke="rgba(255,255,255,.7)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="title">كيرا جيمز</div>
+  <div class="latin">KIRA GAMES</div>
+  <div class="hint" style="margin-top:4px">من تطوير كيرا</div>
+  <div class="bigbtn-col">
+    <button class="btn gold" id="playNow">العب الآن</button>
+    <button class="btn" id="goStore">المتجر<span class="dm"></span></button>
+    <button class="btn" id="goDev">عن المطور<span class="dm"></span></button>
+  </div>
+</div>
+<div class="screen" id="cup">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">كأس كيرا</h2>
+  <div id="cupBody" style="width:100%;padding:0 14px 20px"></div>
+</div>
+
+<div class="screen" id="cupEnd">
+  <div id="cupEndBody" style="width:100%;padding:24px 14px 20px"></div>
+</div>
+
+<div class="screen" id="dnd">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">انت وحظك</h2>
+  <div id="dndBody" style="width:100%;padding:0 14px 20px"></div>
+</div>
+
+<!-- GAMES -->
+<div class="screen" id="games">
+  <button class="back" data-back="home">‹ رجوع</button>
+  <h2 class="scr">الألعاب</h2>
+  <div class="gametile" id="gameAuction">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icABg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icAG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icABg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icAG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><rect x="14" y="34" width="30" height="42" rx="5" fill="#171d3d" stroke="url(#icAG)" stroke-width="2.4"/><circle cx="29" cy="49" r="7" fill="url(#icAG)"/><path d="M20 66 h18 M20 71 h12" stroke="url(#icAG)" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-32 66 40)"><rect x="50" y="26" width="34" height="17" rx="4.5" fill="url(#icAG)" stroke="#6b4f10" stroke-width="1.6"/><rect x="64" y="43" width="7" height="30" rx="3.5" fill="#b88a2a" stroke="#6b4f10" stroke-width="1.4"/></g><rect x="48" y="76" width="40" height="6" rx="3" fill="url(#icAG)"/><path d="M74 14 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z" fill="#f4e9c8" opacity=".9"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">مزاد الأساطير</div><div class="gt-d">زايد على نجوم الكورة وكوّن تشكيلتك</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile" id="gameCup">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icCBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icCG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icCBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icCG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><path d="M30 30 C22 31 20 44 30 51" fill="none" stroke="url(#icCG)" stroke-width="5" stroke-linecap="round"/><path d="M70 30 C78 31 80 44 70 51" fill="none" stroke="url(#icCG)" stroke-width="5" stroke-linecap="round"/><path d="M29 24 L71 24 C71 47 62 60 50 66 C38 60 29 47 29 24 Z" fill="url(#icCG)" stroke="#6b4f10" stroke-width="2"/><path d="M37 30 C37 45 41 55 47 61" fill="none" stroke="#fffbe4" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="24" rx="21" ry="5" fill="#f4e9c8" stroke="#6b4f10" stroke-width="1.8"/><path d="M46 66 L54 66 L56 74 L44 74 Z" fill="url(#icCG)" stroke="#6b4f10" stroke-width="1.6"/><rect x="36" y="74" width="28" height="9" rx="3" fill="#0c1228" stroke="url(#icCG)" stroke-width="2"/><text x="50" y="81.5" font-size="8" font-weight="800" text-anchor="middle" fill="#f4e9c8" font-family="Changa">كيرا</text><path d="M79 14 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z" fill="#f4e9c8" opacity=".9"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">كأس كيرا للمزاد</div><div class="gt-d">5 جولات مزاد وماتش - الكأس للي يصمد</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile" id="gameXO">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icXBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icXG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icXBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icXG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><path d="M38 22 V78 M62 22 V78 M22 40 H78 M22 60 H78" stroke="url(#icXG)" stroke-width="2.4" stroke-linecap="round"/><path d="M26 26 L34 34 M34 26 L26 34" stroke="url(#icXG)" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="6.5" fill="none" stroke="#f4e9c8" stroke-width="4"/><path d="M66 64 L74 72 M74 64 L66 72" stroke="url(#icXG)" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="31" r="4.5" fill="none" stroke="#f4e9c8" stroke-width="3.4"/><path d="M79 13 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z" fill="#f4e9c8" opacity=".9"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">XO</div><div class="gt-d">تحدي كلاسيكي ضد الكمبيوتر أو صاحبك</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile" id="gameFW">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icFBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icFG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icFBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icFG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><path d="M22 52 L78 52 C78 68 66 78 50 78 C34 78 22 68 22 52 Z" fill="url(#icFG)" stroke="#6b4f10" stroke-width="2"/><ellipse cx="50" cy="52" rx="28" ry="6" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1.8"/><ellipse cx="50" cy="52" rx="21" ry="4.2" fill="#7d5322"/><circle cx="42" cy="51" r="2.6" fill="#5a3a14"/><circle cx="51" cy="52.4" r="2.6" fill="#5a3a14"/><circle cx="59" cy="50.6" r="2.6" fill="#5a3a14"/><circle cx="46" cy="49.4" r="1.7" fill="#3f7d3f"/><circle cx="55" cy="49.8" r="1.7" fill="#3f7d3f"/><path d="M38 40 q3 -4 0 -8 M50 40 q3 -4 0 -8 M62 40 q3 -4 0 -8" fill="none" stroke="#f4e9c8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">فول وطعمية</div><div class="gt-d">اخدم الزباين وكبّر محلك</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile" id="gameBlocks">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icKBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icKG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icKBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icKG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><rect x="20" y="26" width="60" height="52" rx="6" fill="#10163a" stroke="url(#icKG)" stroke-width="2.2"/><rect x="25" y="63" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="38" y="63" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="51" y="63" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="64" y="63" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="25" y="50" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="64" y="50" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="25" y="37" width="12" height="12" rx="2.5" fill="url(#icKG)" stroke="#6b4f10" stroke-width="1"/><rect x="38" y="37" width="12" height="12" rx="2.5" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1"/><rect x="51" y="37" width="12" height="12" rx="2.5" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1"/><rect x="38" y="24" width="12" height="12" rx="2.5" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">بلوكات كيرا</div><div class="gt-d">ظبّط البلوكات واكسب كوين كيرا</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile" id="gameCars">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icRBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icRG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icRBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icRG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><path d="M18 62 L24 48 Q27 42 34 42 L54 42 L64 51 L80 54 Q86 55 86 61 L86 64 L16 64 L16 63 Q16 62 18 62 Z" fill="url(#icRG)" stroke="#6b4f10" stroke-width="2"/><path d="M35 46 L52 46 L59 52 L35 52 Z" fill="#0c1228" stroke="#6b4f10" stroke-width="1.6"/><rect x="78" y="56" width="7" height="4" rx="2" fill="#f4e9c8"/><circle cx="33" cy="66" r="8" fill="#0c1228" stroke="url(#icRG)" stroke-width="2.4"/><circle cx="33" cy="66" r="3" fill="url(#icRG)"/><circle cx="68" cy="66" r="8" fill="#0c1228" stroke="url(#icRG)" stroke-width="2.4"/><circle cx="68" cy="66" r="3" fill="url(#icRG)"/><path d="M6 50 h10 M4 57 h10" stroke="#f4e9c8" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><path d="M80 22 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z" fill="#f4e9c8" opacity=".9"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">دور عربيتك</div><div class="gt-d">سوّق في شوارع مصر وطوّر عربيتك</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile" id="gameConnect">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icNBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icNG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icNBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icNG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><rect x="20" y="22" width="60" height="58" rx="8" fill="#10163a" stroke="url(#icNG)" stroke-width="2.4"/><circle cx="44" cy="32" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="58" cy="32" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="72" cy="32" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="30" cy="43" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="58" cy="43" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="72" cy="43" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="44" cy="54" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="72" cy="54" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="58" cy="65" r="4.6" fill="#0c1228" stroke="url(#icNG)" stroke-width="1.2"/><circle cx="30" cy="65" r="4.6" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1.2"/><circle cx="30" cy="54" r="4.6" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1.2"/><circle cx="44" cy="65" r="4.6" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="1.2"/><circle cx="30" cy="32" r="5.4" fill="none" stroke="#f4e9c8" stroke-width="1.6"/><circle cx="30" cy="32" r="4.6" fill="url(#icNG)" stroke="#6b4f10" stroke-width="1.2"/><circle cx="44" cy="43" r="5.4" fill="none" stroke="#f4e9c8" stroke-width="1.6"/><circle cx="44" cy="43" r="4.6" fill="url(#icNG)" stroke="#6b4f10" stroke-width="1.2"/><circle cx="58" cy="54" r="5.4" fill="none" stroke="#f4e9c8" stroke-width="1.6"/><circle cx="58" cy="54" r="4.6" fill="url(#icNG)" stroke="#6b4f10" stroke-width="1.2"/><circle cx="72" cy="65" r="5.4" fill="none" stroke="#f4e9c8" stroke-width="1.6"/><circle cx="72" cy="65" r="4.6" fill="url(#icNG)" stroke="#6b4f10" stroke-width="1.2"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">كونكت فور</div><div class="gt-d">وصّل أربعة قبل كيرا</div><div class="avail">متاحة الآن</div></div>
+  </div>
+  <div class="gametile soon" id="gameDnd">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icVBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icVG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icVBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icVG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><rect x="26" y="32" width="48" height="42" rx="8" fill="#10163a" stroke="url(#icVG)" stroke-width="2.6"/><circle cx="50" cy="53" r="14" fill="none" stroke="url(#icVG)" stroke-width="3"/><circle cx="50" cy="53" r="8.5" fill="none" stroke="url(#icVG)" stroke-width="2"/><path d="M50 39 V67 M36 53 H64 M40 43 L60 63 M60 43 L40 63" stroke="url(#icVG)" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="53" r="3" fill="url(#icVG)"/><path d="M79 16 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z" fill="#f4e9c8" opacity=".9"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">انت وحظك</div><div class="gt-d">اسمع عرض البنك، اسرق واحمِ، وخد البطولة</div><div class="avail soonlbl">قريبًا</div></div>
+  </div>
+  <div class="gametile soon" id="gameDetective">
+    <div class="gt-ico"><svg viewBox="0 0 100 100"><defs><linearGradient id="icDBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26336e"/><stop offset="1" stop-color="#0c1228"/></linearGradient><linearGradient id="icDG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a1c"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#icDBg)"/><path d="M6 22 Q6 6 22 6 L78 6 Q94 6 94 22 L94 30 L6 30 Z" fill="#ffffff" opacity=".05"/><rect x="3.5" y="3.5" width="93" height="93" rx="19" fill="none" stroke="url(#icDG)" stroke-width="2.2"/><ellipse cx="50" cy="83" rx="30" ry="5" fill="#000" opacity=".30"/><rect x="24" y="22" width="34" height="44" rx="5" fill="#f4e9c8" stroke="#8a6a1c" stroke-width="2"/><path d="M30 32 h22 M30 39 h22 M30 46 h14" stroke="#26336e" stroke-width="2.6" stroke-linecap="round"/><text x="37" y="61" font-size="13" font-weight="800" text-anchor="middle" fill="#26336e" font-family="Changa">؟</text><circle cx="65" cy="59" r="12.5" fill="#ffffff" fill-opacity=".12" stroke="url(#icDG)" stroke-width="3.4"/><path d="M74 68 L82 76" stroke="url(#icDG)" stroke-width="5" stroke-linecap="round"/><path d="M58 53 a9 9 0 0 1 8 -4" fill="none" stroke="#f4e9c8" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg></div>
+    <div class="gt-txt"><div class="gt-t">خبير التحقيق</div><div class="gt-d">درّب استنتاجك وحل القضايا</div><div class="avail soonlbl">قريبًا</div></div>
+  </div>
+  <div class="hint">ألعاب تانية هتتضاف هنا</div>
+</div>
+
+<!-- MODE SELECT -->
+<div class="screen" id="mode">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">اختار لاعبي المزاد</h2>
+  <div class="modestrip" id="modeStrip"></div>
+  <div class="modebtns">
+    <button class="mbtn ai" id="modeAI"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2a2 2 0 0 1 2 2v1h2a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h2V4a2 2 0 0 1 2-2zm-3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg> تحدّي الـ AI</button>
+    <button class="mbtn play" id="modePlay"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M13 2L4 14h5l-2 8 9-12h-5l2-8z"/></svg> العب</button>
+  </div>
+  <button class="mbtn onedevice" id="modePvp">👥 العبوا على موبايل واحد</button>
+  <button class="lanlink" id="modeFriend">🌐 ضد صاحبك على نفس الواي فاي</button>
+</div>
+
+<!-- DIFFICULTY -->
+<div class="screen" id="difficulty">
+  <button class="back" data-back="mode">‹ رجوع</button>
+  <h2 class="scr">ضد الكمبيوتر</h2>
+  <div class="hint" style="margin-bottom:18px">اختار مستوى المنافس</div>
+  <div class="gametile" id="diffEasy">
+    <div style="width:84px;height:60px;display:flex;align-items:center;justify-content:center;gap:4px"><svg viewBox="0 0 24 24" width="30" height="30" fill="#d4af37"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></div>
+    <div style="font-weight:900;font-size:19px;margin-top:6px">سهل</div>
+    <div style="color:var(--sub);font-size:13px;margin-top:4px">بيزايد براحته ومن غير خطة</div>
+  </div>
+  <div class="gametile" id="diffMid">
+    <div style="width:84px;height:60px;display:flex;align-items:center;justify-content:center;gap:4px"><svg viewBox="0 0 24 24" width="30" height="30" fill="#d4af37"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="#d4af37"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></div>
+    <div style="font-weight:900;font-size:19px;margin-top:6px">متوسط</div>
+    <div style="color:var(--sub);font-size:13px;margin-top:4px">بيزايد بمنطق معقول</div>
+  </div>
+  <div class="gametile" id="diffHard">
+    <div style="width:84px;height:60px;display:flex;align-items:center;justify-content:center;gap:4px"><svg viewBox="0 0 24 24" width="30" height="30" fill="#d4af37"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="#d4af37"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="#d4af37"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></div>
+    <div style="font-weight:900;font-size:19px;margin-top:6px">صعب</div>
+    <div style="color:var(--sub);font-size:13px;margin-top:4px">بيدير ميزانيته وبيكمل مراكزه بذكاء</div>
+  </div>
+</div>
+
+<!-- STORE -->
+<div class="screen" id="store">
+  <button class="back" data-back="home">‹ رجوع</button>
+  <h2 class="scr">المتجر</h2>
+  <div class="codebox">
+    <div class="codebox-title">🎁 عندك كود هدية؟</div>
+    <div class="coderow">
+      <input id="redeemInput" dir="ltr" maxlength="24" placeholder="Mezo..." autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="btn gold" id="redeemBtn">استبدال</button>
+    </div>
+  </div>
+  <div class="fw-sec">تبديل كوين كيرا</div>
+  <div class="cars-exch" id="carsExch"></div>
+  <div class="fw-sec">كاسيتات الراديو (لعبة فول وطعمية)</div>
+  <div id="cassList" class="cass-grid"></div>
+  <div class="fw-sec">ملصقات حيطة المحل</div>
+  <div id="posterList" class="cass-grid"></div>
+  <div class="fw-sec">أشكال XO</div>
+  <div id="xoSkinList" class="cass-grid"></div>
+  <div class="hint" style="margin-top:14px">مفيش في اللعبة أي حاجة إجبارية بفلوس - أبدًا.</div>
+</div>
+
+<!-- FUL & FALAFEL: MENU -->
+<div class="screen" id="fwMenu">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">فول وطعمية</h2>
+  <div id="fwOwner" class="fw-owner"></div>
+  <div class="fw-dayinfo" id="fwDayInfo"></div>
+  <div class="bigbtn-col">
+    <button class="btn gold" id="fwPlay">ابدأ اليوم</button>
+    <button class="btn" id="fwGoShop">متجر المحل</button>
+  </div>
+  <div id="fwGift" class="fw-gift"></div>
+</div>
+
+<!-- FUL & FALAFEL: GAME -->
+<div class="screen fwgame" id="fwGame">
+  <div class="fw-top">
+    <div class="fw-chip" id="fwDayLbl">اليوم 1</div>
+    <div class="fw-chip fw-timer" id="fwTimer">0:00</div>
+    <div class="fw-chip fw-goal" id="fwGoalLbl">0 / 0</div>
+    <button class="fw-quit" id="fwQuit">✕</button>
+  </div>
+  <div class="fw-hudbars"><i class="tb"><b id="fwTimeBar"></b></i><i class="gb"><b id="fwGoalBar"></b></i></div>
+  <div class="fw-ev" id="fwEv"><b class="t" id="fwEvT"></b><button class="fx" id="fwEvBtn">صلّح القدر</button><span class="d" id="fwEvD"></span><i class="bar"><b id="fwEvBar"></b></i></div>
+  <div class="fw-wall" id="fwWall">
+    <div class="fw-sign">فول وطعمية</div>
+    <div class="fw-lamp"><i class="cord"></i><i class="shade"></i><i class="bulb"></i></div>
+    <div class="fw-shelf"><i></i><i></i><i></i><i></i></div>
+    <div class="fw-radio" id="fwRadio"><svg viewBox="0 0 64 46"><rect x="20" y="2" width="24" height="9" rx="4" fill="none" stroke="#6e1e31" stroke-width="3.4"/><rect x="3" y="10" width="58" height="32" rx="7" fill="#d43a5a" stroke="#8f2340" stroke-width="2"/><rect x="3" y="10" width="58" height="9" rx="4.5" fill="#ef6b8a"/><circle cx="17" cy="29" r="8.6" fill="#f4d58d" stroke="#8f2340" stroke-width="2"/><circle cx="47" cy="29" r="8.6" fill="#f4d58d" stroke="#8f2340" stroke-width="2"/><circle cx="17" cy="29" r="4" fill="#c9a64f"/><circle cx="47" cy="29" r="4" fill="#c9a64f"/><rect x="27" y="23" width="10" height="12" rx="2" fill="#6e1e31"/></svg></div>
+  </div>
+  <div class="fw-custs" id="fwCusts"></div>
+  <div class="fw-counter">
+    <div class="fw-stations" id="fwStations"></div>
+    <div class="fw-trayrow">
+      <div class="fw-tray" id="fwTray"></div>
+      <button class="fw-trash" id="fwTrash">🗑</button>
+    </div>
+    <div class="fw-ings" id="fwIngs"></div>
+    <div class="fw-front">
+      <svg viewBox="12 66 376 122" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="fwWd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5330"/><stop offset="1" stop-color="#4a2f18"/></linearGradient>
+          <linearGradient id="fwMet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cfba"/><stop offset="1" stop-color="#a2957a"/></linearGradient>
+        </defs>
+        <rect x="0" y="0" width="400" height="190" fill="url(#fwWd)"/>
+        <g stroke="rgba(0,0,0,.22)" stroke-width="1.4">
+          <line x1="66" y1="0" x2="66" y2="190"/><line x1="133" y1="0" x2="133" y2="190"/><line x1="200" y1="0" x2="200" y2="190"/><line x1="267" y1="0" x2="267" y2="190"/><line x1="334" y1="0" x2="334" y2="190"/>
+        </g>
+        <rect x="0" y="0" width="400" height="10" fill="url(#fwMet)"/>
+        <rect x="0" y="10" width="400" height="3" fill="rgba(0,0,0,.25)"/>
+        <!-- طقم الشاي -->
+        <g transform="translate(38,66)">
+          <ellipse cx="26" cy="66" rx="34" ry="7" fill="rgba(0,0,0,.28)"/>
+          <rect x="0" y="40" width="54" height="22" rx="4" fill="#c9b48c" stroke="#8a7449" stroke-width="2"/>
+          <path d="M8 40 l-4 -26 q0 -4 4 -4 h6 q4 0 4 4 l-4 26 Z" fill="#e6f0e6" fill-opacity=".75" stroke="#8a7449" stroke-width="1.6"/>
+          <path d="M22 40 l-3 -22 q0 -3 3 -3 h5 q3 0 3 3 l-3 22 Z" fill="#e6f0e6" fill-opacity=".75" stroke="#8a7449" stroke-width="1.6"/>
+          <path d="M36 40 l-2 -18 q0 -3 3 -3 h4 q3 0 3 3 l-2 18 Z" fill="#e6f0e6" fill-opacity=".75" stroke="#8a7449" stroke-width="1.6"/>
+          <ellipse cx="26" cy="26" rx="18" ry="4" fill="rgba(255,255,255,.18)"/>
+        </g>
+        <!-- قدرة الشاي -->
+        <g transform="translate(150,70)">
+          <ellipse cx="30" cy="52" rx="26" ry="6" fill="rgba(0,0,0,.28)"/>
+          <path d="M6 22 h44 l-6 26 q-1 4 -6 4 h-20 q-5 0 -6 -4 Z" fill="#b9b0a0" stroke="#7c7263" stroke-width="2"/>
+          <path d="M50 26 q14 2 12 14 q-1 8 -10 8" fill="none" stroke="#7c7263" stroke-width="4" stroke-linecap="round"/>
+          <rect x="18" y="14" width="20" height="8" rx="3" fill="#8f8779"/>
+          <circle cx="28" cy="12" r="3.4" fill="#c9a24a"/>
+        </g>
+        <!-- طبق مخلل -->
+        <g transform="translate(232,84)">
+          <ellipse cx="34" cy="40" rx="34" ry="8" fill="rgba(0,0,0,.28)"/>
+          <path d="M2 22 h64 q-4 20 -32 20 q-28 0 -32 -20 Z" fill="#e8dcc0" stroke="#a8977a" stroke-width="2"/>
+          <ellipse cx="34" cy="22" rx="32" ry="7" fill="#cfc2a2"/>
+          <circle cx="22" cy="20" r="5.4" fill="#6f9a3e" stroke="#4d7027" stroke-width="1.6"/>
+          <circle cx="36" cy="22" r="5" fill="#7fae46" stroke="#4d7027" stroke-width="1.6"/>
+          <circle cx="48" cy="19" r="4.6" fill="#6f9a3e" stroke="#4d7027" stroke-width="1.6"/>
+        </g>
+        <!-- أطباق متراكمة -->
+        <g transform="translate(320,86)">
+          <ellipse cx="30" cy="42" rx="30" ry="7" fill="rgba(0,0,0,.28)"/>
+          <ellipse cx="30" cy="36" rx="28" ry="6" fill="#efe6d2" stroke="#b3a488" stroke-width="1.6"/>
+          <ellipse cx="30" cy="29" rx="26" ry="6" fill="#f6efdd" stroke="#b3a488" stroke-width="1.6"/>
+          <ellipse cx="30" cy="22" rx="24" ry="5.4" fill="#efe6d2" stroke="#b3a488" stroke-width="1.6"/>
+        </g>
+        <g opacity=".5"><text x="200" y="172" text-anchor="middle" font-family="Changa, Cairo, sans-serif" font-size="17" font-weight="800" fill="#e8c887" letter-spacing="2">كيرا جيمز</text></g>
+      </svg>
+    </div>
+  </div>
+  <div class="fw-overlay" id="fwCassOv" style="display:none">
+    <div class="fw-ovbox">
+      <div class="fw-ovtitle">الراديو</div>
+      <div id="fwCassList"></div>
+      <button class="btn" id="fwCassClose">قفل</button>
+    </div>
+  </div>
+  <div class="fw-overlay" id="fwEndOv" style="display:none">
+    <div class="fw-ovbox">
+      <div class="fw-ovtitle" id="fwEndTitle"></div>
+      <div class="fw-endbody" id="fwEndBody"></div>
+      <button class="btn gold" id="fwEndNext"></button>
+      <button class="btn" id="fwEndMenu">القايمة</button>
+    </div>
+  </div>
+</div>
+
+<!-- FUL & FALAFEL: SHOP -->
+<div class="screen" id="fwShop">
+  <button class="back" data-back="fwMenu">‹ رجوع</button>
+  <h2 class="scr">متجر المحل</h2>
+  <div class="fw-money" id="fwShopMoney"></div>
+  <div class="fw-sec">أصناف جديدة للمنيو</div>
+  <div id="fwShopItems" class="cass-grid"></div>
+  <div class="fw-sec">تطويرات المحل</div>
+  <div id="fwShopUpgs" class="cass-grid"></div>
+  <input type="file" id="fwPhotoInput" accept="image/*" style="display:none">
+  <input type="file" id="fwSongInput" accept="audio/*" style="display:none">
+</div>
+
+<!-- DEV -->
+<div class="screen" id="dev">
+  <button class="back" data-back="home">‹ رجوع</button>
+  <h2 class="scr">عن المطور</h2>
+  <div class="avatar">م</div>
+  <div class="devname">كيرا</div>
+  <div class="devrole">مطوّر اللعبة</div>
+  <div class="devmsg" id="devmsg"></div>
+  <button class="btn" id="goCredits" style="margin:14px auto 0;display:block">شكر وتقدير صور اللاعبين</button>
+  <div class="hint" style="margin-top:18px;font-size:12px;opacity:.75" dir="ltr">© 2026 كيرا جيمز | Kira Games (Mezo007R). جميع الحقوق محفوظة.</div>
+</div>
+
+<div class="screen" id="credits">
+  <button class="back" data-back="dev">‹ رجوع</button>
+  <h2 class="scr">شكر وتقدير</h2>
+  <div class="hint" style="font-size:12px;margin:0 14px 8px;line-height:1.7">صور اللاعبين مأخوذة من ويكيميديا كومنز بتراخيص حرة (CC BY / CC BY-SA / CC0 / ملكية عامة)، وبعضها مقصوص أو معدّل (قص دائري/خلفية شفافة) مع ذكر المصدر والترخيص. شكرًا لمصوّريها. اضغط على أي اسم لفتح صفحة الصورة والترخيص.</div>
+  <div style="margin:0 14px 10px;padding:10px 12px;border:1.5px solid #b8932c;border-radius:12px;background:rgba(184,147,44,.08);font-size:12px;line-height:1.7;text-align:right">الأغاني اللي بتضيفها من تليفونك مسؤوليتك إنت، وبتتخزن على جهازك لوحده ومش بتتبعت لأي جهاز تاني.</div>
+  <div style="margin:0 14px 10px;padding:10px 12px;border:1.5px solid #b8932c;border-radius:12px;background:rgba(184,147,44,.08);font-size:12px;line-height:1.7;text-align:right">أصوات: <span dir="ltr" style="display:inline-block">Kenney, PWL, cynicmusic, Joseph Sardin (CC0)</span></div>
+  <div id="creditsList" style="overflow:auto;flex:1;padding:0 14px 20px;text-align:right;font-size:12px;line-height:1.6"></div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="screen" id="notifs">
+  <button class="back" data-back="home">‹ رجوع</button>
+  <h2 class="scr">الإشعارات</h2>
+  <div id="notifList"></div>
+  <div class="notifcard">
+    <div class="nt">📢 إعلان مهم</div>
+    <div class="nb" id="notifBody">بنحضّر للعبة جديدة هتكون عالمية 🌍 وهنحل الأخطاء كلها ✨</div>
+    <div class="nd">فريق كيرا جيمز</div>
+  </div>
+</div>
+
+<!-- BLOCKS -->
+<div class="screen" id="blocks">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">بلوكات كيرا</h2>
+  <div class="blk-head">
+    <div class="blk-coins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z" fill="#f0c75e" stroke="#8a6a1c" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="6.4" r="1.6" fill="#fff3c4"/><circle cx="12" cy="4.4" r="1.6" fill="#fff3c4"/><circle cx="17" cy="6.4" r="1.6" fill="#fff3c4"/></svg><span id="blkCoins">0</span></div>
+    <div class="blk-scorebox"><span id="blkScore">0</span></div>
+    <button class="blk-gear" id="blkGear" aria-label="إعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l1.6 2.1 2.5-.7.5 2.6 2.6.5-.7 2.5 2.1 1.6-2.1 1.6.7 2.5-2.6.5-.5 2.6-2.5-.7L12 20.8l-1.6-2.1-2.5.7-.5-2.6-2.6-.5.7-2.5L3.4 12l2.1-1.6-.7-2.5 2.6-.5.5-2.6 2.5.7z" fill="#b8932c" stroke="#8a6a1c" stroke-width="1"/><circle cx="12" cy="12" r="3.4" fill="#f7f1e3"/></svg></button>
+  </div>
+  <div class="blk-grid" id="blkGrid"></div>
+  <div class="blk-tray" id="blkTray"></div>
+  <div class="blk-banner" id="blkBanner">يلا بينا!</div>
+  <div class="blk-cap" id="blkCap">أفضل نتيجة: <span id="blkBest">0</span> · كل 500 نقطة = كوين كيرا (حد أقصى 20 في اليوم)</div>
+  <div class="blk-set" id="blkSet" style="display:none">
+    <button class="blk-setrow" id="blkSetSound">الصوت: شغال</button>
+    <button class="blk-setrow" id="blkSetNew">لعبة جديدة</button>
+    <button class="blk-setrow" id="blkSetClose">قفل</button>
+  </div>
+  <div class="blk-over" id="blkOver" style="display:none">
+    <div class="blk-overcard">
+      <div class="blk-overt">خلصت اللعبة!</div>
+      <div class="blk-overnew" id="blkOverNew">🎉 رقم قياسي جديد!</div>
+      <div class="blk-overrow">النقاط: <b id="blkOverScore">0</b></div>
+      <div class="blk-overrow">أفضل نتيجة: <b id="blkOverBest">0</b></div>
+      <div class="blk-overrow">كوين كيرا كسبته: <b id="blkOverCoins">0</b> <i class="kcoin"></i></div>
+      <button class="mbtn play" id="blkAgain">العب تاني</button>
+      <button class="mbtn onedevice" id="blkBack">رجوع للألعاب</button>
+    </div>
+  </div>
+</div>
+
+<!-- CARS: HOME -->
+<div class="screen" id="carsHome">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">دور عربيتك</h2>
+  <button class="toggle sndtog" id="soundCars" aria-label="الصوت" style="align-self:center;margin-bottom:6px">🔊</button>
+  <svg class="cars-hero" viewBox="0 0 360 120" aria-hidden="true"><defs><linearGradient id="chS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9e4a"/><stop offset=".7" stop-color="#ffe3a3"/></linearGradient></defs><rect width="360" height="120" fill="url(#chS)"/><circle cx="270" cy="52" r="26" fill="#fff6d0"/><path d="M0 84l40-30 36 28 50-40 54 42 62-36 50 34 68-30v68H0z" fill="#c98a4a" opacity=".9"/><rect y="86" width="360" height="34" fill="#3a3a46"/><path d="M0 104h360" stroke="#f0c75e" stroke-width="3" stroke-dasharray="22 16"/><path d="M110 98l10-24c3-6 8-10 15-10h44c8 0 14 3 19 10l11 14c10 2 16 5 16 12v4H110z" fill="#d8404f" stroke="#5a0f1a" stroke-width="3" stroke-linejoin="round"/><path d="M136 78h24v14h-36zM166 78h16c4 0 6 2 8 5l5 9h-29z" fill="#bfe6ff" stroke="#5a0f1a" stroke-width="2"/><circle cx="140" cy="102" r="11" fill="#14141c" stroke="#8a8a96" stroke-width="3"/><circle cx="200" cy="102" r="11" fill="#14141c" stroke="#8a8a96" stroke-width="3"/><circle cx="140" cy="102" r="4" fill="#d4af37"/><circle cx="200" cy="102" r="4" fill="#d4af37"/></svg>
+  <div class="cars-moneybar">
+    <span id="carsMoney">0 ج</span>
+    <span id="carsLevel" class="cars-lvl">ليفل 0</span>
+  </div>
+  <div class="cars-daily" id="carsDaily"></div>
+  <div class="cars-modes" id="carsModes">
+    <button class="cars-modecard" data-mode="shift"><span class="cm-ic"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="25" rx="3" fill="none" stroke="#f0c75e" stroke-width="2.4"/><path d="M11 3h10v5H11z" fill="#f0c75e"/><path d="M11 15h10M11 20h10M11 25h6" stroke="#f0c75e" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="cm-t">وردية</span><span class="cm-d">شغل ومشاوير ومهام</span></button>
+    <button class="cars-modecard" data-mode="free"><span class="cm-ic"><svg viewBox="0 0 32 32"><path d="M13 4h6l6 24H7z" fill="none" stroke="#f0c75e" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 8v3M16 15v3M16 22v4" stroke="#f0c75e" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="cm-t">بمزاجك</span><span class="cm-d">دائري حر لا نهائي</span></button>
+    <button class="cars-modecard" data-mode="race"><span class="cm-ic"><svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="10" fill="none" stroke="#f0c75e" stroke-width="2.4"/><path d="M16 18V11M12 4h8M25 8l2-2" stroke="#f0c75e" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="cm-t">سابق الزمن</span><span class="cm-d">مراحل المحافظات بالميداليات</span></button>
+  </div>
+  <div class="cars-missionsbox">
+    <div class="cars-mtitle">مهام الوردية 🎯</div>
+    <div id="carsMissions"></div>
+  </div>
+  <div class="cars-homenav">
+    <button class="mbtn play" id="carsGoGarage">🚗 المعرض</button>
+    <button class="mbtn play" id="carsGoWork">🛠️ الورشة</button>
+    <button class="mbtn play" id="carsGoCustom">🎨 الكماليات</button>
+    <button class="mbtn play" id="carsGoRadio">📻 الراديو</button>
+  </div>
+  <div class="cars-credits">كل العربيات والمناظر مرسومة بالكامل داخل اللعبة 🎨 رسم أصلي «من تطوير كيرا»</div>
+</div>
+
+<!-- CARS: SETUP -->
+<div class="screen" id="carsSetup">
+  <button class="back" data-back="carsHome">‹ رجوع</button>
+  <h2 class="scr" id="carsSetupTitle">طالع فين؟</h2>
+  <div class="cars-moneybar"><span class="cars-money-mirror"></span></div>
+  <div id="carsStages" style="width:100%">
+    <div class="cars-stprog" id="carsStagesProg"></div>
+    <div id="carsStagesList"></div>
+  </div>
+  <div class="cars-setupbar">
+    <div class="cars-setrow"><span class="cars-setlbl">العربية:</span> <b id="carsSetupCar"></b> <span class="cars-sethint">(غيّرها من المعرض)</span></div>
+    <div class="cars-setrow"><span class="cars-setlbl">وقت اليوم:</span><div class="chiprow" id="carsTimeRow"></div></div>
+    <div class="cars-setrow"><span class="cars-setlbl">الزحمة:</span><div class="chiprow" id="carsTrafficRow"></div></div>
+    <button class="mbtn play cars-gobtn" id="carsStart">يلا بينا 🏁</button>
+  </div>
+</div>
+
+<!-- CARS: GARAGE -->
+<div class="screen" id="carsGarage">
+  <button class="back" data-back="carsHome">‹ رجوع</button>
+  <h2 class="scr">المعرض 🚗</h2>
+  <div class="cars-moneybar"><span class="cars-money-mirror"></span></div>
+  <div id="carsGarageList" class="cars-garage"></div>
+</div>
+
+<!-- CARS: WORKSHOP -->
+<div class="screen workshop" id="carsWork">
+  <button class="back" data-back="carsHome">‹ رجوع</button>
+  <h2 class="scr">الورشة 🛠️</h2>
+  <div id="carsWorkList"></div>
+</div>
+
+<!-- CARS: CUSTOM -->
+<div class="screen" id="carsCustom">
+  <button class="back" data-back="carsHome">‹ رجوع</button>
+  <h2 class="scr">الكماليات 🎨</h2>
+  <canvas id="carsPreview" width="220" height="130" class="cars-preview"></canvas>
+  <div class="cars-custsec">
+    <div class="cars-custlbl">لوحة العربية 🪪</div>
+    <div class="cars-platerow">
+      <input id="carsPlateIn" maxlength="12" placeholder="اسمك على اللوحة">
+      <button class="mbtn play" id="carsPlateSave">اظبطها</button>
+    </div>
+  </div>
+  <div class="cars-custsec">
+    <div class="cars-custlbl">لون العربية</div>
+    <div class="cars-colorrow" id="carsColorRow"></div>
+  </div>
+  <div class="cars-custsec">
+    <div class="cars-custlbl">الكلاكس 📯</div>
+    <div class="cars-hornrow" id="carsHornRow"></div>
+  </div>
+</div>
+
+<!-- CARS: GAME -->
+<div class="screen" id="carsRadio">
+  <button class="back" data-back="carsHome">‹ رجوع</button>
+  <h2 class="scr">📻 راديو كيرا</h2>
+  <div class="cars-radionow" id="carsRadioNow"></div>
+  <div class="cars-seclbl">محطات كيرا</div>
+  <div id="carsRadioList" style="width:100%"></div>
+  <div class="cars-seclbl">الكاسيتات بتاعتك</div>
+  <div id="carsRadioKaset" style="width:100%"></div>
+  <div class="cars-seclbl">أغانيك من جهازك</div>
+  <div id="carsRadioMine" style="width:100%"></div>
+  <div id="carsRadioUpWrap" style="width:100%"></div>
+  <input type="file" id="carsRadioFile" accept="audio/*" style="display:none">
+</div>
+
+<div class="screen" id="connect">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr">كونكت فور</h2>
+  <div id="cnMenu" style="width:100%">
+    <div class="cn-score" id="cnScore"></div>
+    <button class="mbtn play" id="cnGoAi">💀 ضد كيرا</button>
+    <button class="mbtn onedevice" id="cnGoPvp">👥 مع صاحب على نفس الموبايل</button>
+    <div class="hint">وصّل 4 على بعض في أي اتجاه - اللي يكسب كيرا ياخد 10 كوين كيرا</div>
+  </div>
+  <div id="cnPick" class="xopick" style="display:none;flex-direction:column;align-items:center;gap:10px;margin:6px 0 12px;padding:14px 12px;border:1.5px solid #b8932c;border-radius:16px;background:rgba(184,147,44,.08);width:100%">
+    <div style="font-family:'Changa';font-weight:700;font-size:16px;color:#f0c75e">اختار شخصيتك</div>
+    <div id="cnPickRow" style="display:flex;gap:10px;width:100%"></div>
+    <div style="font-size:11.5px;line-height:1.6;opacity:.85;text-align:center">اللي تختاره بيلعب بصورته وإنت اللي بتبدأ، والخصم بياخد التاني.</div>
+  </div>
+  <div id="cnGame" style="display:none;width:100%">
+    <div id="cnStatus" class="cn-status"></div>
+    <div id="cnBoard" class="cn-board"></div>
+    <button class="mbtn play" id="cnAgain" style="margin-top:12px">جولة جديدة 🔁</button>
+    <button class="mbtn onedevice" id="cnExit">القايمة</button>
+  </div>
+</div>
+
+<div class="screen carsgame" id="carsGame">
+  <canvas id="carsCv"></canvas>
+  <div class="cars-hud" id="carsHud">
+    <div class="cars-hudtop">
+      <div class="cars-hudleft">
+        <div class="cars-speedbox"><span id="carsSpeed">0</span><label>كم/س</label></div>
+        <div class="cars-earn" id="carsEarn">+0 ج</div>
+      </div>
+      <div class="cars-hudmid">
+        <div id="carsStageLeft" class="cars-stageleft"></div>
+        <div id="carsKm" class="cars-km">0 كم</div>
+      </div>
+      <div class="cars-hudright">
+        <div class="cars-hearts" id="carsHearts">❤️❤️❤️</div>
+        <div class="cars-lvl" id="carsLvl">لفل 0</div>
+      </div>
+    </div>
+    <button class="cars-quit" id="carsQuit">✕</button>
+    <button class="cars-radiochip" id="carsRadioChip" style="display:none"><span class="cars-rchip-ic">🔊</span><span id="carsRadioChipName"></span></button>
+    <div class="cars-controls">
+      <button class="cars-ctl brake" id="carsBrake">🛑<span>فرامل</span></button>
+      <div class="cars-ctlright">
+        <button class="cars-ctl horn" id="carsHorn">📯<span>كلاكس</span></button>
+        <button class="cars-ctl nitro" id="carsNitro">🔥<span>نيترو</span></button>
+        <div class="cars-nitrobar"><div id="carsNitroBar"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="blk-over" id="carsOver" style="display:none">
+    <div class="blk-overcard">
+      <div class="blk-overt" id="carsOverTitle">وصلت!</div>
+      <div id="carsOverLines" class="cars-overlines"></div>
+      <button class="mbtn play" id="carsOverAgain">العب تاني 🔁</button>
+      <button class="mbtn onedevice" id="carsOverBack">رجوع</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUCTION -->
+<div class="screen" id="auction">
+  <div id="aucDraw" class="auc-draw" style="display:none">
+    <div class="ad-t">قرعة البداية</div>
+    <div class="ad-row">
+      <div class="ad-card" id="adCard1"><span id="adName1"></span></div>
+      <div class="ad-vs">×</div>
+      <div class="ad-card" id="adCard2"><span id="adName2"></span></div>
+    </div>
+    <div class="ad-res" id="adRes">بنسحب مين يبدأ...</div>
+  </div>
+  <div id="aucWon" class="auc-won" style="display:none">
+    <div class="aw-card">
+      <div class="aw-top">كسبته!</div>
+      <div class="aw-rate" id="awRate">0</div>
+      <div class="aw-name" id="awName">-</div>
+      <div class="aw-pos" id="awPos">-</div>
+      <div class="aw-price">السعر: <b id="awPrice">0M</b></div>
+      <button class="aw-ok" id="awOk">ضيفه للتشكيلة</button>
+    </div>
+  </div>
+  <div id="aucSetup" class="setup">
+    <h2 class="scr">مزاد الأساطير</h2>
+    <div class="setupmodes" id="setupModes"></div>
+    <div class="hint" id="coachHint">اكتب اسمك يا إمبراطور</div>
+    <input id="coachName" maxlength="14" placeholder="كيرا">
+    <div id="pvpNameWrap" style="display:none"></div>
+    <div class="hint" id="diffLabel" style="margin-top:8px"></div>
+    <div class="rules">
+      <b>القواعد:</b><br>
+      التشكيلة: <b>11 لاعب</b> (حارس + 4 دفاع + 3 وسط + 3 هجوم)<br>
+      الميزانية: <b>200 مليون</b> لكل واحد<br>
+      <span id="aucRulesOpp">ضدك <b>منافس واحد</b> (كمبيوتر) واللاعبين بيظهروا <b>عشوائي خالص</b></span><br>
+      في <b>لاعب خفي</b>: اسمه وتقييمه مستورين لحد ما يتشرى<br>
+      <span id="aucRulesTime">كل دور <b>20 ثانية</b> - زايد 1 أو 5 أو 10 مليون</span><br>
+      البداية <b>بقرعة</b>، وبعدها المزايدة <b>بتبديل أدوار</b>: اللي عليه الدور يزايد أو يعدّي، واللاعبين بينزلوا <b>مركز ورا مركز</b>
+    </div>
+    <button class="btn gold" id="startAuc" style="font-size:20px">ابدأ المزاد</button>
+  </div>
+
+  <div id="aucLive" style="display:none; width:100%; flex-direction:column; align-items:center">
+    <div class="auc-top">
+      <div class="tcell"><span class="tl" id="aucUserLabel">ميزانيتك</span><b id="aucBudget">200M</b></div>
+      <div class="tcell mid"><span class="tl">الخانات</span><b id="aucCount">0/11</b></div>
+      <div class="tcell"><span class="tl" id="aucBotName">علي</span><b id="aucBotBudget">200M</b></div>
+    </div>
+    <div class="timerpill"><span id="timerTxt">40</span><div class="tpbar"><div class="tpfill" id="timerBar"></div></div></div>
+    <div class="card" id="aucCard">
+      <div class="card-photo" id="cPhoto">
+        <svg class="ball" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="27" fill="#f5f0e1" stroke="#222" stroke-width="2"/>
+          <polygon points="30,20 39.5,27 35.9,38.1 24.1,38.1 20.5,27" fill="#222"/>
+          <path d="M30 3v17M39.5 27l16-6M35.9 38.1l9 14M24.1 38.1l-9 14M20.5 27l-16-6" stroke="#222" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+      <div class="card-frame"></div>
+      <div class="card-tl">
+        <div class="card-rate" id="cRate">96</div>
+        <div class="card-poscode" id="cPosCode">ST</div>
+      </div>
+      <div class="tier" id="cTier">أسطوري</div>
+      <div class="card-band">
+        <div class="card-name" id="cName">كيليان مبابي</div>
+        <div class="card-sub" id="cPos">هجوم - ريال مدريد</div>
+      </div>
+    </div>
+    <div class="bigbid">
+      <div class="bb-num" id="bbNum">0M</div>
+      <div class="bb-who" id="bbWho">مفيش مزايدة لسه - ابدأ!</div>
+    </div>
+    <div class="aithink" id="aiThink" style="display:none"><span id="aiThinkName">علي</span> بيفكر<span class="tdots"><i>.</i><i>.</i><i>.</i></span></div>
+    <div class="duo">
+      <div class="squadcol" id="pitchUser"></div>
+      <div class="squadcol" id="pitchBot"></div>
+    </div>
+    <div class="bidpanel" id="bidPanel">
+      <div class="stepsrow">
+        <button class="stepchip" data-step="1">1M</button>
+        <button class="stepchip on" data-step="5">5M</button>
+        <button class="stepchip" data-step="10">10M</button>
+        <button class="miniwide" id="soundBtn">🔊</button>
+      </div>
+      <div class="pmrow">
+        <button class="pmbtn" id="bidPlus">+</button>
+        <div class="pendbox"><span class="pl">مزايدتك</span><b id="pendVal">5M</b></div>
+        <button class="pmbtn" id="bidMinus">−</button>
+      </div>
+      <div class="actrow">
+        <button class="btn confirm" id="confirmBid">أكد المزايدة</button>
+        <button class="btn skip" id="skipBtn">عدّي اللاعب</button>
+      </div>
+    </div>
+    <div class="pvppanels" id="pvpPanels" style="display:none">
+      <div class="pvpcol" id="pvpCol1">
+        <div class="pvname" id="pvpName1">لاعب 1</div>
+        <div class="pvsteps">
+          <button class="pvchip" data-side="1" data-s="1">+1</button>
+          <button class="pvchip" data-side="1" data-s="5">+5</button>
+          <button class="pvchip" data-side="1" data-s="10">+10</button>
+        </div>
+        <button class="pvskip" data-side="1">عدّي</button>
+      </div>
+      <div class="pvpcol" id="pvpCol2">
+        <div class="pvname" id="pvpName2">لاعب 2</div>
+        <div class="pvsteps">
+          <button class="pvchip" data-side="2" data-s="1">+1</button>
+          <button class="pvchip" data-side="2" data-s="5">+5</button>
+          <button class="pvchip" data-side="2" data-s="10">+10</button>
+        </div>
+        <button class="pvskip" data-side="2">عدّي</button>
+      </div>
+    </div>
+    <div class="log" id="aucLog"></div>
+    <button class="endauc" id="endAuc">إنهاء المزاد وكمل بالناشئين</button>
+  </div>
+</div>
+
+<!-- NOTEBOOK -->
+<div class="screen" id="lan">
+  <button class="back" data-back="mode">‹ رجوع</button>
+  <h2 class="scr">لعب على نفس الشبكة</h2>
+  <div class="hint">تجريبي - لازم الاتنين على نفس الواي فاي</div>
+  <div id="lanHome" class="setup" style="display:flex">
+    <input id="lanName" maxlength="14" placeholder="اسمك">
+    <button class="btn confirm" id="lanHostBtn" style="margin-top:16px">أنشئ غرفة (هوست)</button>
+    <div class="lanor">أو</div>
+    <input id="lanCode" dir="ltr" placeholder="192.168.1.5:7355">
+    <button class="btn confirm" id="lanJoinBtn" style="margin-top:10px">انضم لغرفة صاحبك</button>
+    <div class="lanerr" id="lanErr"></div>
+  </div>
+  <div id="lanWait" class="setup" style="display:none">
+    <div style="color:var(--sub);font-weight:700;margin-top:8px">كود الغرفة - قوله لصاحبك:</div>
+    <div class="bigcode" id="lanAddr" dir="ltr">...</div>
+    <div class="lanstatus" id="lanStatus">في انتظار صاحبك يدخل...</div>
+    <div id="lanPick" style="display:none;width:100%">
+      <div class="hint" style="margin:8px 0 2px">عدد اللاعبين:</div>
+      <div id="lanCountStrip" class="lanmodes"></div>
+      <div class="hint" style="margin:8px 0 2px">المود:</div>
+      <div id="lanModeStrip" class="lanmodes"></div>
+      <div id="lanSeats" style="width:100%;margin-top:6px"></div>
+      <button class="btn confirm" id="lanPlayAuc" style="margin-top:10px">ابدأ مزاد الأساطير</button>
+      <button class="btn confirm" id="lanPlayDnd" style="margin-top:10px;background:linear-gradient(180deg,#4a3413,#2e2210);color:var(--gold2)">ابدأ انت وحظك 💼</button>
+      <button class="btn confirm" id="lanPlayXo" style="margin-top:10px;background:linear-gradient(180deg,#3a3a46,#26262f);color:var(--gold2)">ابدأ XO (لاعبين بس)</button>
+    </div>
+    <button class="miniwide" id="lanCancelBtn" style="margin-top:18px">إلغاء</button>
+  </div>
+</div>
+
+<div class="screen" id="xo">
+  <button class="back" data-back="games">‹ رجوع</button>
+  <h2 class="scr" style="font-family:'Changa';letter-spacing:3px">XO</h2>
+  <div class="hint" style="margin-top:-6px">دفتر التحدي - ٣ في صف واحد وتكسب</div>
+  <div class="xo-modes" id="xoModesRow">
+    <button class="stepchip on" id="xoModeAI">ضد الكمبيوتر</button>
+    <button class="stepchip" id="xoMode2P">2 لاعبين على موبايل واحد</button>
+  </div>
+  <div class="xo-diff" id="xoDiffRow">
+    <button class="stepchip" data-xd="easy">سهل</button>
+    <button class="stepchip on" data-xd="medium">متوسط</button>
+    <button class="stepchip" data-xd="hard">صعب</button>
+  </div>
+  <div class="xopick" id="xoPick" style="display:none;flex-direction:column;align-items:center;gap:10px;margin:6px 14px 12px;padding:14px 12px;border:1.5px solid #d4af37;border-radius:12px;background:linear-gradient(160deg,#1b2450,#0f152e)">
+    <div style="font-family:'Changa';font-weight:700;font-size:16px;color:#f0c75e">اختار شخصيتك</div>
+    <div id="xoPickRow" style="display:flex;gap:10px;width:100%"></div>
+    <div style="font-size:11.5px;line-height:1.6;opacity:.85;text-align:center">اللي تختاره بيلعب بعلامته وإنت اللي بتبدأ، والخصم بياخد التاني.</div>
+  </div>
+  <div class="xo-status" id="xoStatus">دورك يا كيرا</div>
+  <div class="xo-board" id="xoBoard">
+    <button class="xo-cell"></button><button class="xo-cell"></button><button class="xo-cell"></button>
+    <button class="xo-cell"></button><button class="xo-cell"></button><button class="xo-cell"></button>
+    <button class="xo-cell"></button><button class="xo-cell"></button><button class="xo-cell"></button>
+  </div>
+  <div class="xo-score" id="xoScore"></div>
+  <button class="btn confirm" id="xoNew" style="display:none;margin-top:14px;width:220px">جولة جديدة</button>
+</div>
+
+<div class="screen" id="notebook">
+  <h2 class="scr" id="nbTitle">بعد الماتش</h2>
+  <div class="nb-open" id="nbBook">
+    <div class="nb-page left"><div class="nb-lines"></div></div>
+    <div class="nb-page">
+      <div class="nb-lines"></div>
+      <div class="nb-names">
+        <div class="nb-name" id="nbName1"></div>
+        <div class="nb-name" id="nbName2"></div>
+      </div>
+    </div>
+    <div class="nb-cover" id="nbCover">
+      <div class="nb-cover-title">دفتر الفوز</div>
+      <div class="nb-cover-sub">مزاد الأساطير</div>
+    </div>
+  </div>
+  <div class="nb-verdict" id="nbVerdict"></div>
+  <button class="btn gold" id="nbNext" style="font-size:18px; max-width:340px; display:none">عرض تقرير الماتش</button>
+</div>
+
+<!-- REPORT -->
+<div class="screen" id="report">
+  <h2 class="scr">تقرير الماتش</h2>
+  <div class="hint" id="repVs" style="margin-top:0">فوزك على علي</div>
+  <div class="score" id="repScore">0-0</div>
+  <div class="rep-pens" id="repPens" style="display:none"></div>
+  <div class="feed" id="repFeed"></div>
+  <button class="btn small" id="repSkip">تخطي العرض ⏩</button>
+  <div id="repEnd" class="bigbtn-col" style="display:none">
+    <div class="rep-card" id="repStory" style="display:none"><h4>تحليل الماتش</h4><ul class="rep-story" id="repStoryList"></ul><div class="foot" id="repStyle"></div></div>
+    <div class="rep-card" id="repStats" style="display:none"><h4>إحصائيات الماتش</h4><div class="rs-names"><span id="rsNameA">إنت</span><span id="rsNameB">AI</span></div><div id="repStatRows"></div></div>
+    <div class="rep-card" id="repRatings" style="display:none"><h4>تقييم اللاعيبة</h4><div class="rt-cols"><div class="rt-col" id="rtA"></div><div class="rt-col" id="rtB"></div></div></div>
+    <div class="rep-row"><div class="k">الأهداف</div><div class="v" id="repGoals">-</div></div>
+    <div class="rep-row"><div class="k">الصناعة</div><div class="v" id="repAssists">-</div></div>
+    <div class="rep-row"><div class="k">رجل المباراة</div><div class="v" id="repMom">-</div></div>
+    <div class="rep-row" style="border-color:var(--gold)"><div class="v" id="repCoins" style="color:var(--gold2)">+10 كوين كيرا</div></div>
+    <button class="btn gold" id="playAgain" style="font-size:18px">العب تاني</button>
+    <button class="back" data-back="home" style="align-self:center">الرئيسية</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
