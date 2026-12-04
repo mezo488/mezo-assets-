@@ -45,7 +45,7 @@
   addEventListener('keydown', function (e) {
     if (e.repeat) return; keys[e.code] = true;
     if (e.code === 'Space' || e.code === 'KeyJ') { inp.passPress = true; e.preventDefault(); }
-    if (e.code === 'KeyQ') inp.lobPress = true; if (e.code === 'KeyE') inp.thruPress = true;
+    if (e.code === 'KeyF') inp.skillPress = true; if (e.code === 'KeyQ') inp.lobPress = true; if (e.code === 'KeyE') inp.thruPress = true;
     if (e.code === 'KeyK' || e.code === 'KeyL') { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }
     if (e.code === 'KeyC') inp.switchPress = true;
     recompute();
@@ -72,6 +72,7 @@
     el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u);
   }
   bindBtn(document.querySelector('.btn.pass'), function () { inp.passPress = true; });
+  bindBtn(document.querySelector('.btn.skill'), function () { inp.skillPress = true; });
   bindBtn(document.querySelector('.btn.lob'), function () { inp.lobPress = true; });
   bindBtn(document.querySelector('.btn.thru'), function () { inp.thruPress = true; });
   bindBtn(document.querySelector('.btn.shoot'), function () { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }, function () { inp.shootDown = false; inp.shootUp = true; });

@@ -88,7 +88,7 @@
     this.team(ht).forEach(function (p) { if (p.role === 'GK') return; var d = Math.hypot(p.x - bp.x, p.z - bp.z); if (d < bd) { bd = d; best = p; } });
     if (best && best.id !== G.ctrl) {
       var dc = Math.hypot(cur.x - bp.x, cur.z - bp.z);
-      if (force || bd < dc - 1.5) this.setCtrl(best.id);
+      if (force || bd < dc - 0.8) this.setCtrl(best.id);
     }
   };
   P.predictBall = function (s) { var b = this.G.ball; if (b.owner >= 0) { var o = this.G.players[b.owner]; return { x: o.x, z: o.z }; } return { x: clamp(b.x + b.vx * s * 0.85, -HX, HX), z: clamp(b.z + b.vz * s * 0.85, -HZ, HZ) }; };
@@ -370,7 +370,9 @@
     if (wantSp) p.stam = Math.max(0, p.stam - 0.2 * dt); else p.stam = Math.min(1, p.stam + (m > 0.3 ? 0.07 : 0.16) * dt);
     if (p.stam <= 0.01) p.tired = true; else if (p.tired && p.stam > 0.25) p.tired = false;
     G.stam = p.stam; G.tired = !!p.tired;
-    var vmax = this.maxSpeed(p, wantSp ? 'sprint' : 'run') * (p.tired ? 0.92 : 1);
+    if (inp.skillPress && p.skillCd <= 0 || (inp.skillPress && p.skillCd === undefined)) { inp.skillPress = false; if (p.stam > 0.12) { p.stam -= 0.1; p.dashT = 0.32; p.skillCd = 1.1; p.protect = Math.max(p.protect, 0.45); } }
+    inp.skillPress = false; if (p.skillCd > 0) p.skillCd -= dt; if (p.dashT > 0) p.dashT -= dt;
+    var vmax = this.maxSpeed(p, wantSp ? 'sprint' : 'run') * (p.tired ? 0.92 : 1) * (p.dashT > 0 ? 1.4 : 1);
     if (b.owner === p.idx) vmax *= 0.94;
     if (m > 0.15) p.des = { vx: mx * vmax * Math.min(1, m * 1.2), vz: mz * vmax * Math.min(1, m * 1.2) }; else p.des = { vx: 0, vz: 0 };
     if (p.pend) p.des = { vx: 0, vz: 0 };

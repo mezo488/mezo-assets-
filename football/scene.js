@@ -221,6 +221,14 @@
     new THREE.PlaneGeometry(PLANE_L, PLANE_W),
     new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 0.95, metalness: 0.0 })
   );
+  // CC0 grass detail (ambientCG Grass004, see tex/LICENSE_grass.txt): fine blade relief on top of the mowing stripes
+  (function () {
+    if (location.search.indexOf('plain=1') >= 0) return;
+    new THREE.TextureLoader().load('tex/grass_normal_512.jpg', function (t) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(52, 34); t.anisotropy = 4;
+      pitch.material.normalMap = t; pitch.material.normalScale = new THREE.Vector2(0.55, 0.55); pitch.material.needsUpdate = true;
+    }, undefined, function () {});
+  })();
   pitch.rotation.x = -Math.PI / 2;
   pitch.receiveShadow = true;
   scene.add(pitch);

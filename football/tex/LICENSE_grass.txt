@@ -1,0 +1,2 @@
+grass_normal_512.jpg and grass_detail_512.jpg are resized from "Grass004" (1K JPG) on ambientCG, https://ambientcg.com/a/Grass004
+License: Creative Commons CC0 1.0 Universal (https://docs.ambientcg.com/license/). No attribution required; credit given here anyway.
