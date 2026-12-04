@@ -461,6 +461,176 @@
     "shorts": "#ffffff",
     "socks": "#00a3a3"
    }
+  },
+  "eg_020": {
+   "name": "وادي دجلة",
+   "short": "وادي دجلة",
+   "en": "Wadi Degla",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_033": {
+   "name": "بتروجت",
+   "short": "بتروجت",
+   "en": "Petrojet",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_026": {
+   "name": "غزل المحلة",
+   "short": "غزل المحلة",
+   "en": "Ghazl El Mahalla",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "eg_022": {
+   "name": "أولمبي القناة",
+   "short": "القناة",
+   "en": "Olympic El Qanah",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "eg_034": {
+   "name": "بترول أسيوط",
+   "short": "بترول أسيوط",
+   "en": "Petrol Asyut",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "eg_036": {
+   "name": "أبو قير للأسمدة",
+   "short": "أبو قير",
+   "en": "Abou Qir Fertilizers",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_028": {
+   "name": "دكرنس",
+   "short": "دكرنس",
+   "en": "Dekernes",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_035": {
+   "name": "حرس الحدود",
+   "short": "حرس الحدود",
+   "en": "Haras El Hodoud",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_019": {
+   "name": "لافيينا",
+   "short": "لافيينا",
+   "en": "La Viena",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_029": {
+   "name": "النصر للتعدين",
+   "short": "النصر",
+   "en": "Al Nasr Lel Taaden",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_031": {
+   "name": "نجوم",
+   "short": "نجوم",
+   "en": "Nogoom FC",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_025": {
+   "name": "بروكسي",
+   "short": "بروكسي",
+   "en": "Proxy",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_027": {
+   "name": "راية",
+   "short": "راية",
+   "en": "Raya",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_030": {
+   "name": "السكة الحديد",
+   "short": "السكة",
+   "en": "El Sekka El Hadid",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "eg_024": {
+   "name": "جمهورية شبين",
+   "short": "شبين",
+   "en": "Gomhoriat Shebin",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_021": {
+   "name": "طنطا",
+   "short": "طنطا",
+   "en": "Tanta",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_023": {
+   "name": "تليفونات بني سويف",
+   "short": "تليفونات",
+   "en": "Telephonat Beni Suef",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
   }
  },
  "competitions": {
@@ -4706,13 +4876,1561 @@
     "pos": "LB",
     "rating": 52
    }
+  ],
+  "eg_020": [
+   {
+    "number": 1,
+    "name": "Amr Hossam",
+    "pos": "GK",
+    "rating": 57
+   },
+   {
+    "number": 13,
+    "name": "Ziad Seyam",
+    "pos": "GK",
+    "rating": 54
+   },
+   {
+    "number": 2,
+    "name": "Shady Maher",
+    "pos": "RB",
+    "rating": 61
+   },
+   {
+    "number": 6,
+    "name": "Kamal Aboul-Fetouh",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 24,
+    "name": "Riga",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 3,
+    "name": "Omar Adly",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 17,
+    "name": "Hamza Hassan",
+    "pos": "CM",
+    "rating": 61
+   },
+   {
+    "number": 34,
+    "name": "Mees Kaandorp",
+    "pos": "CM",
+    "rating": 61
+   },
+   {
+    "number": 8,
+    "name": "Ahmed Scholes",
+    "pos": "DM",
+    "rating": 61
+   },
+   {
+    "number": 14,
+    "name": "Mohamed Abdelaati",
+    "pos": "CM",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "Franck Boli",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 10,
+    "name": "Mahmoud Diasty",
+    "pos": "LW",
+    "rating": 62
+   },
+   {
+    "number": 22,
+    "name": "Zizo",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 32,
+    "name": "Ahmed Farouk",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 23,
+    "name": "Ahmed Ayman",
+    "pos": "RB",
+    "rating": 59
+   }
+  ],
+  "eg_033": [
+   {
+    "number": 1,
+    "name": "Omar Salah",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 16,
+    "name": "Abdelkafi Ragab",
+    "pos": "GK",
+    "rating": 54
+   },
+   {
+    "number": 25,
+    "name": "Barakat Haggag",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 7,
+    "name": "Karim El Deeb",
+    "pos": "LB",
+    "rating": 60
+   },
+   {
+    "number": 40,
+    "name": "Youssef Abdeltawab",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 3,
+    "name": "Islam Abdallah",
+    "pos": "LB",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "Adham Hamed",
+    "pos": "CM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "Mohamed Ali Okasha",
+    "pos": "DM",
+    "rating": 61
+   },
+   {
+    "number": 2,
+    "name": "Amadou Djoulde Bah",
+    "pos": "DM",
+    "rating": 57
+   },
+   {
+    "number": 12,
+    "name": "Abdelrahman Ramadan",
+    "pos": "DM",
+    "rating": 54
+   },
+   {
+    "number": 19,
+    "name": "Mostafa El Badry",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 9,
+    "name": "Badr Mousa",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 21,
+    "name": "Abubakar Liadi",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 11,
+    "name": "Mohamed Dodo",
+    "pos": "RW",
+    "rating": 59
+   },
+   {
+    "number": 14,
+    "name": "Mostafa El Gamal",
+    "pos": "RW",
+    "rating": 59
+   }
+  ],
+  "eg_026": [
+   {
+    "number": 16,
+    "name": "Amer Amer",
+    "pos": "GK",
+    "rating": 56
+   },
+   {
+    "number": 1,
+    "name": "Ahmed El Nafarawy",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 3,
+    "name": "Ahmed El Aash",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 23,
+    "name": "Fares Nechat",
+    "pos": "RB",
+    "rating": 61
+   },
+   {
+    "number": 12,
+    "name": "Yehia Zakaria",
+    "pos": "LB",
+    "rating": 61
+   },
+   {
+    "number": 4,
+    "name": "Ahmed Shousha",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 17,
+    "name": "Abdelrahman Shika",
+    "pos": "CM",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "Mory Touré",
+    "pos": "DM",
+    "rating": 61
+   },
+   {
+    "number": 8,
+    "name": "Moaz Abdelsalam",
+    "pos": "CM",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "Rached Arfaoui",
+    "pos": "CM",
+    "rating": 60
+   },
+   {
+    "number": 63,
+    "name": "Abdo Yehia",
+    "pos": "RW",
+    "rating": 58
+   },
+   {
+    "number": 41,
+    "name": "Saïdi Kibou",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 7,
+    "name": "Mohamed Ashraf",
+    "pos": "RW",
+    "rating": 57
+   },
+   {
+    "number": 5,
+    "name": "Abdelfattah Sheta",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 66,
+    "name": "Abdelrahman Rashdan",
+    "pos": "CB",
+    "rating": 57
+   }
+  ],
+  "eg_022": [
+   {
+    "number": 16,
+    "name": "Mohamed Shaaban",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 1,
+    "name": "Mostafa Mahmoud",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 5,
+    "name": "Ibrahim Samy",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 2,
+    "name": "Momen Mahdy",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 4,
+    "name": "Mahmoud Rizk",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 15,
+    "name": "Mohab Samy",
+    "pos": "LB",
+    "rating": 57
+   },
+   {
+    "number": 66,
+    "name": "Mohamed Helal",
+    "pos": "AM",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "Hafiz Ibrahim",
+    "pos": "CM",
+    "rating": 60
+   },
+   {
+    "number": 6,
+    "name": "Momen Rady",
+    "pos": "DM",
+    "rating": 57
+   },
+   {
+    "number": 8,
+    "name": "Mahmoud Hersha",
+    "pos": "DM",
+    "rating": 57
+   },
+   {
+    "number": 80,
+    "name": "Ramy Najjarine",
+    "pos": "RW",
+    "rating": 61
+   },
+   {
+    "number": 18,
+    "name": "Mawuli Wayo",
+    "pos": "LW",
+    "rating": 60
+   },
+   {
+    "number": 10,
+    "name": "Mody Shalata",
+    "pos": "LW",
+    "rating": 59
+   },
+   {
+    "number": 30,
+    "name": "Osama El Nagar",
+    "pos": "RB",
+    "rating": 57
+   },
+   {
+    "number": 98,
+    "name": "Hassan El Shazly",
+    "pos": "RB",
+    "rating": 57
+   }
+  ],
+  "eg_034": [
+   {
+    "number": 1,
+    "name": "Amgad Youssef",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 16,
+    "name": "Karim Emad",
+    "pos": "GK",
+    "rating": 56
+   },
+   {
+    "number": 5,
+    "name": "Mahmoud Alaa",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "Ahmed Shokry",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 24,
+    "name": "Mahmoud Okal",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 12,
+    "name": "Ziad Tarek",
+    "pos": "LB",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "Ahmed Hamzawi",
+    "pos": "DM",
+    "rating": 57
+   },
+   {
+    "number": 26,
+    "name": "Abdelrahman El Khamisi",
+    "pos": "DM",
+    "rating": 57
+   },
+   {
+    "number": 19,
+    "name": "Mohamed Hesha",
+    "pos": "AM",
+    "rating": 57
+   },
+   {
+    "number": 18,
+    "name": "Abdo Keshkesh",
+    "pos": "DM",
+    "rating": 56
+   },
+   {
+    "number": 11,
+    "name": "Mostafa Sadafa",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 15,
+    "name": "Ahmed Khaled",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 9,
+    "name": "Mohamed Eid",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 30,
+    "name": "Abdelrahman Medhat",
+    "pos": "RB",
+    "rating": 56
+   },
+   {
+    "number": 19,
+    "name": "Ibrahim Abbas",
+    "pos": "CM",
+    "rating": 56
+   }
+  ],
+  "eg_036": [
+   {
+    "number": 1,
+    "name": "Mahmoud Genesh",
+    "pos": "GK",
+    "rating": 56
+   },
+   {
+    "number": 25,
+    "name": "Mohamed Shika",
+    "pos": "GK",
+    "rating": 56
+   },
+   {
+    "number": 20,
+    "name": "Ahmed Awad",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 3,
+    "name": "Gaber Kamel",
+    "pos": "LB",
+    "rating": 57
+   },
+   {
+    "number": 27,
+    "name": "Ahmed Dahesh",
+    "pos": "LB",
+    "rating": 57
+   },
+   {
+    "number": 6,
+    "name": "Mohamed Alaa",
+    "pos": "RB",
+    "rating": 57
+   },
+   {
+    "number": 14,
+    "name": "Ramez Milad",
+    "pos": "DM",
+    "rating": 59
+   },
+   {
+    "number": 30,
+    "name": "Youssef Hamdi",
+    "pos": "CM",
+    "rating": 57
+   },
+   {
+    "number": 8,
+    "name": "Emad Hamdi",
+    "pos": "DM",
+    "rating": 56
+   },
+   {
+    "number": 7,
+    "name": "Ocha",
+    "pos": "CM",
+    "rating": 56
+   },
+   {
+    "number": 40,
+    "name": "Prince Tweneboah",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 23,
+    "name": "Favour Akem",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 38,
+    "name": "Mohamed Camara",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 12,
+    "name": "Islam Ashraf",
+    "pos": "LB",
+    "rating": 56
+   },
+   {
+    "number": 24,
+    "name": "Ayman El Gazar",
+    "pos": "RB",
+    "rating": 56
+   }
+  ],
+  "eg_028": [
+   {
+    "number": 40,
+    "name": "Ahmed Boska",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 66,
+    "name": "Mostafa Samir",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Youssef Hany",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 5,
+    "name": "Hesham Nouh",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 20,
+    "name": "Ahmed Atallah",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Salah Youssef",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Mostafa Mohamed",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 4,
+    "name": "Rabia Yosri",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 8,
+    "name": "Abdelalim El Sayed",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 18,
+    "name": "Mohamed Morsi",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 7,
+    "name": "Saad Gamal",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 10,
+    "name": "Omar El Bakri",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 37,
+    "name": "Ekaa",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "Alaa Abdelaziz",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Moza",
+    "pos": "RB",
+    "rating": 52
+   }
+  ],
+  "eg_035": [
+   {
+    "number": 40,
+    "name": "Ayman Ragab",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 13,
+    "name": "Amr Shaaban",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Kouassi Kouadja",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Youssef Sabra",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 2,
+    "name": "Saidou",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 5,
+    "name": "Ibrahim Abdelhakim",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Ikenna Cooper",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Youssef Marie",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Omar Saviola",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Mohamed Magli",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 7,
+    "name": "Aziz Abid",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Youssef Wagih",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Ahmed Refaat",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Ahmed Said",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 4,
+    "name": "Kalosha",
+    "pos": "CB",
+    "rating": 52
+   }
+  ],
+  "eg_019": [
+   {
+    "number": 40,
+    "name": "Mostafa Abdelsatar",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Mohamed Gamal",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 2,
+    "name": "Karim Alaa",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Hamada Farouk",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Abdallah Gomaa",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Hazem Khaled",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Hossam El Sanea",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Abdallah El Said",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Mohamed Mamdouh",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Amar Shehata",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Mohamed Wagdi",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 50,
+    "name": "Bashar Ashraf",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 51,
+    "name": "Karim Yamal",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 52,
+    "name": "Awad Fathi",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 53,
+    "name": "Fares Tarek",
+    "pos": "RB",
+    "rating": 52
+   }
+  ],
+  "eg_029": [
+   {
+    "number": 40,
+    "name": "Mohamed Sherif",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Hossam Haridi",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 18,
+    "name": "Mohamed Abdo",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Ali Shaaban",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Ahmed Sobhi",
+    "pos": "RB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Hamdy Mosalem",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Mohamed Bakri",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Mohamed El Halawani",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Benzema",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Mahmoud Naim",
+    "pos": "RB",
+    "rating": 52
+   },
+   {
+    "number": 14,
+    "name": "Hossam Abdelsabour",
+    "pos": "RB",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Ali El Barqi",
+    "pos": "RB",
+    "rating": 52
+   }
+  ],
+  "eg_031": [
+   {
+    "number": 40,
+    "name": "Abdelrahman Ayman",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "El Sayed Fotouh",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Kamal Sobhi",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Ramy Amr",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 20,
+    "name": "Ahmed Gharib",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Abdelaziz Moawad",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Khaled Salah",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Seif Ehab",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Mohamed Adel",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Mohamed Hammam",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Abdallah Bouda",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 50,
+    "name": "Mohy Gomaa",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 51,
+    "name": "Ahmed Batta",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 52,
+    "name": "Ahmed Nagy",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 53,
+    "name": "Ahmed Gabal",
+    "pos": "ST",
+    "rating": 52
+   }
+  ],
+  "eg_025": [
+   {
+    "number": 1,
+    "name": "Beltagy Samir",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 16,
+    "name": "Mahmoud Maher",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 4,
+    "name": "Ahmed Emad",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 6,
+    "name": "Karim Yakan",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 5,
+    "name": "Mahmoud Ayman",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 24,
+    "name": "Omar Anwar",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 14,
+    "name": "Mohamed Gamal",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 11,
+    "name": "Karim Essam",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 10,
+    "name": "Mohamed Yousri",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "Hassan Samir",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 13,
+    "name": "Allassane Doumbia",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 33,
+    "name": "Mahmoud Felix",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 40,
+    "name": "Hassan Mousa",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 12,
+    "name": "Salah Youssef",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 7,
+    "name": "Essam Sobhy",
+    "pos": "RB",
+    "rating": 52
+   }
+  ],
+  "eg_027": [
+   {
+    "number": 16,
+    "name": "Mohamed Mokhtar",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 40,
+    "name": "Mohamed Hussein",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Ahmed Menam",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Mahmoud El Malek",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 12,
+    "name": "Mohamed El Koumy",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 6,
+    "name": "Ali Abbas",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Karim Khamis",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 3,
+    "name": "Ali El Masry",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Youssef Mohamed",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Abdelrahman Gondaya",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Abdallah Bahr",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 77,
+    "name": "Gaber Salem",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Belal Zakaria",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 30,
+    "name": "Mohamed Hamed",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Mahmoud Belia",
+    "pos": "AM",
+    "rating": 52
+   }
+  ],
+  "eg_030": [
+   {
+    "number": 16,
+    "name": "Mohamed Fawzi",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 1,
+    "name": "Hossam Hasabo",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 6,
+    "name": "Fahd Aboul-Fetouh",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 4,
+    "name": "Mohamed Gebs",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 29,
+    "name": "Gamal Magdy",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 40,
+    "name": "Ahmed Fawzy",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 3,
+    "name": "Abdelrahman Ashri",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 25,
+    "name": "Ahmed Adel",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 27,
+    "name": "Naser Naser",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Youssef Magdy",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 21,
+    "name": "Mahmoud Morsi",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 7,
+    "name": "Ahmed Essam",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 77,
+    "name": "U19\") Zein Ahmed",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 2,
+    "name": "Ziad Ashraf",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "Islam Adel",
+    "pos": "LB",
+    "rating": 52
+   }
+  ],
+  "eg_024": [
+   {
+    "number": 40,
+    "name": "Haytham Mohamed",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Ahmed El Sheikh",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Abdallah Shalaby",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Mohamed Basten",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Youssef Adel",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Ibrahim Fadel",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Mohamed Adel",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Mahmoud Ghaly",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Gouda Ayman",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Mohamed El Sayed",
+    "pos": "AM",
+    "rating": 52
+   },
+   {
+    "number": 50,
+    "name": "Alaa Salama",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 51,
+    "name": "Hamoudi Sheta",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 52,
+    "name": "Gedo",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 53,
+    "name": "Ahmed El Rousi",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 12,
+    "name": "Mohamed Abdelmonem",
+    "pos": "RB",
+    "rating": 52
+   }
+  ],
+  "eg_021": [
+   {
+    "number": 40,
+    "name": "Ahmed El Saadani",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Mostafa El Koumy",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Mahmoud Masoud",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Haka",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Mido Hossam",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Ahmed El Kohy",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Farid Shawky",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Mano",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Shehab Fathi",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Hassoun Mohamed",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 50,
+    "name": "Mahmoud Shabrawy",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 51,
+    "name": "Tolba Mohamed",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 52,
+    "name": "Mostafa Dahy",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 53,
+    "name": "Ehab Samir",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 54,
+    "name": "Mohamed Aboul-Ela",
+    "pos": "LB",
+    "rating": 52
+   }
+  ],
+  "eg_023": [
+   {
+    "number": 40,
+    "name": "Mostafa Hassan",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Mohamed Salah",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Ahmed Reda",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 2,
+    "name": "Mahmoud Hamdi",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 3,
+    "name": "Nabil Abo Samra",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "Omar Bakri",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Abdallah El Ballat",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 12,
+    "name": "Maxime Ntchinda Tatchio",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 33,
+    "name": "Aliou Dembele",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Hamdi Seif",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 27,
+    "name": "Omar El Said",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Mamadou Ndioko Niass",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 10,
+    "name": "Mostafa Hesham",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 19,
+    "name": "Youssef Adel",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Ahmed Mohsen",
+    "pos": "RB",
+    "rating": 52
+   }
   ]
  },
  "sources": [
   "https://en.wikipedia.org/wiki/2025%E2%80%9326_Egyptian_Premier_League",
   "https://www.transfermarkt.com/premier-league/startseite/wettbewerb/EGY1/saison_id/2025 (per-club squad pages, season 25/26)",
   "https://en.wikipedia.org/wiki/2025%E2%80%9326_CAF_Champions_League",
-  "https://www.transfermarkt.com squad pages 26/27 (African clubs)"
+  "https://www.transfermarkt.com squad pages 26/27 (African clubs)",
+  "https://www.transfermarkt.com/second-division-a/startseite/wettbewerb/EGY2",
+  "https://en.wikipedia.org/wiki/2025%E2%80%9326_Egyptian_Second_Division_A"
  ],
  "note": "Names in Latin script as listed by the source. No crests, faces or likenesses. Add your own images."
 }
