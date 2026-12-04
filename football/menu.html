@@ -347,13 +347,14 @@ function renderDLeague(L, R) {
   R.innerHTML = '<div class="card"><h3>الترتيب</h3>' + tb + '</div>' + (st.lgHist.length ? '<div class="card"><h3>المواسم اللي فاتت</h3>' + st.lgHist.map(function (x) { return '<div class="fx"><span class="h">موسم ' + x.s + '</span><span class="sc">' + x.pos + '</span><span class="a">' + KFDream.TIER_AR[x.t] + ' · ' + x.pts + ' نقطة</span></div>'; }).join('') + '</div>' : '');
 }
 function renderDMgr(L, R) {
+  var rn = Identity.realNames(); function mn(m) { return rn && m.real ? m.real : m.ar; }
   var st = ensureDream(), ms = KFDream.mgrState(st), act = KFDream.mgrOf(st);
   var BN = { GK: 'حارس', D: 'دفاع', M: 'وسط', F: 'هجوم' };
   function row(m) {
     var own = ms.own.indexOf(m.id) >= 0, on = ms.act === m.id, bn = Object.keys(m.bonus).map(function (k) { return BN[k] + ' +' + m.bonus[k]; }).join(' · ');
-    return '<div class="lv ' + (on ? 'done' : '') + '"><span class="lt">' + m.ar + ' · ' + m.style + '<small>' + m.rar + ' · ' + bn + '</small></span>' + (own ? (on ? '<span class="muted">شغال ✔</span> <button data-mset="">شيله</button>' : '<button class="primary" data-mset="' + m.id + '">شغّله</button>') : '<span class="lr">🪙 ' + fm(m.price) + '</span><button class="primary" data-mbuy="' + m.id + '">افتح</button>') + '</div>';
+    return '<div class="lv ' + (on ? 'done' : '') + '"><span class="lt">' + mn(m) + ' · ' + m.style + '<small>' + m.rar + ' · ' + bn + '</small></span>' + (own ? (on ? '<span class="muted">شغال ✔</span> <button data-mset="">شيله</button>' : '<button class="primary" data-mset="' + m.id + '">شغّله</button>') : '<span class="lr">🪙 ' + fm(m.price) + '</span><button class="primary" data-mbuy="' + m.id + '">افتح</button>') + '</div>';
   }
-  L.innerHTML = dreamTop() + '<div class="card"><h3>المدربين</h3><div class="muted">مدرب واحد شغال في نفس الوقت. بيحدد أسلوب الفريق في الماتش ويزود تقييم الخطوط اللي بيعتمد عليها. ' + (act ? 'الشغال: ' + act.ar + ' (' + act.style + ')' : 'مفيش مدرب شغال، بتختار الخطة بنفسك من فريقي.') + '</div></div>' + KFDream.MGR.map(row).join('');
+  L.innerHTML = dreamTop() + '<div class="card"><h3>المدربين</h3><div class="muted">مدرب واحد شغال في نفس الوقت. بيحدد أسلوب الفريق في الماتش ويزود تقييم الخطوط اللي بيعتمد عليها. ' + (act ? 'الشغال: ' + mn(act) + ' (' + act.style + ')' : 'مفيش مدرب شغال، بتختار الخطة بنفسك من فريقي.') + '</div></div>' + KFDream.MGR.map(row).join('');
   R.innerHTML = '';
 }
 function renderDMis(L, R) {

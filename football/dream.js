@@ -56,11 +56,11 @@
 
   // managers: fictional first names only. Each one fixes the team style and adds line bonuses. One active at a time. Prices are estimates.
   var MGR = [
-    { id: 'm0', ar: 'سالم', style: 'متوازن', tac: 'balanced', price: 0, bonus: { GK: 1, D: 1, M: 1, F: 1 }, rar: 'عادي' },
-    { id: 'm1', ar: 'أدهم', style: 'ضغط عالي', tac: 'press', price: 4000, bonus: { M: 2, F: 1 }, rar: 'نادر' },
-    { id: 'm2', ar: 'رامي', style: 'هجمات مرتدة', tac: 'counter', price: 4500, bonus: { F: 3 }, rar: 'نادر' },
-    { id: 'm3', ar: 'تامر', style: 'استحواذ', tac: 'poss', price: 5000, bonus: { M: 3 }, rar: 'ملحمي' },
-    { id: 'm4', ar: 'ساهر', style: 'دفاع متأخر', tac: 'deep', price: 4000, bonus: { GK: 2, D: 2 }, rar: 'نادر' }
+    { id: 'm0', real: 'Carlo Ancelotti', ar: 'سالم', style: 'متوازن', tac: 'balanced', price: 0, bonus: { GK: 1, D: 1, M: 1, F: 1 }, rar: 'عادي' },
+    { id: 'm1', real: 'Jurgen Klopp', ar: 'أدهم', style: 'ضغط عالي', tac: 'press', price: 4000, bonus: { M: 2, F: 1 }, rar: 'نادر' },
+    { id: 'm2', real: 'Jose Mourinho', ar: 'رامي', style: 'هجمات مرتدة', tac: 'counter', price: 4500, bonus: { F: 3 }, rar: 'نادر' },
+    { id: 'm3', real: 'Pep Guardiola', ar: 'تامر', style: 'استحواذ', tac: 'poss', price: 5000, bonus: { M: 3 }, rar: 'ملحمي' },
+    { id: 'm4', real: 'Diego Simeone', ar: 'ساهر', style: 'دفاع متأخر', tac: 'deep', price: 4000, bonus: { GK: 2, D: 2 }, rar: 'نادر' }
   ];
   function mgrState(st) { if (!st.mgr) st.mgr = { own: ['m0'], act: null }; return st.mgr; }
   function mgrOf(st) { var s = mgrState(st); return s.act ? MGR.filter(function (m) { return m.id === s.act; })[0] || null : null; }
