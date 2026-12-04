@@ -282,7 +282,7 @@
       } else {
         var has = hasTeam === p.team;
         var tc = (self.tac && self.tac[p.team]) || 'balanced';
-        var rel = p.base[0] + d * b.x * 0.42 + (has ? ({ press: 10, deep: 6, counter: 5 }[tc] || 9) : ({ press: 3, deep: -9, counter: -7 }[tc] || -3));
+        var rel = p.base[0] + d * b.x * 0.42 + (has ? ({ press: 10, deep: 6, counter: 5, poss: 7 }[tc] || 9) : ({ press: 3, deep: -9, counter: -7, poss: 0 }[tc] || -3));
         if (tc === 'counter' && !has && p.role === 'F') rel = Math.max(rel, 4 + p.base[0] * 0.2);
         var lo = -46, hi = p.role === 'D' ? (has ? 16 : 2) : (p.role === 'M' ? (has ? 38 : 22) : 46);
         if (p.role === 'F' && has) rel = Math.max(rel, d * b.x + 10);
@@ -362,6 +362,7 @@
     // pass?
     var pressure = nd < 3 ? 1 : 0, wantPass = pressure ? 0.7 : 0.2;
     if (p.role === 'D' && (p.x * d) < -15) wantPass += 0.1;
+    if (this.tac && this.tac[p.team] === 'poss') wantPass += 0.25;
     if (this.rnd() < wantPass) {
       var q = this.bestPass(p, d, 0, false);
       if (q && (q.x - p.x) * d > -8) { this.passTo(p, q); }

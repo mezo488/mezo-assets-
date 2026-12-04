@@ -53,9 +53,23 @@
     cs.forEach(function (c) { if (c) { var k = c.team.slice(0, 2); cn[k] = (cn[k] || 0) + 1; } });
     return cs.map(function (c, i) { if (!c) return 0; var l = 0; cs.forEach(function (d, j) { if (j !== i && d && d.team === c.team) l++; }); return Math.min(3, Math.min(2, l) + (cn[c.team.slice(0, 2)] >= 6 ? 1 : 0)); });
   }
+
+  // managers: fictional first names only. Each one fixes the team style and adds line bonuses. One active at a time. Prices are estimates.
+  var MGR = [
+    { id: 'm0', ar: 'سالم', style: 'متوازن', tac: 'balanced', price: 0, bonus: { GK: 1, D: 1, M: 1, F: 1 }, rar: 'عادي' },
+    { id: 'm1', ar: 'أدهم', style: 'ضغط عالي', tac: 'press', price: 4000, bonus: { M: 2, F: 1 }, rar: 'نادر' },
+    { id: 'm2', ar: 'رامي', style: 'هجمات مرتدة', tac: 'counter', price: 4500, bonus: { F: 3 }, rar: 'نادر' },
+    { id: 'm3', ar: 'تامر', style: 'استحواذ', tac: 'poss', price: 5000, bonus: { M: 3 }, rar: 'ملحمي' },
+    { id: 'm4', ar: 'ساهر', style: 'دفاع متأخر', tac: 'deep', price: 4000, bonus: { GK: 2, D: 2 }, rar: 'نادر' }
+  ];
+  function mgrState(st) { if (!st.mgr) st.mgr = { own: ['m0'], act: null }; return st.mgr; }
+  function mgrOf(st) { var s = mgrState(st); return s.act ? MGR.filter(function (m) { return m.id === s.act; })[0] || null : null; }
+  function effTac(st) { var m = mgrOf(st); return m ? m.tac : (st.tac || 'balanced'); }
+  function buyMgr(st, id) { var m = MGR.filter(function (x) { return x.id === id; })[0], s = mgrState(st); if (!m || s.own.indexOf(id) >= 0) return { ok: false, why: 'owned' }; if (st.coins < m.price) return { ok: false, why: 'coins' }; st.coins -= m.price; s.own.push(id); return { ok: true }; }
+  function setMgr(st, id) { var s = mgrState(st); if (id && s.own.indexOf(id) < 0) return false; s.act = id || null; return true; }
   function roster(st) {
     var slots = SQ.FORMS[st.form], per = chem(st);
-    return st.xi.map(function (id, i) { var c = boost(st.cards[id]); return { name: c.name, number: c.number, rating: Math.min(99, SQ.effective(c, slots[i]) + per[i]), team: c.team }; });
+    return st.xi.map(function (id, i) { var c = boost(st.cards[id]); return { name: c.name, number: c.number, rating: Math.min(99, SQ.effective(c, slots[i]) + per[i] + ((mgrOf(st) && mgrOf(st).bonus[slots[i]]) || 0)), team: c.team }; });
   }
   function teamRating(st) { var r = roster(st); return r.length ? Math.round(r.reduce(function (a, p) { return a + p.rating; }, 0) / r.length) : 0; }
   function valid(st) { return st.xi.length === 11 && new Set(st.xi).size === 11 && st.xi.every(function (i) { return st.cards[i]; }); }
@@ -91,8 +105,8 @@
   }
 
   // ---------- batch 1: tactics, upgrades, missions, league ----------
-  var TACS = [{ id: 'balanced', ar: 'متوازن' }, { id: 'press', ar: 'ضغط عالي' }, { id: 'deep', ar: 'دفاع متأخر' }, { id: 'counter', ar: 'هجمات مرتدة' }];
-  function aiTac(id) { return TACS[hash('tac' + id) % 4].id; }
+  var TACS = [{ id: 'balanced', ar: 'متوازن' }, { id: 'press', ar: 'ضغط عالي' }, { id: 'deep', ar: 'دفاع متأخر' }, { id: 'counter', ar: 'هجمات مرتدة' }, { id: 'poss', ar: 'استحواذ' }];
+  function aiTac(id) { return TACS[hash('tac' + id) % 5].id; }
   function upgCost(e) { var lv = e.lv || 0, base = 400 * (lv + 1) * (lv + 1); return e.n > 1 ? Math.round(base / 2) : base; }
   function upgrade(st, id) {
     var e = st.cards[id]; if (!e) return { ok: false, why: 'no' }; var lv = e.lv || 0; if (lv >= 5) return { ok: false, why: 'max' };
@@ -164,5 +178,5 @@
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.cards) return s; } catch (e) {} return null; }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  return { TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
+  return { MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
 });
