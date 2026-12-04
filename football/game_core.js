@@ -386,15 +386,15 @@
       // no ball: short sprint burst / switch
       this.humanSwitch();
     }
-    if ((inp.lobPress || inp.thruPress) && hasBall && !p.pend) {
-      var lob = inp.lobPress, q2 = this.bestPass(p, ax, az, true);
+    if ((inp.lobPress || inp.thruPress || inp.thruLobPress) && hasBall && !p.pend) {
+      var lob = inp.lobPress, tl = inp.thruLobPress, q2 = this.bestPass(p, ax, az, true);
       if (q2) {
         var ddx = q2.x - p.x, ddz = q2.z - p.z, dst = Math.hypot(ddx, ddz), spd = lob ? clamp(10 + dst * 0.55, 12, 22) : clamp(11 + dst * 0.9, 13, 26);
-        var tt2 = dst / spd * (lob ? 1.0 : 1.35), tx2 = q2.x + q2.vx * tt2 + (lob ? 0 : d * 5), tz2 = q2.z + q2.vz * tt2;
-        this.kick(p, tx2 - p.x, tz2 - p.z, spd, lob ? 7 + dst * 0.08 : 0.3, 'pass'); p.pend.target = q2.id; p.pend.long = !lob;
-      } else this.kick(p, ax, az, lob ? 16 : 18, lob ? 6.2 : 0.3, 'pass');
+        var tt2 = dst / spd * (lob ? 1.0 : tl ? 1.5 : 1.35), tx2 = q2.x + q2.vx * tt2 + (lob ? 0 : d * (tl ? 9 : 5)), tz2 = q2.z + q2.vz * tt2;
+        this.kick(p, tx2 - p.x, tz2 - p.z, tl ? spd * 1.1 : spd, lob ? 7 + dst * 0.08 : tl ? 6 + dst * 0.07 : 0.3, 'pass'); p.pend.target = q2.id; p.pend.long = !lob;
+      } else this.kick(p, ax, az, lob || tl ? 16 : 18, lob || tl ? 6.2 : 0.3, 'pass');
     }
-    inp.lobPress = inp.thruPress = false;
+    inp.lobPress = inp.thruPress = inp.thruLobPress = false;
     if (inp.shootUp && this.shootHold > 0) {
       var power = clamp(this.shootHold / 0.7, 0.4, 1); this.shootHold = 0;
       if (hasBall && !p.pend) {

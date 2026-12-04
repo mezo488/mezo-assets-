@@ -45,7 +45,7 @@
   addEventListener('keydown', function (e) {
     if (e.repeat) return; keys[e.code] = true;
     if (e.code === 'Space' || e.code === 'KeyJ') { inp.passPress = true; e.preventDefault(); }
-    if (e.code === 'KeyF') inp.skillPress = true; if (e.code === 'KeyQ') inp.lobPress = true; if (e.code === 'KeyE') inp.thruPress = true;
+    if (e.code === 'KeyF') inp.skillPress = true; if (e.code === 'KeyQ') inp.lobPress = true; if (e.code === 'KeyE') inp.thruLobPress = true; if (e.code === 'KeyV') inp.thruPress = true;
     if (e.code === 'KeyK' || e.code === 'KeyL') { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }
     if (e.code === 'KeyC') inp.switchPress = true;
     recompute();
@@ -71,10 +71,17 @@
     var u = function () { up && up(); el.style.transform = ''; };
     el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u);
   }
-  bindBtn(document.querySelector('.btn.pass'), function () { inp.passPress = true; });
+  // tap = ground ball, drag up on the button = high ball (fires as soon as the finger has moved far enough up)
+  function swipeBtn(el, tap, swipe) {
+    var id = null, y0 = 0, fired = false;
+    el.addEventListener('pointerdown', function (e) { id = e.pointerId; y0 = e.clientY; fired = false; el.setPointerCapture(e.pointerId); el.classList.add('pressed'); });
+    el.addEventListener('pointermove', function (e) { if (e.pointerId !== id || fired) return; var sc = stage.getBoundingClientRect().width / 1280 || 1; if ((y0 - e.clientY) / sc > 34) { fired = true; swipe(); el.classList.add('swiped'); } });
+    var up = function (e) { if (e.pointerId !== id) return; id = null; if (!fired) tap(); el.classList.remove('pressed'); setTimeout(function () { el.classList.remove('swiped'); }, 160); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', function (e) { if (e.pointerId === id) { id = null; el.classList.remove('pressed'); } });
+  }
+  swipeBtn(document.querySelector('.btn.pass'), function () { inp.passPress = true; }, function () { inp.lobPress = true; });
   bindBtn(document.querySelector('.btn.skill'), function () { inp.skillPress = true; });
-  bindBtn(document.querySelector('.btn.lob'), function () { inp.lobPress = true; });
-  bindBtn(document.querySelector('.btn.thru'), function () { inp.thruPress = true; });
+  swipeBtn(document.querySelector('.btn.thru'), function () { inp.thruPress = true; }, function () { inp.thruLobPress = true; });
   bindBtn(document.querySelector('.btn.shoot'), function () { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }, function () { inp.shootDown = false; inp.shootUp = true; });
   bindBtn(document.querySelector('.btn.sprint'), function () { sprintTouch = true; recompute(); }, function () { sprintTouch = false; recompute(); });
 
