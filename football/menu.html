@@ -74,20 +74,23 @@ function squadOf(id) { return KFSquad.squadFor(id, Identity.players(id), (KF_TEA
 function startCareer(id) {
   localStorage.removeItem('kf_career');
   career = KFCareer.create(id, 2026 + Math.floor(Math.random() * 9000), KF_COMPS, squadOf(id).map(function (p) { return Object.assign({}, p); }));
-  career.window = true; career.market = KFTransfers.makeMarket(career, KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad.squadFor, KFTransfers.rng(career.seed));
+  career.budget = KFTransfers.startBudget((KF_TEAMS[id] || {}).strength); career.window = true; career.market = KFTransfers.makeMarket(career, KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad.squadFor, KFTransfers.rng(career.seed));
   window.myTeam = id; saveCareer(); render();
 }
 function renderTransfers(L, R) {
   if (!career) { L.innerHTML = '<div class="card"><h3>سوق الانتقالات</h3><p>ابدأ مسيرة الأول من تبويب المسيرة.</p></div>'; R.innerHTML = ''; return; }
   var open = career.window, msg = window.__trMsg || ''; window.__trMsg = '';
-  function row(p, act, price, label) { return '<div class="fx"><span class="h">' + p.name + ' <span class="muted">' + (KFSquad.POS_AR[p.pos] || p.pos) + ' · ' + p.rating + (p.from ? ' · ' + T(p.from).short : '') + '</span></span><span class="sc" style="width:90px">' + price + 'م</span><button data-tr="' + act + '" data-id="' + p.id + '">' + label + '</button></div>'; }
-  L.innerHTML = '<div class="card"><h3>ميزانيتك: ' + career.budget + ' مليون جنيه</h3><div class="muted">' + (open ? 'السوق مفتوح لحد أول مباراة في الموسم ' + career.season : 'السوق مقفول. بيفتح تاني بعد نهاية الموسم.') + (career.lastIncome ? ' · دخل الموسم اللي فات ' + career.lastIncome + 'م' : '') + ' · لاعبينك ' + career.squad.length + '/' + KFTransfers.MAX + '</div>' + (msg ? '<div style="margin-top:6px;color:#ffcf66">' + msg + '</div>' : '') + '</div>' +
-    '<div class="card"><h3>لاعبينك (بيع بـ 80% من القيمة)</h3>' + career.squad.slice().sort(function (a, b) { return b.rating - a.rating; }).map(function (p) { return row(p, 'sell', KFTransfers.sellPrice(p), 'بيع'); }).join('') + '</div>';
-  R.innerHTML = '<div class="card"><h3>لاعبين متاحين</h3>' + (open ? career.market.map(function (p) { return row(p, 'buy', p.price, 'اشتري'); }).join('') : '<div class="muted">مفيش</div>') + '</div>';
+  function fm(x) { return x >= 100 ? Math.round(x) : x; }
+  function row(p, act, price, label, extra) { return '<div class="fx"><span class="h">' + p.name + (p.loan ? ' <span class="muted">(معار)</span>' : '') + ' <span class="muted">' + (KFSquad.POS_AR[p.pos] || p.pos) + ' · ' + p.rating + (p.from ? ' · ' + T(p.from).short : '') + '</span></span><span class="sc" style="width:90px">' + fm(price) + 'م</span>' + (label ? '<button data-tr="' + act + '" data-id="' + p.id + '">' + label + '</button>' : '') + (extra || '') + '</div>'; }
+  var pz = career.lastPrizes, lo = career.loanedOut || [];
+  L.innerHTML = '<div class="card"><h3>ميزانيتك: ' + fm(career.budget) + ' مليون جنيه</h3><div class="muted">' + (open ? 'السوق مفتوح لحد أول مباراة في الموسم ' + career.season : 'السوق مقفول. بيفتح تاني بعد نهاية الموسم.') + ' · لاعبينك ' + career.squad.length + '/' + KFTransfers.MAX + '</div>' + (pz ? '<div class="muted" style="margin-top:4px">دخل الموسم اللي فات ' + fm(pz.total) + 'م: دوري ' + pz.league + ' + بث ' + pz.tv + (pz.cup ? ' + كأس ' + pz.cup : '') + (pz.caf ? ' + أبطال أفريقيا ' + pz.caf : '') + (pz.promo ? ' + صعود ' + pz.promo : '') + '</div>' : '') + (msg ? '<div style="margin-top:6px;color:#ffcf66">' + msg + '</div>' : '') + '</div>' +
+    '<div class="card"><h3>لاعبينك (بيع بـ 80% من القيمة، أو إعارة بـ 10%)</h3>' + career.squad.slice().sort(function (a, b) { return b.rating - a.rating; }).map(function (p) { return p.loan ? row(p, '', KFTransfers.value(p), '', ' <span class="muted">يرجع آخر الموسم</span>') : row(p, 'sell', KFTransfers.sellPrice(p), 'بيع', open ? ' <button data-tr="loanout" data-id="' + p.id + '">إعارة +' + KFTransfers.loanIncome(p) + 'م</button>' : ''); }).join('') + '</div>' +
+    (lo.length ? '<div class="card"><h3>لاعبينك المعارين بره</h3>' + lo.map(function (l) { return row(l.p, '', l.income, '', ' <span class="muted">بيرجع آخر الموسم</span>'); }).join('') + '</div>' : '');
+  R.innerHTML = '<div class="card"><h3>لاعبين متاحين (شراء أو إعارة لموسم)</h3>' + (open ? career.market.map(function (p) { return row(p, 'buy', p.price, 'اشتري', ' <button data-tr="loanin" data-id="' + p.id + '">إعارة ' + KFTransfers.loanFee(p) + 'م</button>'); }).join('') : '<div class="muted">مفيش</div>') + '<div class="muted" style="margin-top:8px;font-size:12px">الأسعار والإيرادات تقديرية: القيمة من التقييم والمركز بمقياس سوق الانتقالات المصري (حوالي 62 جنيه لليورو). جوايز كأس مصر والدوري ودوري الأبطال حسب إعلانات الاتحادات.</div></div>';
 }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-tr]'); if (!b || !career) return;
-  var r = b.dataset.tr === 'buy' ? KFTransfers.buy(career, b.dataset.id) : KFTransfers.sell(career, b.dataset.id);
+  var k = b.dataset.tr, r = k === 'buy' ? KFTransfers.buy(career, b.dataset.id) : k === 'loanin' ? KFTransfers.loanIn(career, b.dataset.id) : k === 'loanout' ? KFTransfers.loanOut(career, b.dataset.id) : KFTransfers.sell(career, b.dataset.id);
   window.__trMsg = r.ok ? 'تمت الصفقة' : r.msg; saveCareer(); render();
 });
 function playMatchday(sim) {
