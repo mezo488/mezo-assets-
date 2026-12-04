@@ -12,8 +12,8 @@
   }
   function shuffled(a, seed) { var r = rngOf(seed), x = a.slice(); for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
 
-  function create(teamId, seed, comps) {
-    var c = { v: 1, season: 1, seed: seed || 2026, team: teamId, divs: {}, results: {}, round: 0, history: [], log: [] };
+  function create(teamId, seed, comps, squad) {
+    var c = { v: 1, squad: squad || null, budget: 40, window: false, market: [], season: 1, seed: seed || 2026, team: teamId, divs: {}, results: {}, round: 0, history: [], log: [] };
     comps.egypt_league.divisions.forEach(function (d) { c.divs[d.id] = d.teams.slice(); c.results[d.id] = []; });
     schedule(c, comps); return c;
   }
@@ -42,6 +42,7 @@
       });
     });
     c.round++;
+    if (c.window && c.round === 1) { c.window = false; c.market = []; }
     if (c.round >= totalRounds(c)) summary.ended = endSeason(c, comps);
     return summary;
   }

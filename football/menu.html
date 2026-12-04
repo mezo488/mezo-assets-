@@ -36,7 +36,7 @@ td.t{text-align:right;font-weight:700}tr.up td.t{color:#6fe39b}tr.down td.t{colo
 <main><section id="left"></section><section id="right"></section></main>
 <div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="matchOv"><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
-<script src="data/teams.js"></script><script src="competitions.js"></script><script src="career.js"></script><script src="identity.js"></script>
+<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script>
 <script>
 var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'career', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
 var $ = function (id) { return document.getElementById(id); };
@@ -52,7 +52,26 @@ $('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv'
 var career = KFCareer.load(), pendingMine = null;
 if (career) window.myTeam = career.team;
 function saveCareer() { KFCareer.save(career); }
-function startCareer(id) { career = KFCareer.create(id, 2026 + Math.floor(Math.random() * 9000), KF_COMPS); window.myTeam = id; saveCareer(); render(); }
+function squadOf(id) { return KFSquad.squadFor(id, Identity.players(id), (KF_TEAMS[id] || {}).strength); }
+function startCareer(id) {
+  localStorage.removeItem('kf_career');
+  career = KFCareer.create(id, 2026 + Math.floor(Math.random() * 9000), KF_COMPS, squadOf(id).map(function (p) { return Object.assign({}, p); }));
+  career.window = true; career.market = KFTransfers.makeMarket(career, KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad.squadFor, KFTransfers.rng(career.seed));
+  window.myTeam = id; saveCareer(); render();
+}
+function renderTransfers(L, R) {
+  if (!career) { L.innerHTML = '<div class="card"><h3>سوق الانتقالات</h3><p>ابدأ مسيرة الأول من تبويب المسيرة.</p></div>'; R.innerHTML = ''; return; }
+  var open = career.window, msg = window.__trMsg || ''; window.__trMsg = '';
+  function row(p, act, price, label) { return '<div class="fx"><span class="h">' + p.name + ' <span class="muted">' + (KFSquad.POS_AR[p.pos] || p.pos) + ' · ' + p.rating + (p.from ? ' · ' + T(p.from).short : '') + '</span></span><span class="sc" style="width:90px">' + price + 'م</span><button data-tr="' + act + '" data-id="' + p.id + '">' + label + '</button></div>'; }
+  L.innerHTML = '<div class="card"><h3>ميزانيتك: ' + career.budget + ' مليون جنيه</h3><div class="muted">' + (open ? 'السوق مفتوح لحد أول مباراة في الموسم ' + career.season : 'السوق مقفول. بيفتح تاني بعد نهاية الموسم.') + (career.lastIncome ? ' · دخل الموسم اللي فات ' + career.lastIncome + 'م' : '') + ' · لاعبينك ' + career.squad.length + '/' + KFTransfers.MAX + '</div>' + (msg ? '<div style="margin-top:6px;color:#ffcf66">' + msg + '</div>' : '') + '</div>' +
+    '<div class="card"><h3>لاعبينك (بيع بـ 80% من القيمة)</h3>' + career.squad.slice().sort(function (a, b) { return b.rating - a.rating; }).map(function (p) { return row(p, 'sell', KFTransfers.sellPrice(p), 'بيع'); }).join('') + '</div>';
+  R.innerHTML = '<div class="card"><h3>لاعبين متاحين</h3>' + (open ? career.market.map(function (p) { return row(p, 'buy', p.price, 'اشتري'); }).join('') : '<div class="muted">مفيش</div>') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-tr]'); if (!b || !career) return;
+  var r = b.dataset.tr === 'buy' ? KFTransfers.buy(career, b.dataset.id) : KFTransfers.sell(career, b.dataset.id);
+  window.__trMsg = r.ok ? 'تمت الصفقة' : r.msg; saveCareer(); render();
+});
 function playMatchday(sim) {
   var f = KFCareer.nextFixture(career); if (!f) { runAdvance(null); return; }
   if (sim) { runAdvance(null); return; }
@@ -61,7 +80,7 @@ function playMatchday(sim) {
 }
 function runAdvance(mine) {
   var r = KFCareer.advance(career, mine, KF_TEAMS, KF_COMPS); saveCareer();
-  if (r.ended) { career.lastEnd = r.ended; saveCareer(); }
+  if (r.ended) { career.lastEnd = r.ended; KFTransfers.openWindow(career, r.ended, KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad.squadFor); saveCareer(); }
   render();
 }
 addEventListener('message', function (e) {
@@ -120,10 +139,11 @@ function ko(k) {
   }).join('') + '<div class="r">البطل: ' + T(k.champion).name + '</div></div>';
 }
 function render() {
-  var tabs = [['career', 'المسيرة'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
+  var tabs = [['career', 'المسيرة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   var L = $('left'), R = $('right'), s = season;
   if (tab === 'career') { renderCareer(L, R); return; }
+  if (tab === 'transfers') { renderTransfers(L, R); return; }
   if (tab === 'league') {
     var divs = KF_COMPS.egypt_league.divisions;
     var pills = '<div class="pillwrap">' + divs.map(function (d, i) { return '<span class="pill ' + (i === div ? 'on' : '') + '" data-d="' + i + '">' + cname(d.id, d) + '</span>'; }).join('') + '</div>';

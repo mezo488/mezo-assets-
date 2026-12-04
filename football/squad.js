@@ -34,6 +34,7 @@
   }
   // players for a team: pack players first (they get ids), else generated
   function squadFor(teamId, packPlayers, strength) {
+    try { var cs = JSON.parse(localStorage.getItem('kf_career')); if (cs && cs.team === teamId && Array.isArray(cs.squad) && cs.squad.length) return cs.squad; } catch (e) {}
     var list = packPlayers && packPlayers.length ? packPlayers.map(function (p, i) { return { id: teamId + ':' + i, name: p.name, pos: p.pos || 'CM', number: p.number || (i + 1), rating: p.rating || 60 }; }) : generate(teamId, strength);
     return list;
   }
