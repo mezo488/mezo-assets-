@@ -167,5 +167,5 @@
     return { league: league, cup: cup, caf: caf, cafEgyptQualifiers: q };
   }
 
-  return { rng: rng, simMatch: simMatch, roundRobin: roundRobin, playLeagueSystem: playLeagueSystem, playCup: playCup, playCAF: playCAF, playSeason: playSeason, sortTable: sortTable, newTable: newTable, applyResult: applyResult };
+  return { decide: decide, rng: rng, simMatch: simMatch, roundRobin: roundRobin, playLeagueSystem: playLeagueSystem, playCup: playCup, playCAF: playCAF, playSeason: playSeason, sortTable: sortTable, newTable: newTable, applyResult: applyResult };
 });
