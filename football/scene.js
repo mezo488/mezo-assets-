@@ -1246,7 +1246,7 @@
     if (!camInit) { camLX = tx; camLZ = tz; camInit = true; }
     var k = 1 - Math.exp(-dt * 3.2); camLX += (tx - camLX) * k; camLZ += (tz - camLZ) * k;
     var cx = Math.max(-44, Math.min(44, camLX));
-    camera.position.set(cx, 11.2 - camLZ * 0.03, 27.0 + camLZ * 0.55);
+    var CZ = window.__camZoom || 1; camera.position.set(cx, (11.2 - camLZ * 0.03) * (0.8 + 0.2 * CZ), (27.0 + camLZ * 0.55) * (0.76 + 0.24 * CZ));
     camera.lookAt(cx + 0.5, 1.5, camLZ * 0.45 - 1.0);
     camera.fov = 30;
     if (G.isReplay) { var rbx = Math.max(-44, Math.min(44, b.x)); camera.position.set(rbx - 9, 3.2, b.z * 0.6 + 15); camera.lookAt(rbx + 3, 1.2, b.z); camera.fov = 34; }
@@ -1268,6 +1268,7 @@
     } else elGoal.style.opacity = '0';
     drawMinimap(t, b);
   }
+  window.__camZoom = parseFloat((location.search.match(/[?&]zoom=([0-9.]+)/) || [0, 0])[1]) || 0.5;
   window.__scene = { renderer: renderer, scene: scene, camera: camera, render: function (t) { update(t); renderer.render(scene, camera); } };
 
   /* ---------------------------------------------------------------- driver */
