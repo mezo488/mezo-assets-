@@ -1,0 +1,165 @@
+/* Kira Football: playable match wiring (input, loop, audio, commentary, banners). Simulation lives in game_core.js. */
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var auto = Q.get('auto') === '1';
+  var teams = window.KF_TEAMS || {};
+  var homeId = Q.get('home'), awayId = Q.get('away');
+  function strOf(id, d) { return teams[id] && teams[id].strength || d; }
+  var roster = {};
+  try {
+    if (window.Identity && homeId && awayId) {
+      ['home', 'away'].forEach(function (side) {
+        var list = Identity.players(side === 'home' ? homeId : awayId); if (!list.length) return;
+        var groups = { GK: ['GK'], D: ['CB', 'LB', 'RB'], M: ['DM', 'CM', 'AM', 'LM', 'RM'], F: ['LW', 'RW', 'SS', 'ST'] };
+        var form = KFGame.FORM['4-4-2'], used = {}, out = [];
+        form.forEach(function (f) {
+          var c = list.filter(function (p) { return groups[f[0]].indexOf(p.pos) >= 0 && !used[p.name]; })[0] || list.filter(function (p) { return !used[p.name]; })[0];
+          if (c) { used[c.name] = 1; out.push({ name: c.name, rating: c.rating }); } else out.push({});
+        });
+        roster[side] = out;
+      });
+    }
+  } catch (e) {}
+  var diff = parseFloat(Q.get('diff') || '0.5');
+  var sim = new KFGame.Sim({ seed: parseInt(Q.get('seed') || String(Date.now() % 100000), 10), halfLen: parseFloat(Q.get('len') || '120'), human: auto ? null : 'home',
+    homeStr: strOf(homeId, 0.8), awayStr: strOf(awayId, 0.76), difficulty: diff, roster: roster });
+  window.__sim = sim; window.__G = sim.G;
+
+  /* ---- fit the fixed 1280x720 stage to any screen ---- */
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transformOrigin = '0 0'; stage.style.transform = 'scale(' + s + ')';
+    stage.style.position = 'absolute'; stage.style.left = ((innerWidth - 1280 * s) / 2) + 'px'; stage.style.top = ((innerHeight - 720 * s) / 2) + 'px';
+    document.body.style.margin = '0'; document.body.style.background = '#05070a'; document.body.style.overflow = 'hidden';
+  }
+  addEventListener('resize', fit); fit();
+  function stagePt(e) { var r = stage.getBoundingClientRect(), s = r.width / 1280; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; }
+
+  /* ---- input ---- */
+  var inp = sim.input, keys = {}, touchStick = [0, 0];
+  function recompute() {
+    var mx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+    var mz = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
+    if (mx || mz) { inp.mx = mx; inp.mz = mz; } else { inp.mx = touchStick[0]; inp.mz = touchStick[1]; }
+    inp.sprint = !!(keys.ShiftLeft || keys.ShiftRight || sprintTouch);
+  }
+  var sprintTouch = false;
+  addEventListener('keydown', function (e) {
+    if (e.repeat) return; keys[e.code] = true;
+    if (e.code === 'Space' || e.code === 'KeyJ') { inp.passPress = true; e.preventDefault(); }
+    if (e.code === 'KeyK' || e.code === 'KeyL') { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }
+    if (e.code === 'KeyQ') inp.switchPress = true;
+    recompute();
+  });
+  addEventListener('keyup', function (e) {
+    keys[e.code] = false;
+    if (e.code === 'KeyK' || e.code === 'KeyL') { inp.shootDown = false; inp.shootUp = true; }
+    recompute();
+  });
+  var stick = document.querySelector('.stick'), knob = document.getElementById('knob'), stickId = null, stickC = null;
+  stick.addEventListener('pointerdown', function (e) { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); var r = stick.getBoundingClientRect(); stickC = [r.left + r.width / 2, r.top + r.height / 2]; moveStick(e); });
+  stick.addEventListener('pointermove', function (e) { if (e.pointerId === stickId) moveStick(e); });
+  function endStick(e) { if (e.pointerId === stickId) { stickId = null; touchStick = [0, 0]; recompute(); } }
+  stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
+  function moveStick(e) {
+    var r = stick.getBoundingClientRect(), rad = r.width / 2;
+    var dx = (e.clientX - stickC[0]) / rad, dz = (e.clientY - stickC[1]) / rad, m = Math.hypot(dx, dz);
+    if (m > 1) { dx /= m; dz /= m; }
+    touchStick = Math.abs(dx) < 0.12 && Math.abs(dz) < 0.12 ? [0, 0] : [dx, dz]; recompute();
+  }
+  function bindBtn(el, down, up) {
+    el.addEventListener('pointerdown', function (e) { el.setPointerCapture(e.pointerId); down(); el.style.transform = 'scale(.93)'; });
+    var u = function () { up && up(); el.style.transform = ''; };
+    el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u);
+  }
+  bindBtn(document.querySelector('.btn.pass'), function () { inp.passPress = true; });
+  bindBtn(document.querySelector('.btn.shoot'), function () { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }, function () { inp.shootDown = false; inp.shootUp = true; });
+  bindBtn(document.querySelector('.btn.sprint'), function () { sprintTouch = true; recompute(); }, function () { sprintTouch = false; recompute(); });
+
+  /* ---- audio + commentary ---- */
+  var ctx = null, bed = null, bedGain = null, cm = null, running = false, started = false;
+  function noiseBuf(len) { var b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function sfx(kind) {
+    if (!ctx) return; var t = ctx.currentTime, g = ctx.createGain(), o;
+    g.connect(ctx.destination);
+    if (kind === 'kick' || kind === 'kick_hard' || kind === 'tackle') {
+      o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(kind === 'kick_hard' ? 170 : 130, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+      g.gain.setValueAtTime(kind === 'kick_hard' ? 0.7 : 0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); o.connect(g); o.start(t); o.stop(t + 0.2);
+    } else if (kind === 'whistle') {
+      o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(2900, t); var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 28; lg.gain.value = 90; lfo.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.03); g.gain.setValueAtTime(0.18, t + 0.5); g.gain.exponentialRampToValueAtTime(0.001, t + 0.62);
+      o.connect(g); o.start(t); lfo.start(t); o.stop(t + 0.65); lfo.stop(t + 0.65);
+    } else if (kind === 'cheer') {
+      var s = ctx.createBufferSource(); s.buffer = noiseBuf(2.8); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.4); g.gain.exponentialRampToValueAtTime(0.001, t + 2.8); s.connect(f); f.connect(g); s.start(t);
+    }
+  }
+  sim.sfx = sfx;
+  var cmSel = document.getElementById('cmSel'), cmInfo = document.getElementById('cmInfo'), cmPanel = document.getElementById('cmPanel'), cmGear = document.getElementById('cmGear');
+  cmGear.style.display = 'block'; cmGear.onclick = function () { cmPanel.style.display = cmPanel.style.display === 'block' ? 'none' : 'block'; };
+  function loadPack(name) { return cm.loadPackByName(name).then(function (p) { cmInfo.textContent = p ? ('الباقة: ' + p.name) : 'بدون تعليق'; }); }
+  function startAudio() {
+    if (ctx) return;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      bedGain = ctx.createGain(); bedGain.gain.value = 1; bedGain.connect(ctx.destination);
+      cm = new Commentary.Player({ base: 'commentary/' }); cm.init(ctx, bedGain);
+      fetch('audio/ambience_nocomm.wav').then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return ctx.decodeAudioData(ab); })
+        .then(function (buf) { bed = ctx.createBufferSource(); bed.buffer = buf; bed.loop = true; bed.connect(bedGain); bed.start(0); }).catch(function () {});
+      cm.listPacks().then(function (list) { list.forEach(function (n) { fetch('commentary/' + n + '/pack.json').then(function (r) { return r.json(); }).then(function (j) { var o = document.createElement('option'); o.value = n; o.textContent = j.name || n; cmSel.appendChild(o); if (n === 'default') { cmSel.value = 'default'; loadPack('default'); } }).catch(function () {}); }); });
+      cmSel.onchange = function () { loadPack(cmSel.value); };
+      document.getElementById('cmLoad').onclick = function () { document.getElementById('cmDir').click(); };
+      document.getElementById('cmDir').onchange = function (e) { cm.loadPackFromFiles(e.target.files).then(function (p) { var o = document.createElement('option'); o.value = '__local'; o.textContent = p.name + ' (من جهازك)'; cmSel.appendChild(o); cmSel.value = '__local'; cmInfo.textContent = 'الباقة: ' + p.name; }).catch(function (er) { cmInfo.textContent = 'مشكلة: ' + er.message; }); };
+      document.getElementById('cmVol').oninput = function (e) { cm.setVolume(parseFloat(e.target.value)); };
+    } catch (e) { ctx = null; }
+  }
+
+  /* ---- banners ---- */
+  var banner = document.getElementById('banner'), endBtn = document.getElementById('endBtn'), halfLbl = document.getElementById('halfLbl');
+  function showBanner(html, ms) { banner.innerHTML = html; banner.style.opacity = 1; if (ms) setTimeout(function () { banner.style.opacity = 0; }, ms); }
+  var names = { h: document.querySelector('.team.home .name').textContent, a: document.querySelector('.team.away .name').textContent };
+  endBtn.onclick = function () { location.reload(); };
+
+  function handleEvents() {
+    var ev = sim.events; sim.events = [];
+    ev.forEach(function (e) {
+      if (cm && ctx) cm.emit(e.key);
+      if (e.key === 'kickoff') sfx('whistle');
+      if (e.key === 'goal' || e.key === 'great_goal') { sfx('cheer'); }
+      if (e.key === 'half_time') { sfx('whistle'); showBanner('نهاية الشوط الأول<small>' + sim.G.score[0] + ' - ' + sim.G.score[1] + '</small>', 2400); }
+      if (e.key === 'full_time') {
+        sfx('whistle'); sfx('cheer');
+        var s = sim.G.score, r = s[0] > s[1] ? 'فوز ' + names.h : (s[0] < s[1] ? 'فوز ' + names.a : 'تعادل');
+        showBanner('نهاية المباراة<small>' + names.h + ' ' + s[0] + ' - ' + s[1] + ' ' + names.a + ' · ' + r + '</small>');
+        endBtn.style.display = 'block'; window.__result = { home: homeId, away: awayId, score: s.slice(), goals: sim.goals || [], stats: sim.stats };
+        try { window.parent !== window && window.parent.postMessage({ type: 'kf_result', result: window.__result }, '*'); } catch (er) {}
+      }
+    });
+  }
+
+  /* ---- loop ---- */
+  var startOverlay = document.getElementById('cmStart');
+  startOverlay.textContent = 'اضغط للعب';
+  startOverlay.style.display = auto ? 'none' : 'flex';
+  var last = 0, acc = 0, t0 = performance.now();
+  function begin() { if (started) return; started = true; startOverlay.style.display = 'none'; startAudio(); sim.sfx = sfx; running = true; last = performance.now(); sfx('whistle'); }
+  startOverlay.onclick = begin;
+  if (auto) { started = running = true; last = performance.now(); }
+  var speed = parseFloat(Q.get('speed') || '1');
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (running) {
+      var dt = Math.min(0.1, (now - last) / 1000) * speed; last = now; acc += dt;
+      var n = 0; while (acc >= 1 / 60 && n++ < 8) { sim.step(1 / 60); acc -= 1 / 60; }
+      handleEvents();
+      if (cm) cm.tick();
+      halfLbl.textContent = sim.half === 1 ? 'الشوط الأول' : 'الشوط الثاني';
+    }
+    window.__scene.render(sim.t);
+  }
+  window.__ready = true;
+  requestAnimationFrame(loop);
+  // deterministic stepping for tests: __advance(seconds)
+  window.__advance = function (s) { var n = Math.round(s * 60); for (var i = 0; i < n; i++) sim.step(1 / 60); handleEvents(); sim.G.camSnap = true; };
+})();

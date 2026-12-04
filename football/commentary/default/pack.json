@@ -1,0 +1,20 @@
+{
+  "name": "Kira - تعليق افتراضي (صوت مولّد)",
+  "language": "ar-EG",
+  "events": {
+    "kickoff":        ["kickoff.wav"],
+    "pass":           ["pass_1.wav", "pass_2.wav"],
+    "through_ball":   ["through_ball.wav"],
+    "shot":           ["shot_1.wav", "shot_2.wav"],
+    "shot_on_target": ["shot_on_target.wav"],
+    "save":           ["save.wav"],
+    "goal":           ["goal_1.wav", "goal_2.wav"],
+    "great_goal":     ["great_goal.wav"],
+    "near_miss":      ["near_miss_1.wav", "near_miss_2.wav"],
+    "foul":           ["foul.wav"],
+    "offside":        ["offside.wav"],
+    "half_time":      ["half_time.wav"],
+    "full_time":      ["full_time.wav"],
+    "crowd_swell":    ["crowd_swell.wav"]
+  }
+}

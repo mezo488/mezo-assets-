@@ -1,0 +1,15 @@
+{
+  "name": "باقة تجريبية (أسماء خيالية)",
+  "language": "ar-EG",
+  "teams": {
+    "eg_001": { "name": "كيرا الأبطال", "short": "كيرا", "kit": { "shirt": "#e0302a", "shorts": "#ffffff", "socks": "#e0302a" } },
+    "eg_002": { "name": "نسور التجربة", "short": "النسور", "kit": { "shirt": "#2f5fd8", "shorts": "#18244f", "socks": "#2f5fd8" } }
+  },
+  "competitions": {
+    "egypt_league": { "name": "الدوري التجريبي" },
+    "caf_cl": { "name": "البطولة القارية التجريبية" }
+  },
+  "players": {
+    "eg_001": [ { "number": 10, "name": "لاعب تجريبي" } ]
+  }
+}

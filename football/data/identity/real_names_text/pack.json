@@ -1,0 +1,198 @@
+{
+ "name": "أسماء الأندية الحقيقية (نص فقط، بدون شعارات أو صور)",
+ "language": "ar-EG",
+ "teams": {
+  "eg_001": {
+   "name": "الأهلي",
+   "short": "الأهلي",
+   "en": "Al Ahly",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_002": {
+   "name": "بيراميدز",
+   "short": "بيراميدز",
+   "en": "Pyramids",
+   "kit": {
+    "shirt": "#6ec6f0",
+    "shorts": "#18244f",
+    "socks": "#6ec6f0"
+   }
+  },
+  "eg_003": {
+   "name": "الزمالك",
+   "short": "الزمالك",
+   "en": "Zamalek",
+   "kit": {
+    "shirt": "#f4f4f4",
+    "shorts": "#f4f4f4",
+    "socks": "#f4f4f4"
+   }
+  },
+  "eg_004": {
+   "name": "سيراميكا كليوباترا",
+   "short": "سيراميكا كليوباترا",
+   "en": "Ceramica Cleopatra",
+   "kit": {
+    "shirt": "#f2f2f2",
+    "shorts": "#e6a000",
+    "socks": "#f2f2f2"
+   }
+  },
+  "eg_005": {
+   "name": "إنبي",
+   "short": "إنبي",
+   "en": "ENPPI",
+   "kit": {
+    "shirt": "#1f5d3a",
+    "shorts": "#ffffff",
+    "socks": "#1f5d3a"
+   }
+  },
+  "eg_006": {
+   "name": "غزل المحلة",
+   "short": "غزل المحلة",
+   "en": "Ghazl El Mahalla",
+   "kit": {
+    "shirt": "#e8c21a",
+    "shorts": "#e8c21a",
+    "socks": "#e8c21a"
+   }
+  },
+  "eg_007": {
+   "name": "الجونة",
+   "short": "الجونة",
+   "en": "El Gouna",
+   "kit": {
+    "shirt": "#e07a1f",
+    "shorts": "#ffffff",
+    "socks": "#e07a1f"
+   }
+  },
+  "eg_008": {
+   "name": "الاتحاد السكندري",
+   "short": "الاتحاد السكندري",
+   "en": "Al Ittihad",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_009": {
+   "name": "المصري",
+   "short": "المصري",
+   "en": "Al Masry",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#222222",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_010": {
+   "name": "بتروجت",
+   "short": "بتروجت",
+   "en": "Petrojet",
+   "kit": {
+    "shirt": "#f08a24",
+    "shorts": "#222222",
+    "socks": "#f08a24"
+   }
+  },
+  "eg_011": {
+   "name": "سموحة",
+   "short": "سموحة",
+   "en": "Smouha",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#ffffff",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_012": {
+   "name": "طلائع الجيش",
+   "short": "طلائع الجيش",
+   "en": "Tala'ea El Gaish",
+   "kit": {
+    "shirt": "#5a6b3a",
+    "shorts": "#ffffff",
+    "socks": "#5a6b3a"
+   }
+  },
+  "eg_013": {
+   "name": "وادي دجلة",
+   "short": "وادي دجلة",
+   "en": "Wadi Degla",
+   "kit": {
+    "shirt": "#2a8c5a",
+    "shorts": "#ffffff",
+    "socks": "#2a8c5a"
+   }
+  },
+  "eg_014": {
+   "name": "زد",
+   "short": "زد",
+   "en": "ZED",
+   "kit": {
+    "shirt": "#7a2a8c",
+    "shorts": "#ffffff",
+    "socks": "#7a2a8c"
+   }
+  },
+  "eg_015": {
+   "name": "المقاولون العرب",
+   "short": "المقاولون العرب",
+   "en": "Al Mokawloon Al Arab",
+   "kit": {
+    "shirt": "#e8821e",
+    "shorts": "#222222",
+    "socks": "#e8821e"
+   }
+  },
+  "eg_016": {
+   "name": "البنك الأهلي",
+   "short": "البنك الأهلي",
+   "en": "National Bank of Egypt",
+   "kit": {
+    "shirt": "#1c7a3c",
+    "shorts": "#ffffff",
+    "socks": "#1c7a3c"
+   }
+  },
+  "eg_017": {
+   "name": "مودرن سبورت",
+   "short": "مودرن سبورت",
+   "en": "Modern Sport",
+   "kit": {
+    "shirt": "#7a1f2a",
+    "shorts": "#ffffff",
+    "socks": "#7a1f2a"
+   }
+  },
+  "eg_018": {
+   "name": "الإسماعيلي",
+   "short": "الإسماعيلي",
+   "en": "Ismaily",
+   "kit": {
+    "shirt": "#f2c200",
+    "shorts": "#2f5fd8",
+    "socks": "#f2c200"
+   }
+  }
+ },
+ "competitions": {
+  "egypt_league": {
+   "name": "الدوري المصري الممتاز"
+  },
+  "egypt_cup": {
+   "name": "كأس مصر"
+  },
+  "caf_cl": {
+   "name": "دوري أبطال أفريقيا"
+  }
+ },
+ "players": {}
+}

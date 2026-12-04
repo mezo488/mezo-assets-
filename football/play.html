@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كيرا فوتبول - Kira Football</title>
+<style>
+  @font-face{
+    font-family:'Cairo';
+    src:url('fonts/cairo-arabic.woff2') format('woff2');
+    unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;
+    font-weight:400 900; font-display:block;
+  }
+  @font-face{
+    font-family:'Cairo';
+    src:url('fonts/cairo-latin.woff2') format('woff2');
+    unicode-range:U+0000-00FF,U+2000-206F;
+    font-weight:400 900; font-display:block;
+  }
+  html,body{margin:0;padding:0;background:#0b0e12;overflow:hidden;width:1280px;height:720px;}
+  #stage{position:relative;width:1280px;height:720px;overflow:hidden;font-family:'Cairo',system-ui,sans-serif;}
+  #c{position:absolute;inset:0;width:1280px;height:720px;display:block;}
+  #hud{position:absolute;inset:0;pointer-events:none;user-select:none;}
+  #dof,#grade{position:absolute;inset:0;pointer-events:none;display:none;}
+  html.cinematic #dof{display:block;backdrop-filter:blur(3.2px);-webkit-backdrop-filter:blur(3.2px);
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 14%,transparent 30%);mask-image:linear-gradient(180deg,#000 0,#000 14%,transparent 30%);}
+  html.cinematic #grade{display:block;background:linear-gradient(180deg,rgba(255,190,110,0.10),rgba(255,160,80,0.06) 60%,rgba(20,30,60,0.16));mix-blend-mode:soft-light;}
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 46%,rgba(0,0,0,0.20) 78%,rgba(0,0,0,0.42) 100%);}
+
+  /* ---------- scoreboard ---------- */
+  .scoreboard{
+    position:absolute; top:18px; right:50%; transform:translateX(50%);
+    display:flex; align-items:center; gap:0;
+    height:58px; padding:0 6px;
+    background:linear-gradient(180deg,rgba(16,19,26,0.94),rgba(10,12,17,0.94));
+    border:1px solid rgba(255,255,255,0.10);
+    border-radius:12px;
+    box-shadow:0 10px 26px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .scoreboard:before{
+    content:''; position:absolute; top:-1px; right:14px; left:14px; height:3px;
+    background:linear-gradient(90deg,transparent,#e2382b,transparent); border-radius:3px;
+  }
+  .team{display:flex;align-items:center;gap:8px;padding:0 14px;min-width:118px;}
+  .team.home{justify-content:flex-start;}
+  .team.away{justify-content:flex-end;}
+  .team .name{font-size:21px;font-weight:700;color:#f2f5f9;letter-spacing:0;}
+  .crest{width:20px;height:20px;border-radius:4px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(255,255,255,0.18) inset;}
+  .crest.red{background:linear-gradient(140deg,#f04a3a,#a81d13);}
+  .crest.blue{background:linear-gradient(140deg,#3f74f0,#17307a);}
+  .score{
+    display:flex;align-items:center;gap:9px;padding:0 12px;height:38px;
+    background:rgba(0,0,0,0.45);border-radius:8px;
+    font-weight:900;font-size:26px;color:#fff;font-variant-numeric:tabular-nums;
+    min-width:96px;justify-content:center;
+  }
+  .score .dash{color:#7d8794;font-weight:600;font-size:20px;}
+
+  /* ---------- clock ---------- */
+  .clock{
+    position:absolute;top:84px;right:50%;transform:translateX(50%);
+    display:flex;align-items:center;gap:7px;
+    height:26px;padding:0 12px;border-radius:7px;
+    background:rgba(12,15,21,0.86);border:1px solid rgba(255,255,255,0.08);
+    font-size:13px;font-weight:600;color:#b9c4d0;letter-spacing:0.2px;
+  }
+  .clock .min{color:#ff5a4a;font-weight:900;font-variant-numeric:tabular-nums;font-size:14px;}
+  .clock .dot{width:4px;height:4px;border-radius:50%;background:#4a5563;}
+
+  /* ---------- minimap ---------- */
+  .minimap{
+    position:absolute;top:18px;right:20px;
+    width:216px;height:76px;padding:0;border-radius:9px;overflow:hidden;
+    background:rgba(9,12,17,0.74);border:1px solid rgba(255,255,255,0.09);
+    box-shadow:0 8px 20px rgba(0,0,0,0.35);
+  }
+  .minimap canvas{display:block;width:216px;height:76px;}
+
+  /* ---------- joystick ---------- */
+  .stick{
+    position:absolute;left:34px;bottom:34px;width:132px;height:132px;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%,rgba(255,255,255,0.10),rgba(255,255,255,0.03) 60%,rgba(0,0,0,0.18));
+    border:2px solid rgba(255,255,255,0.22);
+    box-shadow:0 8px 22px rgba(0,0,0,0.35), inset 0 0 18px rgba(0,0,0,0.25);
+  }
+  .stick .knob{
+    position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,rgba(255,255,255,0.30),rgba(120,132,148,0.34));
+    border:1px solid rgba(255,255,255,0.45);
+    box-shadow:0 4px 12px rgba(0,0,0,0.35), inset 0 -2px 6px rgba(0,0,0,0.18);
+    opacity:0.9;
+  }
+  .stick .arrow{position:absolute;width:0;height:0;opacity:0.28;}
+  .stick .arrow.up{left:50%;top:9px;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #fff;}
+  .stick .arrow.dn{left:50%;bottom:9px;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #fff;}
+
+  /* ---------- action buttons ---------- */
+  .btns{position:absolute;right:34px;bottom:38px;width:224px;height:158px;}
+  .btn{
+    position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:#fff;text-align:center;line-height:1;
+    border:2px solid rgba(255,255,255,0.20);
+    box-shadow:0 8px 20px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .btn.shoot{
+    right:6px;bottom:6px;width:96px;height:96px;font-size:19px;
+    background:radial-gradient(circle at 38% 30%,#ff6a56,#c8231a 65%,#8e1410);
+  }
+  .btn.pass{
+    right:104px;bottom:38px;width:76px;height:76px;font-size:15px;
+    background:radial-gradient(circle at 38% 30%,#3d4a5c,#1c2431 70%);
+  }
+  .btn.sprint{
+    right:26px;bottom:108px;width:64px;height:64px;font-size:13px;
+    background:radial-gradient(circle at 38% 30%,#3d4a5c,#1c2431 70%);
+  }
+
+  /* ---------- goal flash ---------- */
+  .goal{
+    position:absolute;left:0;right:0;top:128px;display:flex;justify-content:center;opacity:0;
+  }
+  .goal .badge{
+    min-width:180px;padding:7px 22px 9px;border-radius:14px;text-align:center;
+    background:linear-gradient(180deg,rgba(18,22,30,0.88),rgba(10,13,19,0.9));
+    border:1px solid rgba(255,255,255,0.1);border-bottom:3px solid #e2382b;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5),0 0 22px rgba(226,56,43,0.25);
+  }
+  .goal .gt{font-size:28px;font-weight:900;color:#fff;line-height:1.1;}
+  .goal .gl{font-size:14px;font-weight:600;color:#aeb9c7;margin-top:2px;}
+  .goal .gs{font-size:20px;font-weight:800;color:#ff6a5c;margin-top:2px;letter-spacing:1px;}
+  /* ---------- brand chip ---------- */
+  .brand{
+    position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:8px;
+    height:30px;padding:0 12px;border-radius:8px;
+    background:rgba(12,15,21,0.8);border:1px solid rgba(255,255,255,0.08);
+    font-size:12.5px;font-weight:700;color:#d7dee7;letter-spacing:0.3px;
+  }
+  .brand i{width:7px;height:7px;border-radius:50%;background:#e2382b;box-shadow:0 0 8px #e2382b;}
+</style>
+</head>
+<body>
+<script>var _q=new URLSearchParams(location.search).get("style");if(_q)document.documentElement.className=_q;</script>
+<div id="stage">
+  <canvas id="c" width="1280" height="720"></canvas>
+  <div id="vig"></div>
+  <div id="dof"></div>
+  <div id="grade"></div>
+  <div id="hud">
+    <div class="brand"><i></i> كيرا جيمز</div>
+
+    <div class="scoreboard">
+      <div class="team home"><span class="crest red"></span><span class="name">كيرا</span></div>
+      <div class="score"><span id="s1">0</span><span class="dash">-</span><span id="s2">0</span></div>
+      <div class="team away"><span class="name">النسور</span><span class="crest blue"></span></div>
+    </div>
+
+    <div class="clock"><span class="min" id="clock">0'</span><span class="dot"></span><span id="halfLbl">الشوط الأول</span></div>
+
+    <div class="minimap"><canvas id="mm" width="432" height="152"></canvas></div>
+
+    <div class="stick"><div class="arrow up"></div><div class="arrow dn"></div><div class="knob" id="knob"></div></div>
+
+    <div class="btns">
+      <div class="btn pass">تمرير</div>
+      <div class="btn shoot">تسديد</div>
+      <div class="btn sprint">جري</div>
+    </div>
+
+    <div class="goal" id="goal"><div class="badge"><div class="gt">هدف!</div><div class="gl">رقم ١٠ · كيرا</div><div class="gs" dir="ltr">1 - 0</div></div></div>
+  </div>
+</div>
+<script>window.addEventListener('error', function(e){ window.__err = (window.__err||'') + e.message + ' @' + (e.filename||'') + ':' + e.lineno + ' | '; });</script>
+<script src="lib/three.min.js"></script>
+<script src="mocap.js"></script>
+<script src="data/teams.js"></script>
+<script src="identity.js"></script>
+<script src="match-config.js"></script>
+<script>window.__LIVE=1;</script>
+<script src="scene.js"></script>
+
+<style>
+  #cmGear{display:none;position:absolute;top:56px;left:20px;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(12,15,21,.85);color:#d7dee7;font-size:18px;cursor:pointer;z-index:30}
+  #cmPanel{display:none;position:absolute;top:96px;left:20px;width:260px;padding:14px;border-radius:12px;background:rgba(12,15,21,.94);border:1px solid rgba(255,255,255,.1);color:#d7dee7;font-size:13px;z-index:30;direction:rtl}
+  #cmPanel label{display:block;margin:8px 0 4px;color:#9aa6b5}
+  #cmPanel select,#cmPanel button,#cmPanel input[type=range]{width:100%}
+  #cmPanel select,#cmPanel button{background:#1b2230;color:#e8edf3;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px;font-family:inherit}
+  #cmStart{display:none;position:absolute;inset:0;z-index:40;background:rgba(5,8,12,.7);color:#fff;font-size:30px;font-weight:800;align-items:center;justify-content:center;cursor:pointer;direction:rtl}
+  #hud{pointer-events:none}
+  .stick,.btn{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  #banner{position:absolute;left:0;right:0;top:36%;text-align:center;color:#fff;font-weight:900;font-size:54px;text-shadow:0 4px 24px rgba(0,0,0,.7);z-index:30;pointer-events:none;opacity:0;transition:opacity .3s;direction:rtl}
+  #banner small{display:block;font-size:24px;font-weight:700;opacity:.9;margin-top:8px}
+  #endBtn{display:none;position:absolute;left:50%;top:60%;transform:translateX(-50%);z-index:45;padding:14px 34px;border-radius:14px;border:0;background:#d62d20;color:#fff;font-size:22px;font-weight:800;font-family:inherit;cursor:pointer}
+</style>
+<div id="banner"></div><button id="endBtn">ماتش جديد</button>
+<div id="cmStart">اضغط للتشغيل</div>
+<button id="cmGear" title="الإعدادات">⚙</button>
+<div id="cmPanel">
+  <b>الإعدادات</b>
+  <label for="cmSel">التعليق</label>
+  <select id="cmSel"><option value="off">بدون تعليق</option></select>
+  <button id="cmLoad" style="margin-top:8px">تحميل باقة من مجلد</button>
+  <input id="cmDir" type="file" webkitdirectory multiple style="display:none">
+  <label>صوت التعليق</label><input id="cmVol" type="range" min="0" max="1" step="0.05" value="1">
+  <div id="cmInfo" style="margin-top:8px;color:#8b97a6"></div>
+</div>
+<script src="commentary.js"></script>
+<script src="game_core.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

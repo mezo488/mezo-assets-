@@ -1,0 +1,20 @@
+{
+  "name": "اسم الباقة بتاعتك",
+  "language": "ar-EG",
+  "events": {
+    "kickoff":        ["kickoff.mp3"],
+    "pass":           ["pass_1.mp3", "pass_2.mp3"],
+    "through_ball":   ["through_ball.mp3"],
+    "shot":           ["shot_1.mp3"],
+    "shot_on_target": ["shot_on_target.mp3"],
+    "save":           ["save.mp3"],
+    "goal":           ["goal_1.mp3", "goal_2.mp3"],
+    "great_goal":     ["great_goal.mp3"],
+    "near_miss":      ["near_miss_1.mp3"],
+    "foul":           ["foul.mp3"],
+    "offside":        ["offside.mp3"],
+    "half_time":      ["half_time.mp3"],
+    "full_time":      ["full_time.mp3"],
+    "crowd_swell":    ["crowd_swell.mp3"]
+  }
+}

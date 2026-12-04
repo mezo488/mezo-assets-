@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كيرا فوتبول</title>
+<style>
+@font-face{font-family:'Cairo';src:url('fonts/cairo-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;font-weight:400 900}
+@font-face{font-family:'Cairo';src:url('fonts/cairo-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F;font-weight:400 900}
+*{box-sizing:border-box}body{margin:0;background:#0b0f16;color:#e6ebf2;font-family:'Cairo',system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 22px;background:linear-gradient(180deg,#141b27,#0e131c);border-bottom:2px solid #d62d20}
+h1{margin:0;font-size:26px;font-weight:900}h1 small{font-size:12px;color:#8b97a6;font-weight:600;margin-inline-start:8px}
+.tools{display:flex;gap:8px;align-items:center;font-size:13px}
+select,button{background:#1b2230;color:#e8edf3;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:13px;cursor:pointer}
+button.primary{background:#d62d20;border-color:#d62d20;font-weight:800}
+nav{display:flex;gap:6px;padding:12px 22px 0}nav button{border-radius:10px 10px 0 0;padding:9px 18px;font-weight:700}nav button.on{background:#d62d20;border-color:#d62d20}
+main{padding:16px 22px;display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.card{background:#111823;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:15px;color:#ffb3ab}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 6px;text-align:center}th{color:#8b97a6;font-weight:600;border-bottom:1px solid rgba(255,255,255,.08)}
+td.t{text-align:right;font-weight:700}tr.up td.t{color:#6fe39b}tr.down td.t{color:#ff8a80}tr.my td{background:rgba(214,45,32,.18)}
+.fx{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.fx .h{flex:1;text-align:left}.fx .a{flex:1;text-align:right}.fx .sc{width:54px;text-align:center;font-weight:800;color:#ffcf66}
+.fx button{padding:4px 10px;font-size:12px}.muted{color:#8b97a6;font-size:12px}.crest{width:16px;height:16px;border-radius:4px;display:inline-block;vertical-align:middle;margin:0 4px;background-size:cover}
+#matchOv{position:fixed;inset:0;background:#000;display:none;z-index:50}#matchOv iframe{width:100%;height:100%;border:0}#matchOv button{position:absolute;top:10px;right:10px;z-index:60}
+.pillwrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pill{padding:4px 10px;border-radius:99px;font-size:12px;background:#1b2230;cursor:pointer;border:1px solid rgba(255,255,255,.1)}.pill.on{background:#d62d20}
+.ko{font-size:13px}.ko .r{margin:6px 0 2px;color:#ffcf66;font-weight:800}.ko .tie{padding:2px 0}.ko .w{color:#6fe39b;font-weight:800}
+</style></head><body>
+<header>
+  <h1>كيرا فوتبول<small>معاينة الموسم</small></h1>
+  <div class="tools">
+    <label>الأسماء والشعارات</label>
+    <select id="idSel"><option value="default">الافتراضي</option></select>
+    <button id="idLoad">تحميل باقة من مجلد</button><input id="idDir" type="file" webkitdirectory multiple hidden><button id="idLoadFile">تحميل ملف باقة واحد (.json)</button><input id="idFile" type="file" accept=".json,application/json" hidden>
+    <button id="newSeason">موسم جديد</button>
+  </div>
+</header>
+<nav id="tabs"></nav>
+<main><section id="left"></section><section id="right"></section></main>
+<div id="matchOv"><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
+<script src="data/teams.js"></script><script src="competitions.js"></script><script src="identity.js"></script>
+<script>
+var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'league', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
+var $ = function (id) { return document.getElementById(id); };
+function T(id) { return Identity.team(id, KF_TEAMS[id]); }
+function crest(id) { var t = T(id); var c = t.crest ? 'background-image:url(' + t.crest + ')' : 'background:' + (t.kit.shirt || '#888'); return '<span class="crest" style="' + c + '"></span>'; }
+function cname(id, d) { return Identity.competition(id, d).name; }
+function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
+function play(h, a, comp) { $('mf').src = 'index.html?style=cinematic&live=1&home=' + h + '&away=' + a + '&comp=' + comp; $('matchOv').style.display = 'block'; }
+$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; };
+function tableHTML(rows, promo, rel, mine) {
+  var h = '<table><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>فرق</th><th>نقاط</th></tr>';
+  rows.forEach(function (r, i) {
+    var cls = (promo && i < promo ? 'up' : '') + (rel && i >= rows.length - rel ? ' down' : '') + (mine && mine.indexOf(r.id) >= 0 ? ' my' : '');
+    h += '<tr class="' + cls + '"><td>' + (i + 1) + '</td><td class="t">' + crest(r.id) + T(r.id).name + '</td><td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + r.gf + '</td><td>' + r.ga + '</td><td>' + (r.gf - r.ga) + '</td><td><b>' + r.pts + '</b></td></tr>';
+  });
+  return h + '</table>';
+}
+function fixtures(list, comp, n) {
+  return list.slice(0, n).map(function (m) {
+    return '<div class="fx"><span class="h">' + T(m.home).name + crest(m.home) + '</span><span class="sc">' + m.hg + ' - ' + m.ag + '</span><span class="a">' + crest(m.away) + T(m.away).name + '</span><button data-h="' + m.home + '" data-a="' + m.away + '" data-c="' + comp + '">العب</button></div>';
+  }).join('');
+}
+function ko(k) {
+  return '<div class="ko">' + k.rounds.map(function (r) {
+    return '<div class="r">' + r.name + '</div>' + r.ties.map(function (t) {
+      var sc = t.matches.map(function (m) { return m.hg + '-' + m.ag; }).join(' / ');
+      return '<div class="tie"><span class="' + (t.winner === t.a ? 'w' : '') + '">' + T(t.a).name + '</span> ضد <span class="' + (t.winner === t.b ? 'w' : '') + '">' + T(t.b).name + '</span> <span class="muted">' + sc + (t.how === 'pens' ? ' (ركلات ترجيح)' : t.how === 'et' ? ' (وقت إضافي)' : '') + '</span></div>';
+    }).join('');
+  }).join('') + '<div class="r">البطل: ' + T(k.champion).name + '</div></div>';
+}
+function render() {
+  var tabs = [['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
+  $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  var L = $('left'), R = $('right'), s = season;
+  if (tab === 'league') {
+    var divs = KF_COMPS.egypt_league.divisions;
+    var pills = '<div class="pillwrap">' + divs.map(function (d, i) { return '<span class="pill ' + (i === div ? 'on' : '') + '" data-d="' + i + '">' + cname(d.id, d) + '</span>'; }).join('') + '</div>';
+    var D = s.league.divisions[div], mv = s.league.moves, promo = div > 0 ? KF_COMPS.egypt_league.promotion : 0, rel = div < divs.length - 1 ? KF_COMPS.egypt_league.relegation : 0;
+    L.innerHTML = '<div class="card"><h3>' + cname(divs[div].id, divs[div]) + ': الترتيب</h3>' + pills + tableHTML(D.table, promo, rel) + '<div class="muted" style="margin-top:6px">أخضر: صعود · أحمر: هبوط</div></div>';
+    var f = D.results.filter(function (m) { return m.round === 1; });
+    R.innerHTML = '<div class="card"><h3>الجولة الأولى</h3>' + fixtures(f, divs[div].id, 9) + '</div>';
+  } else if (tab === 'cup') {
+    L.innerHTML = '<div class="card"><h3>' + cname('egypt_cup', KF_COMPS.egypt_cup) + ': نتائج الأدوار</h3>' + ko(s.cup) + '</div>';
+    var r0 = s.cup.rounds[0].ties.slice(0, 8).map(function (t) { return t.matches[0]; });
+    R.innerHTML = '<div class="card"><h3>' + s.cup.rounds[0].name + ' (مباراة واحدة)</h3>' + fixtures(r0, 'egypt_cup', 8) + '<div class="muted" style="margin-top:6px">تعادل: وقت إضافي ثم ركلات ترجيح</div></div>';
+  } else {
+    var c = s.caf, mine = s.cafEgyptQualifiers;
+    var gp = '<div class="pillwrap">' + c.groups.map(function (g, i) { return '<span class="pill ' + (i === cafView ? 'on' : '') + '" data-g="' + i + '">' + g.name + '</span>'; }).join('') + '<span class="pill ' + (cafView === 99 ? 'on' : '') + '" data-g="99">الأدوار الإقصائية</span></div>';
+    if (cafView === 99) L.innerHTML = '<div class="card"><h3>' + cname('caf_cl', KF_COMPS.caf_cl) + ': خروج المغلوب (ذهاب وإياب، النهائي مباراة واحدة)</h3>' + gp + ko(c.knockout) + '</div>';
+    else L.innerHTML = '<div class="card"><h3>' + cname('caf_cl', KF_COMPS.caf_cl) + ': ' + c.groups[cafView].name + '</h3>' + gp + tableHTML(c.groups[cafView].table, KF_COMPS.caf_cl.advancePerGroup, 0, mine) + '<div class="muted" style="margin-top:6px">أول اتنين يتأهلوا · الأندية المصرية متلونة</div></div>';
+    var gi = cafView === 99 ? 0 : cafView;
+    R.innerHTML = '<div class="card"><h3>مباريات ' + c.groups[gi].name + ' (الجولة 1)</h3>' + fixtures(c.groups[gi].results.filter(function (m) { return m.round === 1; }), 'caf_cl', 4) + '<div class="muted" style="margin-top:8px">قبل المجموعات: ' + c.preliminary.length + ' مواجهات تمهيدية ذهاب وإياب</div></div>';
+  }
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-t],[data-d],[data-g],[data-h]'); if (!b) return;
+  if (b.dataset.t) { tab = b.dataset.t; render(); }
+  else if (b.dataset.d) { div = +b.dataset.d; render(); }
+  else if (b.dataset.g) { cafView = +b.dataset.g; render(); }
+  else if (b.dataset.h) play(b.dataset.h, b.dataset.a, b.dataset.c);
+});
+$('newSeason').onclick = function () { seed += 7; newSeason(); };
+Identity.list().then(function (list) {
+  list.forEach(function (n) {
+    fetch('identity/' + n + '/pack.json').then(function (r) { return r.json(); }).then(function (j) { var o = document.createElement('option'); o.value = n; o.textContent = j.name || n; $('idSel').appendChild(o); }).catch(function () {});
+  });
+});
+$('idSel').onchange = function () { Identity.loadByName($('idSel').value).then(render); };
+$('idLoad').onclick = function () { $('idDir').click(); };
+$('idDir').onchange = function (e) {
+  Identity.loadFromFiles(e.target.files).then(function (p) {
+    var o = document.createElement('option'); o.value = '__local'; o.textContent = p.name + ' (من جهازك)'; $('idSel').appendChild(o); $('idSel').value = '__local'; render();
+  }).catch(function (err) { alert('مشكلة في الباقة: ' + err.message); });
+};
+$('idLoadFile').onclick = function () { $('idFile').click(); };
+$('idFile').onchange = $('idDir').onchange;
+newSeason();
+</script></body></html>

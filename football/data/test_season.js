@@ -1,0 +1,10 @@
+const C=require('../competitions.js'),fs=require('fs');
+const teams=JSON.parse(fs.readFileSync(__dirname+'/teams.json')),comps=JSON.parse(fs.readFileSync(__dirname+'/competitions.json'));
+const s=C.playSeason(comps,teams,2026);
+const L=s.league.divisions;
+L.forEach(d=>{const n=d.table.length,games=d.results.length;const ok=d.table.every(x=>x.p===2*(n-1));console.log(d.id,'teams',n,'matches',games,'all played 34:',ok,'top',teams[d.table[0].id].name,d.table[0].pts+'pts');});
+console.log('moves',JSON.stringify(s.league.moves.map(m=>({from:m.from,promoted:m.promoted.length,relegated:m.relegated.length}))));
+console.log('cup champion',teams[s.cup.champion].name,'rounds',s.cup.rounds.map(r=>r.name+':'+r.ties.length).join(' | '));
+console.log('CAF egypt qualifiers',s.cafEgyptQualifiers.map(i=>teams[i].name).join(', '));
+console.log('CAF prelim ties',s.caf.preliminary.length,'groups',s.caf.groups.length,s.caf.groups.map(g=>g.table.length).join(','),'KO',s.caf.knockout.rounds.map(r=>r.name+':'+r.ties.length+(r.ties[0]&&r.ties[0].matches.length===2?'(2 legs)':'(1)')).join(' | '),'champion',teams[s.caf.knockout.champion].name);
+const again=C.playSeason(comps,teams,2026);console.log('deterministic',again.caf.knockout.champion===s.caf.knockout.champion&&again.cup.champion===s.cup.champion);

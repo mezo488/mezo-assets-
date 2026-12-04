@@ -1,0 +1,23 @@
+{
+  "name": "اسم الباقة بتاعتك",
+  "language": "ar-EG",
+  "teams": {
+    "eg_001": {
+      "name": "الاسم الكامل للنادي",
+      "short": "الاسم المختصر",
+      "crest": "crests/eg_001.png",
+      "kit": { "shirt": "#d62d20", "shorts": "#ffffff", "socks": "#d62d20" }
+    }
+  },
+  "competitions": {
+    "egypt_league":    { "name": "اسم الدوري", "logo": "logos/league.png" },
+    "egypt_league_d1": { "name": "الدرجة الأولى" },
+    "egypt_cup":       { "name": "اسم الكأس", "logo": "logos/cup.png" },
+    "caf_cl":          { "name": "اسم البطولة القارية", "logo": "logos/caf.png" }
+  },
+  "players": {
+    "eg_001": [
+      { "number": 10, "name": "اسم اللاعب", "look": { "skin": "#9a6642", "hair": "#14100e" } }
+    ]
+  }
+}
