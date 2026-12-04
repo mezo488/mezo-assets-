@@ -14,7 +14,7 @@
   function simMatch(teams, home, away, r, opts) {
     opts = opts || {};
     var h = teams[home].strength, a = teams[away].strength;
-    var lh = 1.35 * (0.5 + h) / (0.5 + a) * 1.12, la = 1.15 * (0.5 + a) / (0.5 + h);
+    var q = Math.pow((0.5 + h) / (0.5 + a), 3.2), lh = 1.35 * q * 1.12, la = 1.15 / q;
     var res = { home: home, away: away, hg: poisson(r, lh), ag: poisson(r, la) };
     return res;
   }

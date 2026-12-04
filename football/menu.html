@@ -36,9 +36,9 @@ td.t{text-align:right;font-weight:700}tr.up td.t{color:#6fe39b}tr.down td.t{colo
 <main><section id="left"></section><section id="right"></section></main>
 <div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="matchOv"><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
-<script src="data/teams.js"></script><script src="competitions.js"></script><script src="identity.js"></script>
+<script src="data/teams.js"></script><script src="competitions.js"></script><script src="career.js"></script><script src="identity.js"></script>
 <script>
-var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'league', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
+var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'career', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
 var $ = function (id) { return document.getElementById(id); };
 function T(id) { return Identity.team(id, KF_TEAMS[id]); }
 function crest(id) { var t = T(id); var c = t.crest ? 'background-image:url(' + t.crest + ')' : 'background:' + (t.kit.shirt || '#888'); return '<span class="crest" style="' + c + '"></span>'; }
@@ -47,7 +47,57 @@ function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed
 function play(h, a, comp) { $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp; $('matchOv').style.display = 'block'; }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
 addEventListener('message', function (e) { if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
-$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; };
+$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
+
+var career = KFCareer.load(), pendingMine = null;
+if (career) window.myTeam = career.team;
+function saveCareer() { KFCareer.save(career); }
+function startCareer(id) { career = KFCareer.create(id, 2026 + Math.floor(Math.random() * 9000), KF_COMPS); window.myTeam = id; saveCareer(); render(); }
+function playMatchday(sim) {
+  var f = KFCareer.nextFixture(career); if (!f) { runAdvance(null); return; }
+  if (sim) { runAdvance(null); return; }
+  var me = career.team, away = f.home !== me; pendingMine = { f: f, away: away };
+  play(me, away ? f.home : f.away, f.div);
+}
+function runAdvance(mine) {
+  var r = KFCareer.advance(career, mine, KF_TEAMS, KF_COMPS); saveCareer();
+  if (r.ended) { career.lastEnd = r.ended; saveCareer(); }
+  render();
+}
+addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'kf_result' || !pendingMine) return;
+  var s = e.data.result.score, pm = pendingMine; pendingMine = null;
+  var mine = pm.away ? { hg: s[1], ag: s[0] } : { hg: s[0], ag: s[1] };
+  window.__lastMine = mine; window.__pendingResult = mine; $('closeMatch').textContent = 'تسجيل النتيجة والرجوع';
+});
+function renderCareer(L, R) {
+  if (!career) {
+    var opts = ''; KF_COMPS.egypt_league.divisions.forEach(function (d) { opts += '<optgroup label="' + cname(d.id, d) + '">' + d.teams.map(function (id) { return '<option value="' + id + '">' + T(id).name + '</option>'; }).join('') + '</optgroup>'; });
+    L.innerHTML = '<div class="card"><h3>ابدأ مسيرتك</h3><p>اختار ناديك وكمّل مواسم الدوري المصري بالتصعيد والهبوط. الحفظ تلقائي.</p><select id="cpick">' + opts + '</select> <button id="cgo">ابدأ</button><div style="margin-top:14px"><button id="cimp">تحميل حفظ من ملف</button><input id="cimpf" type="file" accept=".json" hidden></div></div>';
+    R.innerHTML = '';
+    $('cpick').value = 'eg_001'; $('cgo').onclick = function () { startCareer($('cpick').value); };
+    wireImport(); return;
+  }
+  var f = KFCareer.nextFixture(career), d = KFCareer.divOf(career, career.team), dd = KF_COMPS.egypt_league.divisions.filter(function (x) { return x.id === d; })[0];
+  var rows = KFCareer.table(career, d, KF_COMPS), up = d !== KF_COMPS.egypt_league.divisions[0].id ? KF_COMPS.egypt_league.promotion : 0, idx = KF_COMPS.egypt_league.divisions.map(function (x) { return x.id; }).indexOf(d), rel = idx < 2 ? KF_COMPS.egypt_league.relegation : 0;
+  var head = '<div class="card"><h3>' + crest(career.team) + T(career.team).name + ' · الموسم ' + career.season + ' · ' + cname(d, dd) + '</h3><div class="muted">الجولة ' + (career.round + 1) + ' من ' + KFCareer.totalRounds(career) + '</div>';
+  if (career.lastEnd) { var le = career.lastEnd; head += '<div style="margin:8px 0;padding:8px;border-radius:8px;background:#1b2a1f;color:#9ff0b8">نهاية الموسم ' + le.season + ': المركز ' + le.pos + ' برصيد ' + le.pts + ' نقطة' + (le.moved === 'up' ? ' · صعدت' : le.moved === 'down' ? ' · هبطت' : '') + ' · البطل ' + T(le.champion).name + '</div>'; }
+  head += '<div style="margin-top:8px">' + (f ? '<div class="fx"><span class="h">' + T(f.home).name + crest(f.home) + '</span><span class="sc">ضد</span><span class="a">' + crest(f.away) + T(f.away).name + '</span></div><button id="cplay">العب المباراة</button> <button id="csim">محاكاة الجولة</button> <button id="cskip">محاكاة لنهاية الموسم</button>' : '') + '</div>';
+  head += '<div style="margin-top:10px"><button id="cexp">تصدير الحفظ</button> <button id="cimp">تحميل حفظ</button><input id="cimpf" type="file" accept=".json" hidden> <button id="cnew">مسيرة جديدة</button></div></div>';
+  L.innerHTML = head + '<div class="card"><h3>الترتيب</h3>' + tableHTML(rows, up, rel, [career.team]) + '</div>';
+  var hist = career.history.slice().reverse().map(function (h) { return '<div class="fx"><span class="h">الموسم ' + h.season + '</span><span class="a">' + cname(h.div, KF_COMPS.egypt_league.divisions.filter(function (x) { return x.id === h.div; })[0]) + ' · المركز ' + h.pos + (h.moved === 'up' ? ' ↑' : h.moved === 'down' ? ' ↓' : '') + ' · بطل الدرجة الأولى ' + T(h.champion).name + '</span></div>'; }).join('') || '<div class="muted">لسه مفيش مواسم خلصت</div>';
+  var mine = career.results[d].filter(function (m) { return m.home === career.team || m.away === career.team; }).slice(-6).reverse().map(function (m) { return '<div class="fx"><span class="h">' + T(m.home).name + '</span><span class="sc">' + m.hg + ' - ' + m.ag + '</span><span class="a">' + T(m.away).name + '</span></div>'; }).join('');
+  R.innerHTML = '<div class="card"><h3>آخر مبارياتك</h3>' + (mine || '<div class="muted">لسه ما لعبتش</div>') + '</div><div class="card"><h3>تاريخ المسيرة</h3>' + hist + '</div>';
+  if (f) { $('cplay').onclick = function () { career.lastEnd = null; playMatchday(false); }; $('csim').onclick = function () { career.lastEnd = null; playMatchday(true); }; $('cskip').onclick = function () { career.lastEnd = null; var s0 = career.season, g = 0; while (career.season === s0 && g++ < 80) runAdvance(null); }; }
+  $('cexp').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([KFCareer.exportText(career)], { type: 'application/json' })); a.download = 'kira_football_save.json'; a.click(); };
+  $('cnew').onclick = function () { if (confirm('تمسح المسيرة الحالية وتبدأ من الأول؟')) { KFCareer.clear(); career = null; render(); } };
+  wireImport();
+}
+function wireImport() {
+  var b = $('cimp'), f = $('cimpf'); if (!b) return;
+  b.onclick = function () { f.click(); };
+  f.onchange = function () { var r = new FileReader(); r.onload = function () { try { career = KFCareer.importText(r.result); window.myTeam = career.team; saveCareer(); render(); } catch (e) { alert('ملف الحفظ مش سليم'); } }; r.readAsText(f.files[0]); };
+}
 function tableHTML(rows, promo, rel, mine) {
   var h = '<table><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>فرق</th><th>نقاط</th></tr>';
   rows.forEach(function (r, i) {
@@ -70,9 +120,10 @@ function ko(k) {
   }).join('') + '<div class="r">البطل: ' + T(k.champion).name + '</div></div>';
 }
 function render() {
-  var tabs = [['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
+  var tabs = [['career', 'المسيرة'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   var L = $('left'), R = $('right'), s = season;
+  if (tab === 'career') { renderCareer(L, R); return; }
   if (tab === 'league') {
     var divs = KF_COMPS.egypt_league.divisions;
     var pills = '<div class="pillwrap">' + divs.map(function (d, i) { return '<span class="pill ' + (i === div ? 'on' : '') + '" data-d="' + i + '">' + cname(d.id, d) + '</span>'; }).join('') + '</div>';
