@@ -45,8 +45,9 @@
   addEventListener('keydown', function (e) {
     if (e.repeat) return; keys[e.code] = true;
     if (e.code === 'Space' || e.code === 'KeyJ') { inp.passPress = true; e.preventDefault(); }
+    if (e.code === 'KeyQ') inp.lobPress = true; if (e.code === 'KeyE') inp.thruPress = true;
     if (e.code === 'KeyK' || e.code === 'KeyL') { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }
-    if (e.code === 'KeyQ') inp.switchPress = true;
+    if (e.code === 'KeyC') inp.switchPress = true;
     recompute();
   });
   addEventListener('keyup', function (e) {
@@ -71,6 +72,8 @@
     el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u);
   }
   bindBtn(document.querySelector('.btn.pass'), function () { inp.passPress = true; });
+  bindBtn(document.querySelector('.btn.lob'), function () { inp.lobPress = true; });
+  bindBtn(document.querySelector('.btn.thru'), function () { inp.thruPress = true; });
   bindBtn(document.querySelector('.btn.shoot'), function () { inp.shootDown = true; if (!sim.shootHold) sim.shootHold = 0.001; }, function () { inp.shootDown = false; inp.shootUp = true; });
   bindBtn(document.querySelector('.btn.sprint'), function () { sprintTouch = true; recompute(); }, function () { sprintTouch = false; recompute(); });
 
@@ -122,7 +125,8 @@
 
   var stamEl = document.createElement('div'); stamEl.style.cssText = 'position:absolute;left:50%;bottom:74px;width:180px;height:8px;margin-left:-90px;background:#0007;border-radius:5px;overflow:hidden;z-index:5;pointer-events:none';
   var stamIn = document.createElement('div'); stamIn.style.cssText = 'height:100%;width:100%;background:#37e07a;transition:background .15s'; stamEl.appendChild(stamIn); stage.appendChild(stamEl);
-  function updStam() { var G = sim.G, v = G.stam === undefined ? 1 : G.stam; stamIn.style.width = Math.round(v * 100) + '%'; stamIn.style.background = G.tired ? '#e05a37' : v < 0.35 ? '#e0c437' : '#37e07a'; }
+  var powEl = document.createElement('div'); powEl.style.cssText = 'position:absolute;left:50%;bottom:88px;width:180px;height:10px;margin-left:-90px;background:#0007;border-radius:5px;overflow:hidden;z-index:5;pointer-events:none;display:none'; var powIn = document.createElement('div'); powIn.style.cssText = 'height:100%;width:0'; powEl.appendChild(powIn); stage.appendChild(powEl);
+  function updStam() { var pw = sim.G.shootPow || 0; powEl.style.display = pw > 0 ? 'block' : 'none'; powIn.style.width = Math.round(pw * 100) + '%'; powIn.style.background = pw > 0.9 ? '#e05a37' : '#ffcf4d'; var G = sim.G, v = G.stam === undefined ? 1 : G.stam; stamIn.style.width = Math.round(v * 100) + '%'; stamIn.style.background = G.tired ? '#e05a37' : v < 0.35 ? '#e0c437' : '#37e07a'; }
   function handleEvents() {
     var ev = sim.events; sim.events = [];
     ev.forEach(function (e) {

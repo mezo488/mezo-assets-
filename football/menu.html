@@ -59,7 +59,7 @@ function T(id) { return Identity.team(id, KF_TEAMS[id]); }
 function crest(id) { var t = T(id); var c = t.crest ? 'background-image:url(' + t.crest + ')' : 'background:' + (t.kit.shirt || '#888'); return '<span class="crest" style="' + c + '"></span>'; }
 function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
-function play(h, a, comp) { var df = $('diffSel').value, ln = $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
+function play(h, a, comp, lenOv) { var df = $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
 addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
 $('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
@@ -179,10 +179,11 @@ function render() {
   if (tab === 'transfers') { renderTransfers(L, R); return; }
   if (tab === 'quick') {
     var ids = Object.keys(KF_TEAMS), op = ids.map(function (id) { return '<option value="' + id + '">' + T(id).name + '</option>'; }).join('');
-    L.innerHTML = '<div class="card"><h3>مباراة سريعة</h3><p class="muted">أنت بتلعب بالفريق الأول (يمين الشاشة). اللاعبين من تشكيلته المحفوظة.</p><div class="fx"><span>فريقك</span><select id="qh">' + op + '</select></div><div class="fx"><span>الخصم</span><select id="qa">' + op + '</select></div><button class="primary" id="qgo" style="margin-top:10px;width:100%">يلا نلعب</button></div>';
-    R.innerHTML = '<div class="card"><h3>التحكم</h3><div class="muted" style="line-height:1.9">الموبايل: عصا الحركة على الشمال، «تمرير» و«تسديد» (اضغط مطولاً لقوة أكبر) و«جري» على اليمين.<br>الكيبورد: الأسهم أو WASD للحركة، مسافة للتمرير، K للتسديد، Shift للجري، Q لتغيير اللاعب.</div></div><div class="card"><h3>التشكيلة</h3><button id="qsq">فتح شاشة التشكيلة</button></div>';
+    L.innerHTML = '<div class="card"><h3>مباراة سريعة</h3><p class="muted">أنت بتلعب بالفريق الأول (يمين الشاشة). اللاعبين من تشكيلته المحفوظة.</p><div class="fx"><span>فريقك</span><select id="qh">' + op + '</select></div><div class="fx"><span>الخصم</span><select id="qa">' + op + '</select></div><button class="primary" id="qgo" style="margin-top:10px;width:100%">يلا نلعب</button><button id="qch" style="margin-top:8px;width:100%">تحدي 90 ثانية: سجل أكتر من الخصم</button></div>';
+    R.innerHTML = '<div class="card"><h3>التحكم</h3><div class="muted" style="line-height:1.9">الموبايل: عصا الحركة على الشمال، «تمرير» و«تسديد» (اضغط مطولاً لقوة أكبر) و«جري» و«عالية» (كورة عالية) و«بينية» على اليمين. الجري بيستهلك طاقة (الشريط الأخضر).<br>الكيبورد: الأسهم أو WASD للحركة، مسافة للتمرير، K للتسديد، Shift للجري، Q كورة عالية، E بينية، C لتغيير اللاعب.</div></div><div class="card"><h3>التشكيلة</h3><button id="qsq">فتح شاشة التشكيلة</button></div>';
     $('qh').value = window.myTeam || 'eg_001'; $('qa').value = 'eg_003';
     $('qgo').onclick = function () { if ($('qh').value === $('qa').value) { alert('اختار فريقين مختلفين'); return; } pendingMine = null; play($('qh').value, $('qa').value, 'friendly'); };
+    $('qch').onclick = function () { if ($('qh').value === $('qa').value) { alert('اختار فريقين مختلفين'); return; } pendingMine = null; play($('qh').value, $('qa').value, 'friendly', 45); };
     $('qsq').onclick = function () { window.myTeam = $('qh').value; $('squadBtn').click(); };
     return;
   }

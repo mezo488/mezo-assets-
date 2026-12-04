@@ -81,9 +81,9 @@
   P.setCtrl = function (id) { var G = this.G; if (G.byId[G.ctrl]) G.byId[G.ctrl].human = false; G.ctrl = id; G.byId[id].human = true; this.switchCd = 0.35; };
   P.autoCtrl = function (force) {
     var G = this.G, b = G.ball, ht = this.human; if (!ht) return;
-    if (!force && this.switchCd > 0) return;
     var cur = G.byId[G.ctrl];
     if (b.owner >= 0 && G.players[b.owner].team === ht) { if (G.ctrl !== G.players[b.owner].id) this.setCtrl(G.players[b.owner].id); return; }
+    if (!force && this.switchCd > 0) return;
     var best = null, bd = 1e9, bp = this.predictBall(0.35);
     this.team(ht).forEach(function (p) { if (p.role === 'GK') return; var d = Math.hypot(p.x - bp.x, p.z - bp.z); if (d < bd) { bd = d; best = p; } });
     if (best && best.id !== G.ctrl) {
@@ -376,7 +376,7 @@
     if (p.pend) p.des = { vx: 0, vz: 0 };
     var hasBall = b.owner === p.idx;
     var ax = m > 0.2 ? mx : Math.sin(p.yaw), az = m > 0.2 ? mz : Math.cos(p.yaw);
-    if (inp.shootDown) this.shootHold = 0.001; if (this.shootHold > 0) this.shootHold += dt;
+    if (inp.shootDown && !this.shootHold) this.shootHold = 0.001; if (this.shootHold > 0) this.shootHold += dt; G.shootPow = this.shootHold > 0 && hasBall ? clamp(this.shootHold / 0.7, 0, 1) : 0;
     if (inp.passPress && hasBall && !p.pend) {
       var q = this.bestPass(p, ax, az, true);
       if (q) this.passTo(p, q); else this.kick(p, ax, az, 13, 0, 'pass');
@@ -384,8 +384,17 @@
       // no ball: short sprint burst / switch
       this.humanSwitch();
     }
+    if ((inp.lobPress || inp.thruPress) && hasBall && !p.pend) {
+      var lob = inp.lobPress, q2 = this.bestPass(p, ax, az, true);
+      if (q2) {
+        var ddx = q2.x - p.x, ddz = q2.z - p.z, dst = Math.hypot(ddx, ddz), spd = lob ? clamp(10 + dst * 0.55, 12, 22) : clamp(11 + dst * 0.9, 13, 26);
+        var tt2 = dst / spd * (lob ? 1.0 : 1.35), tx2 = q2.x + q2.vx * tt2 + (lob ? 0 : d * 5), tz2 = q2.z + q2.vz * tt2;
+        this.kick(p, tx2 - p.x, tz2 - p.z, spd, lob ? 7 + dst * 0.08 : 0.3, 'pass'); p.pend.target = q2.id; p.pend.long = !lob;
+      } else this.kick(p, ax, az, lob ? 16 : 18, lob ? 6.2 : 0.3, 'pass');
+    }
+    inp.lobPress = inp.thruPress = false;
     if (inp.shootUp && this.shootHold > 0) {
-      var power = clamp(this.shootHold / 0.7, 0.25, 1); this.shootHold = 0;
+      var power = clamp(this.shootHold / 0.7, 0.4, 1); this.shootHold = 0;
       if (hasBall && !p.pend) {
         // aim: z component of stick towards the goal side
         var aimz = m > 0.2 ? mz * 1.4 : 0; this.shoot(p, aimz, power);
@@ -431,6 +440,7 @@
       var tx = o.x + Math.sin(o.yaw) * off, tz = o.z + Math.cos(o.yaw) * off;
       var k = 1 - Math.exp(-dt * (sp > 5 ? 13 : 20));
       b.x += (tx - b.x) * k; b.z += (tz - b.z) * k;
+      var ex = b.x - o.x, ez = b.z - o.z, ed = Math.hypot(ex, ez); if (ed > 0.95) { b.x = o.x + ex / ed * 0.95; b.z = o.z + ez / ed * 0.95; }
       b.y = 0.11 + Math.abs(Math.sin(this.t * 9)) * 0.06 * Math.min(1, sp / 4);
       b.vx = o.vx; b.vz = o.vz; b.vy = 0;
       b.spin += sp * dt / 0.22;
