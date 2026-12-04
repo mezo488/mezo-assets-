@@ -22,10 +22,25 @@ td.t{text-align:right;font-weight:700}tr.up td.t{color:#6fe39b}tr.down td.t{colo
 #matchOv{position:fixed;inset:0;background:#000;display:none;z-index:50}#matchOv iframe{width:100%;height:100%;border:0}#matchOv button{position:absolute;top:10px;right:10px;z-index:60}
 .pillwrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pill{padding:4px 10px;border-radius:99px;font-size:12px;background:#1b2230;cursor:pointer;border:1px solid rgba(255,255,255,.1)}.pill.on{background:#d62d20}
 .ko{font-size:13px}.ko .r{margin:6px 0 2px;color:#ffcf66;font-weight:800}.ko .tie{padding:2px 0}.ko .w{color:#6fe39b;font-weight:800}
+
+.gear{background:#1b2230;font-size:18px;min-width:44px;min-height:44px}
+.tools{display:none;flex-wrap:wrap;position:absolute;top:64px;left:12px;right:12px;z-index:40;background:#111823;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;box-shadow:0 12px 36px rgba(0,0,0,.6)}
+.tools.open{display:flex}.tools label{width:100%;color:#8b97a6}.tools button,.tools select{min-height:40px}
+header{position:sticky;top:0;z-index:30}nav{overflow-x:auto;white-space:nowrap}nav button{min-height:44px}
+button{min-height:38px}.fx button{min-height:36px;padding:6px 14px}
+#rot{position:fixed;inset:0;z-index:99;background:#05070a;color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;font-weight:900;font-size:22px;text-align:center;gap:14px}
+@media (max-width:860px){
+ main{grid-template-columns:1fr;padding:12px}h1{font-size:21px}header{padding:10px 12px}nav{padding:10px 12px 0}
+ .card{padding:12px}table{font-size:12px}th,td{padding:7px 3px}.fx{font-size:14px;flex-wrap:wrap}
+ button,select{font-size:15px;min-height:44px}.fx button{min-height:40px}
+}
+@media (orientation:portrait) and (max-width:860px){#matchOv.show #rot{display:flex}}
 </style></head><body>
 <header>
-  <h1>كيرا فوتبول<small>معاينة الموسم</small></h1>
-  <div class="tools">
+  <h1>كيرا فوتبول<small>الدوري المصري</small></h1>
+  <button class="gear" id="gear" aria-label="الإعدادات">⚙</button>
+  <div class="tools" id="tools">
+    <label>مستوى الصعوبة وطول الشوط</label><select id="diffSel"><option value="0.3">سهل</option><option value="0.5" selected>متوسط</option><option value="0.75">صعب</option></select><select id="lenSel"><option value="60">شوط دقيقة</option><option value="120" selected>شوط دقيقتين</option><option value="180">شوط 3 دقايق</option></select>
     <label>الأسماء والشعارات</label>
     <select id="idSel"><option value="default">الافتراضي</option></select>
     <button id="idLoad">تحميل باقة من مجلد</button><input id="idDir" type="file" webkitdirectory multiple hidden><button id="idLoadFile">تحميل ملف باقة واحد (.json)</button><input id="idFile" type="file" accept=".json,application/json" hidden>
@@ -35,7 +50,7 @@ td.t{text-align:right;font-weight:700}tr.up td.t{color:#6fe39b}tr.down td.t{colo
 <nav id="tabs"></nav>
 <main><section id="left"></section><section id="right"></section></main>
 <div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
-<div id="matchOv"><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
+<div id="matchOv"><div id="rot"><div style="font-size:54px">📱</div>لف الموبايل بالعرض عشان تلعب</div><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
 <script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script>
 <script>
 var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'career', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
@@ -44,11 +59,14 @@ function T(id) { return Identity.team(id, KF_TEAMS[id]); }
 function crest(id) { var t = T(id); var c = t.crest ? 'background-image:url(' + t.crest + ')' : 'background:' + (t.kit.shirt || '#888'); return '<span class="crest" style="' + c + '"></span>'; }
 function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
-function play(h, a, comp) { $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp; $('matchOv').style.display = 'block'; }
+function play(h, a, comp) { var df = $('diffSel').value, ln = $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
 addEventListener('message', function (e) { if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
-$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
+$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
 
+$('gear').onclick = function () { $('tools').classList.toggle('open'); };
+try { $('diffSel').value = localStorage.getItem('kf_diff') || '0.5'; $('lenSel').value = localStorage.getItem('kf_len') || '120'; } catch (e) {}
+$('diffSel').onchange = function () { localStorage.setItem('kf_diff', this.value); }; $('lenSel').onchange = function () { localStorage.setItem('kf_len', this.value); };
 var career = KFCareer.load(), pendingMine = null;
 if (career) window.myTeam = career.team;
 function saveCareer() { KFCareer.save(career); }
@@ -151,11 +169,20 @@ function ko(k) {
   }).join('') + '<div class="r">البطل: ' + T(k.champion).name + '</div></div>';
 }
 function render() {
-  var tabs = [['career', 'المسيرة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
+  var tabs = [['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   var L = $('left'), R = $('right'), s = season;
   if (tab === 'career') { renderCareer(L, R); return; }
   if (tab === 'transfers') { renderTransfers(L, R); return; }
+  if (tab === 'quick') {
+    var ids = Object.keys(KF_TEAMS), op = ids.map(function (id) { return '<option value="' + id + '">' + T(id).name + '</option>'; }).join('');
+    L.innerHTML = '<div class="card"><h3>مباراة سريعة</h3><p class="muted">أنت بتلعب بالفريق الأول (يمين الشاشة). اللاعبين من تشكيلته المحفوظة.</p><div class="fx"><span>فريقك</span><select id="qh">' + op + '</select></div><div class="fx"><span>الخصم</span><select id="qa">' + op + '</select></div><button class="primary" id="qgo" style="margin-top:10px;width:100%">يلا نلعب</button></div>';
+    R.innerHTML = '<div class="card"><h3>التحكم</h3><div class="muted" style="line-height:1.9">الموبايل: عصا الحركة على الشمال، «تمرير» و«تسديد» (اضغط مطولاً لقوة أكبر) و«جري» على اليمين.<br>الكيبورد: الأسهم أو WASD للحركة، مسافة للتمرير، K للتسديد، Shift للجري، Q لتغيير اللاعب.</div></div><div class="card"><h3>التشكيلة</h3><button id="qsq">فتح شاشة التشكيلة</button></div>';
+    $('qh').value = window.myTeam || 'eg_001'; $('qa').value = 'eg_003';
+    $('qgo').onclick = function () { if ($('qh').value === $('qa').value) { alert('اختار فريقين مختلفين'); return; } pendingMine = null; play($('qh').value, $('qa').value, 'friendly'); };
+    $('qsq').onclick = function () { window.myTeam = $('qh').value; $('squadBtn').click(); };
+    return;
+  }
   if (tab === 'league') {
     var divs = KF_COMPS.egypt_league.divisions;
     var pills = '<div class="pillwrap">' + divs.map(function (d, i) { return '<span class="pill ' + (i === div ? 'on' : '') + '" data-d="' + i + '">' + cname(d.id, d) + '</span>'; }).join('') + '</div>';
