@@ -13,14 +13,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
   await send('Page.navigate',{url:URL_PAGE});
-  for(let i=0;i<100;i++){ const r=await ev('window.__ready===true&&!!window.__sim'); if(r.value) break; await sleep(200); }
+  for(let i=0;i<100;i++){ const r=await ev('(window.__ready===true&&!!window.__sim)||window.__squadReady===true'); if(r.value) break; await sleep(200); }
   let n=0;
   for (const a of ADV.split(',')) {
     if (a.startsWith('js:')) { await ev(a.slice(3)); continue; }
+    if (a.startsWith('jsf:')) { await ev(fs.readFileSync(a.slice(4),'utf8')); continue; }
     if (a.startsWith('wait:')) { await sleep(+a.slice(5)); await ev('1'); } else
-    await ev(`window.__advance(${+a})`); await sleep(400);
-    const ri = await ev("JSON.stringify([window.__scene.renderer.info.render,window.__skinTris])"); console.log("RENDERINFO", ri.value);
-    const info = await ev('JSON.stringify({t:__sim.t.toFixed(1),state:__sim.state,score:__sim.G.score,clock:__sim.G.clockText,ctrl:__sim.G.ctrl,err:window.__err||""})');
+    await ev(`window.__advance&&window.__advance(${+a})`); await sleep(400);
+    const ri = await ev("window.__scene ? JSON.stringify([window.__scene.renderer.info.render,window.__skinTris]) : 'noscene'"); console.log("RENDERINFO", ri.value);
+    const info = await ev('window.__sim ? JSON.stringify({t:__sim.t.toFixed(1),state:__sim.state,score:__sim.G.score,clock:__sim.G.clockText,ctrl:__sim.G.ctrl,err:window.__err||""}) : window.__err||"ok"');
     const shot = await send('Page.captureScreenshot',{format:'png'});
     const f = OUT + '/p' + String(n++).padStart(2,'0') + '.png'; fs.writeFileSync(f, Buffer.from(shot.data,'base64')); console.log(f, info.value);
   }

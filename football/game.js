@@ -5,24 +5,21 @@
   var teams = window.KF_TEAMS || {};
   var homeId = Q.get('home'), awayId = Q.get('away');
   function strOf(id, d) { return teams[id] && teams[id].strength || d; }
-  var roster = {};
+  var roster = {}, homeForm = '4-4-2', awayForm = '4-4-2';
   try {
-    if (window.Identity && homeId && awayId) {
+    var Id = window.Identity; try { if (window.parent !== window && window.parent.Identity) Id = window.parent.Identity; } catch (e) {}
+    if (Id && homeId && awayId && window.KFSquad) {
       ['home', 'away'].forEach(function (side) {
-        var list = Identity.players(side === 'home' ? homeId : awayId); if (!list.length) return;
-        var groups = { GK: ['GK'], D: ['CB', 'LB', 'RB'], M: ['DM', 'CM', 'AM', 'LM', 'RM'], F: ['LW', 'RW', 'SS', 'ST'] };
-        var form = KFGame.FORM['4-4-2'], used = {}, out = [];
-        form.forEach(function (f) {
-          var c = list.filter(function (p) { return groups[f[0]].indexOf(p.pos) >= 0 && !used[p.name]; })[0] || list.filter(function (p) { return !used[p.name]; })[0];
-          if (c) { used[c.name] = 1; out.push({ name: c.name, rating: c.rating }); } else out.push({});
-        });
-        roster[side] = out;
+        var tid = side === 'home' ? homeId : awayId, sq = KFSquad.squadFor(tid, Id.players(tid), strOf(tid, 0.75));
+        var lu = side === 'home' ? KFSquad.load(tid, sq) : { form: '4-4-2', xi: KFSquad.autoPick(sq, '4-4-2') };
+        if (side === 'home') homeForm = lu.form; else awayForm = lu.form;
+        roster[side] = KFSquad.roster(sq, lu);
       });
     }
-  } catch (e) {}
+  } catch (e) { window.__rosterErr = String(e); }
   var diff = parseFloat(Q.get('diff') || '0.5');
   var sim = new KFGame.Sim({ seed: parseInt(Q.get('seed') || String(Date.now() % 100000), 10), halfLen: parseFloat(Q.get('len') || '120'), human: auto ? null : 'home',
-    homeStr: strOf(homeId, 0.8), awayStr: strOf(awayId, 0.76), difficulty: diff, roster: roster });
+    homeStr: strOf(homeId, 0.8), awayStr: strOf(awayId, 0.76), difficulty: diff, roster: roster, homeForm: homeForm, awayForm: awayForm });
   window.__sim = sim; window.__G = sim.G;
 
   /* ---- fit the fixed 1280x720 stage to any screen ---- */

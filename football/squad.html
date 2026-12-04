@@ -1,0 +1,100 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التشكيلة</title>
+<style>
+@font-face{font-family:Cairo;src:url(fonts/Cairo.ttf)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05070a;color:#eef2f7;font-family:Cairo,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;width:1280px;height:720px;background:radial-gradient(1200px 700px at 30% 0,#16202e,#0a0e15)}
+header{height:64px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+header h1{font-size:22px;margin:0;font-weight:900}
+.chip{padding:7px 16px;border-radius:99px;background:#1b2434;border:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:700;cursor:pointer;color:#dfe6f1}
+.chip.on{background:#d62d20;border-color:#ff6a5c;color:#fff}
+select{background:#1b2434;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:7px 10px;font:700 15px Cairo,Arial}
+.sp{flex:1}.rate{font-size:15px;color:#ffcf66;font-weight:800}
+#back{background:#222c3d;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:700 15px Cairo,Arial;cursor:pointer}
+main{display:flex;gap:18px;padding:14px 22px;height:calc(720px - 64px)}
+#pitchwrap{width:470px;flex:none}
+#pitch{position:relative;width:470px;height:630px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#2c7a3c 0 52px,#2a7238 52px 104px);border:2px solid #e9f2e9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#pitch:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.55)}
+#pitch .c{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;border:2px solid rgba(255,255,255,.55);border-radius:50%}
+#pitch .box{position:absolute;left:25%;width:50%;height:110px;border:2px solid rgba(255,255,255,.55)}
+#pitch .box.t{top:0;border-top:0}#pitch .box.b{bottom:0;border-bottom:0}
+.pl{position:absolute;width:84px;margin-left:-42px;margin-top:-34px;text-align:center;cursor:pointer;transition:transform .12s}
+.pl .n{width:40px;height:40px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.pl .nm{font-size:12px;font-weight:800;margin-top:2px;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .rt{display:inline-block;font-size:12px;font-weight:900;background:rgba(0,0,0,.65);border-radius:6px;padding:0 6px}
+.pl.sel .n{outline:4px solid #ffcf66;transform:scale(1.12)}.pl.off .rt{background:#a5281e}
+#side{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:#111826;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.card h3{margin:0 0 6px;font-size:16px;color:#ffcf66}
+.row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;cursor:pointer;font-size:15px}
+.row:nth-child(odd){background:rgba(255,255,255,.03)}.row.sel{outline:2px solid #ffcf66}
+.row .no{width:28px;text-align:center;font-weight:900;color:#9fb0c6}.row .nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ps{width:90px;color:#9fb0c6;font-size:13px}.row .rt{width:34px;text-align:center;font-weight:900;border-radius:6px;background:#1f6b3a}
+.row .bar{width:90px;height:6px;border-radius:4px;background:#222c3d;overflow:hidden}.row .bar i{display:block;height:100%;background:linear-gradient(90deg,#d62d20,#ffcf66,#6fe39b)}
+#bench{flex:none}#all{flex:1;overflow:auto}
+.hint{font-size:13px;color:#8b97a6;padding:2px 4px}
+#play{background:#d62d20;color:#fff;border:0;border-radius:12px;padding:10px 26px;font:900 18px Cairo,Arial;cursor:pointer}
+</style></head><body>
+<div id="stage">
+<header><h1>التشكيلة</h1><select id="team"></select><span id="forms"></span><span class="sp"></span><span class="rate" id="rate"></span><button id="auto" class="chip">اختيار تلقائي</button><button id="back">رجوع</button></header>
+<main>
+ <div id="pitchwrap"><div id="pitch"><div class="c"></div><div class="box t"></div><div class="box b"></div></div></div>
+ <div id="side">
+  <div class="card" id="bench"><h3>الاحتياطي</h3><div id="benchl"></div></div>
+  <div class="card" id="all"><h3>كل اللاعبين</h3><div id="alll"></div></div>
+  <div class="hint">اضغط لاعب ثم لاعب تاني عشان تبدلهم. اللاعب برا مركزه بيقل تقييمه.</div>
+ </div>
+</main></div>
+<script src="data/teams.js"></script><script src="identity.js"></script><script src="squad.js"></script>
+<script>
+var Q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
+var teamId = Q.get('team') || 'eg_001', squad, lineup, sel = null, stage = $('stage');
+function fit() { var s = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transformOrigin = '0 0'; stage.style.transform = 'scale(' + s + ')'; stage.style.left = ((innerWidth - 1280 * s) / 2) + 'px'; stage.style.top = ((innerHeight - 720 * s) / 2) + 'px'; }
+addEventListener('resize', fit); fit();
+var Id = Identity; try { if (window.parent !== window && window.parent.Identity) Id = window.parent.Identity; } catch (e) {}
+function T(id) { return Id.team(id, KF_TEAMS[id]); }
+function css(c) { return c || '#888'; }
+function init() {
+  var ids = Object.keys(KF_TEAMS); if (ids.indexOf(teamId) < 0) teamId = ids[0];
+  $('team').innerHTML = ids.map(function (id) { return '<option value="' + id + '"' + (id === teamId ? ' selected' : '') + '>' + T(id).name + '</option>'; }).join('');
+  loadTeam();
+}
+function loadTeam() {
+  squad = KFSquad.squadFor(teamId, Id.players(teamId), (KF_TEAMS[teamId] || {}).strength);
+  lineup = KFSquad.load(teamId, squad); sel = null; render();
+}
+function P(id) { return squad.filter(function (p) { return p.id === id; })[0]; }
+function render() {
+  var kit = T(teamId).kit || {}, slots = KFSquad.FORMS[lineup.form], lay = KFSquad.LAYOUT[lineup.form];
+  $('forms').innerHTML = Object.keys(KFSquad.FORMS).map(function (f) { return '<span class="chip ' + (f === lineup.form ? 'on' : '') + '" data-f="' + f + '">' + f + '</span> '; }).join('');
+  $('rate').textContent = 'قوة التشكيلة ' + KFSquad.teamRating(squad, lineup);
+  var h = '<div class="c"></div><div class="box t"></div><div class="box b"></div>';
+  lineup.xi.forEach(function (id, i) {
+    var p = P(id), e = KFSquad.effective(p, slots[i]), off = e < p.rating;
+    h += '<div class="pl ' + (sel === id ? 'sel ' : '') + (off ? 'off' : '') + '" data-p="' + id + '" style="left:' + lay[i][0] + '%;top:' + lay[i][1] + '%"><div class="n" style="background:' + css(kit.shirt) + ';color:' + (/^#?f/i.test(kit.shirt || '') ? '#111' : '#fff') + '">' + p.number + '</div><div class="nm">' + p.name.split(' ').slice(-1)[0] + '</div><span class="rt">' + e + '</span></div>';
+  });
+  $('pitch').innerHTML = h;
+  var inXI = {}; lineup.xi.forEach(function (i) { inXI[i] = 1; });
+  function row(p) { return '<div class="row ' + (sel === p.id ? 'sel' : '') + '" data-p="' + p.id + '"><span class="no">' + p.number + '</span><span class="nm">' + p.name + '</span><span class="ps">' + (KFSquad.POS_AR[p.pos] || p.pos) + '</span><span class="bar"><i style="width:' + Math.max(0, Math.min(100, (p.rating - 40) * 2)) + '%"></i></span><span class="rt">' + p.rating + '</span></div>'; }
+  var bench = squad.filter(function (p) { return !inXI[p.id]; }).sort(function (a, b) { return b.rating - a.rating; });
+  $('benchl').innerHTML = bench.slice(0, 7).map(row).join('') || '<div class="hint">مفيش احتياطي</div>';
+  $('alll').innerHTML = squad.slice().sort(function (a, b) { return b.rating - a.rating; }).map(row).join('');
+  KFSquad.save(teamId, lineup);
+}
+function tap(id) {
+  if (!sel) { sel = id; render(); return; }
+  if (sel === id) { sel = null; render(); return; }
+  var a = lineup.xi.indexOf(sel), b = lineup.xi.indexOf(id);
+  if (a >= 0 && b >= 0) { lineup.xi[a] = id; lineup.xi[b] = sel; }
+  else if (a >= 0) lineup.xi[a] = id;
+  else if (b >= 0) lineup.xi[b] = sel;
+  sel = null; render();
+}
+document.addEventListener('click', function (e) {
+  var f = e.target.closest('[data-f]'); if (f) { lineup.form = f.dataset.f; lineup.xi = KFSquad.autoPick(squad, lineup.form); sel = null; render(); return; }
+  var p = e.target.closest('[data-p]'); if (p) tap(p.dataset.p);
+});
+$('team').onchange = function () { teamId = this.value; loadTeam(); };
+$('auto').onclick = function () { lineup.xi = KFSquad.autoPick(squad, lineup.form); sel = null; render(); };
+$('back').onclick = function () { if (window.parent !== window) window.parent.postMessage('kf-close-squad', '*'); else history.back(); };
+init(); window.__squadReady = true;
+</script></body></html>

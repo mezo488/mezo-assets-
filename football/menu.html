@@ -29,11 +29,12 @@ td.t{text-align:right;font-weight:700}tr.up td.t{color:#6fe39b}tr.down td.t{colo
     <label>الأسماء والشعارات</label>
     <select id="idSel"><option value="default">الافتراضي</option></select>
     <button id="idLoad">تحميل باقة من مجلد</button><input id="idDir" type="file" webkitdirectory multiple hidden><button id="idLoadFile">تحميل ملف باقة واحد (.json)</button><input id="idFile" type="file" accept=".json,application/json" hidden>
-    <button id="newSeason">موسم جديد</button>
+    <button id="newSeason">موسم جديد</button><button id="squadBtn">التشكيلة</button>
   </div>
 </header>
 <nav id="tabs"></nav>
 <main><section id="left"></section><section id="right"></section></main>
+<div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="matchOv"><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
 <script src="data/teams.js"></script><script src="competitions.js"></script><script src="identity.js"></script>
 <script>
@@ -43,7 +44,9 @@ function T(id) { return Identity.team(id, KF_TEAMS[id]); }
 function crest(id) { var t = T(id); var c = t.crest ? 'background-image:url(' + t.crest + ')' : 'background:' + (t.kit.shirt || '#888'); return '<span class="crest" style="' + c + '"></span>'; }
 function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
-function play(h, a, comp) { $('mf').src = 'index.html?style=cinematic&live=1&home=' + h + '&away=' + a + '&comp=' + comp; $('matchOv').style.display = 'block'; }
+function play(h, a, comp) { $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp; $('matchOv').style.display = 'block'; }
+$('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
+addEventListener('message', function (e) { if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
 $('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; };
 function tableHTML(rows, promo, rel, mine) {
   var h = '<table><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>فرق</th><th>نقاط</th></tr>';
