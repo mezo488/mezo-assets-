@@ -128,6 +128,16 @@
   var stamIn = document.createElement('div'); stamIn.style.cssText = 'height:100%;width:100%;background:#37e07a;transition:background .15s'; stamEl.appendChild(stamIn); stage.appendChild(stamEl);
   var powEl = document.createElement('div'); powEl.style.cssText = 'position:absolute;left:50%;bottom:88px;width:180px;height:10px;margin-left:-90px;background:#0007;border-radius:5px;overflow:hidden;z-index:5;pointer-events:none;display:none'; var powIn = document.createElement('div'); powIn.style.cssText = 'height:100%;width:0'; powEl.appendChild(powIn); stage.appendChild(powEl);
   function updStam() { var pw = sim.G.shootPow || 0; powEl.style.display = pw > 0 ? 'block' : 'none'; powIn.style.width = Math.round(pw * 100) + '%'; powIn.style.background = pw > 0.9 ? '#e05a37' : '#ffcf4d'; var G = sim.G, v = G.stam === undefined ? 1 : G.stam; stamIn.style.width = Math.round(v * 100) + '%'; stamIn.style.background = G.tired ? '#e05a37' : v < 0.35 ? '#e0c437' : '#37e07a'; }
+  var tagEl = document.createElement('div'); tagEl.style.cssText = 'position:absolute;left:0;top:0;z-index:4;pointer-events:none;display:none;white-space:nowrap;transform:translate(-50%,-100%);font:800 17px/1 Tajawal,system-ui,sans-serif;color:#fff;background:rgba(8,14,24,.82);border:2px solid rgba(255,255,255,.7);border-radius:10px;padding:4px 10px 5px;text-shadow:0 1px 2px #000;box-shadow:0 3px 10px #0008';
+  stage.appendChild(tagEl);
+  var tagV = null;
+  function updTag() {
+    var G = sim.G, p = G.byId[G.ctrl], sc = window.__scene; if (!p || !sc || !window.THREE || REP.on || sim.state === 'goal') { tagEl.style.display = 'none'; return; }
+    if (!tagV) tagV = new THREE.Vector3(); tagV.set(p.x, 2.35, p.z).project(sc.camera);
+    if (tagV.z > 1 || Math.abs(tagV.x) > 1.05 || Math.abs(tagV.y) > 1.05) { tagEl.style.display = 'none'; return; }
+    var nm = p.name || ''; tagEl.textContent = p.num + (nm ? '  ' + nm : '');
+    tagEl.style.display = 'block'; tagEl.style.left = ((tagV.x + 1) * 640).toFixed(0) + 'px'; tagEl.style.top = ((1 - tagV.y) * 360).toFixed(0) + 'px';
+  }
   function handleEvents() {
     var ev = sim.events; sim.events = [];
     ev.forEach(function (e) {
@@ -147,7 +157,16 @@
 
   /* ---- loop ---- */
   var startOverlay = document.getElementById('cmStart');
-  startOverlay.textContent = 'اضغط للعب';
+  (function () {
+    function nm(id) { var t = teams[id] || {}; return t.name || t.short || id || ''; }
+    function ovr(side, id) { var r = roster[side]; if (r && r.length) return Math.round(r.reduce(function (a, p) { return a + p.rating; }, 0) / r.length); return Math.round(50 + strOf(id, 0.75) * 40); }
+    var emb = window.parent !== window;
+    startOverlay.style.cssText += ';flex-direction:column;gap:18px;background:radial-gradient(ellipse at 50% 40%,rgba(18,40,28,.92),rgba(4,8,12,.96))';
+    var btn = function (cls, txt, col) { return '<button data-a="' + cls + '" style="font:900 26px Tajawal,system-ui,sans-serif;color:#fff;border:3px solid rgba(255,255,255,.6);border-radius:16px;padding:16px 34px;min-width:230px;cursor:pointer;background:' + col + ';box-shadow:0 8px 20px #0009,inset 0 3px 0 rgba(255,255,255,.4);text-shadow:0 2px 3px #0008">' + txt + '</button>'; };
+    startOverlay.innerHTML = '<div style="font-size:20px;opacity:.75">مباراة ودية</div><div style="display:flex;align-items:center;gap:46px;direction:rtl"><div style="text-align:center"><div style="font-size:44px">' + nm(homeId) + '</div><div style="font-size:22px;color:#ffcf4d">OVR ' + ovr('home', homeId) + ' · ' + homeForm + '</div></div><div style="font-size:50px;color:#ffcf4d">ضد</div><div style="text-align:center"><div style="font-size:44px">' + nm(awayId) + '</div><div style="font-size:22px;color:#ffcf4d">OVR ' + ovr('away', awayId) + ' · ' + awayForm + '</div></div></div>' +
+      '<div style="display:flex;gap:16px;margin-top:10px">' + btn('go', '▶ ابدأ المباراة', 'linear-gradient(#ffd84d,#e0a010)') + (emb ? btn('squad', 'تشكيلة', 'linear-gradient(#35c46a,#17803f)') + btn('exit', 'خروج', 'linear-gradient(#ff5a4a,#b01c14)') : '') + '</div>';
+    startOverlay.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-a]'); a = a && a.dataset.a; if (a === 'squad') { e.stopPropagation(); try { window.parent.postMessage('kf-open-squad', '*'); } catch (x) {} } else if (a === 'exit') { e.stopPropagation(); try { window.parent.postMessage('kf-match-close', '*'); } catch (x) {} } }, true);
+  })();
   startOverlay.style.display = auto ? 'none' : 'flex';
   var last = 0, acc = 0, t0 = performance.now();
   function begin() { if (started) return; started = true; startOverlay.style.display = 'none'; startAudio(); sim.sfx = sfx; running = true; last = performance.now(); sfx('whistle'); }
@@ -229,6 +248,7 @@
     var rep = REP.on && window.__replayG, rest = null;
     if (!rep && running) rest = lerpState(Math.min(1, acc * 60));
     window.__scene.render(rep ? window.__replayG.simT : sim.t);
+    updTag();
     if (rest) rest();
   }
   window.__ready = true;

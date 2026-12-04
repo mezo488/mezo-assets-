@@ -61,7 +61,7 @@ function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
 function play(h, a, comp, lenOv) { var df = $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
-addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
+addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-open-squad') { $('closeMatch').click(); $('squadBtn').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
 $('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
 
 $('gear').onclick = function () { $('tools').classList.toggle('open'); };

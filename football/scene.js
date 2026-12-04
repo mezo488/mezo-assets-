@@ -318,6 +318,7 @@
   ];
 
   function makeStand(length, rows, rowDepth, rowRise, seatsPerRow, colorFn) {
+    seatsPerRow = Math.round(seatsPerRow * (location.search.indexOf("crowd=lo") >= 0 ? 1 : 1.5));
     var grp = new THREE.Group();
     var stepMat = new THREE.MeshStandardMaterial({ color: 0x2b3139, roughness: 0.95, flatShading: true });
     for (var r = 0; r < rows; r++) {
