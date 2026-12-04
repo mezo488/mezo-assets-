@@ -147,19 +147,50 @@
   startOverlay.onclick = begin;
   if (auto) { started = running = true; last = performance.now(); }
   var speed = parseFloat(Q.get('speed') || '1');
+  /* ---- goal replay: ring buffer of the last 6 s, played back at 0.6x from a low side camera ---- */
+  var REP = { buf: [], on: false, done: false, i: 0, frames: null, lbl: null };
+  function record() {
+    if (sim.state !== 'play' && sim.state !== 'goal') return;
+    var G = sim.G, s = { t: sim.t, pl: G.players.map(function (p) { return { id: p.id, x: p.x, z: p.z, v: p.v, yaw: p.yaw, kickT: p.kickT, dive: p.dive, cel: p.cel, crouch: p.crouch }; }), b: { x: G.ball.x, y: G.ball.y, z: G.ball.z, vx: G.ball.vx, vz: G.ball.vz, spin: G.ball.spin } };
+    REP.buf.push(s); if (REP.buf.length > 360) REP.buf.shift();
+  }
+  function startReplay() {
+    var gt = sim.G.goalT, fr = REP.buf.filter(function (s) { return s.t >= gt - 3.4 && s.t <= gt + 0.6; });
+    if (fr.length < 30) { REP.done = true; return; }
+    REP.frames = fr; REP.i = 0; REP.on = true; REP.done = true;
+    if (!REP.lbl) { REP.lbl = document.createElement('div'); REP.lbl.style.cssText = 'position:fixed;left:50%;top:15%;transform:translateX(-50%);padding:6px 18px;background:rgba(0,0,0,.6);border:2px solid #fff;color:#fff;font:900 22px Cairo,Arial,sans-serif;border-radius:8px;z-index:30;pointer-events:none'; REP.lbl.textContent = '\u25B6 إعادة اللقطة'; document.body.appendChild(REP.lbl); }
+    REP.lbl.style.display = 'block';
+  }
+  function replayTick(dt) {
+    REP.i += dt * 60 * 0.6;
+    var i = Math.floor(REP.i);
+    if (i >= REP.frames.length - 1) { REP.on = false; window.__replayG = null; if (REP.lbl) REP.lbl.style.display = 'none'; return; }
+    var s = REP.frames[i], G = sim.G, R = Object.create(G); R.isReplay = true; R.players = s.pl.map(function (p) { return Object.assign({}, p, { r: 0 }); });
+    R.byId = {}; R.players.forEach(function (p) { R.byId[p.id] = p; }); R.ball = s.b; R.simT = s.t;
+    window.__replayG = R;
+  }
+  window.__skipReplay = function () { if (REP.on) REP.i = 1e9; };
+  document.addEventListener('pointerdown', function () { window.__skipReplay(); });
   function loop(now) {
     requestAnimationFrame(loop);
     if (running) {
-      var dt = Math.min(0.1, (now - last) / 1000) * speed; last = now; acc += dt;
-      var n = 0; while (acc >= 1 / 60 && n++ < 8) { sim.step(1 / 60); acc -= 1 / 60; }
+      var rdt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (REP.on) { replayTick(rdt); }
+      else {
+      var slow = (sim.state === 'goal' && sim.stateT < 1.5) ? 0.45 : 1;
+      var dt = rdt * speed * slow; acc += dt;
+      var n = 0; while (acc >= 1 / 60 && n++ < 8) { sim.step(1 / 60); acc -= 1 / 60; record(); }
       handleEvents();
+      if (sim.state === 'goal' && sim.stateT >= 1.5 && !REP.done && REP.buf.length > 60 && Q.get('replay') !== '0') startReplay();
+      if (sim.state !== 'goal') REP.done = false;
+      }
       if (cm) cm.tick();
       halfLbl.textContent = sim.half === 1 ? 'الشوط الأول' : 'الشوط الثاني';
     }
-    window.__scene.render(sim.t);
+    window.__scene.render(REP.on && window.__replayG ? window.__replayG.simT : sim.t);
   }
   window.__ready = true;
   requestAnimationFrame(loop);
   // deterministic stepping for tests: __advance(seconds)
-  window.__advance = function (s) { var n = Math.round(s * 60); for (var i = 0; i < n; i++) sim.step(1 / 60); handleEvents(); sim.G.camSnap = true; };
+  window.__advance = function (s) { var n = Math.round(s * 60); for (var i = 0; i < n; i++) { sim.step(1 / 60); record(); } handleEvents(); sim.G.camSnap = true; };
 })();

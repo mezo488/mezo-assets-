@@ -16,7 +16,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for(let i=0;i<100;i++){ const r=await ev('window.__ready===true&&!!window.__sim'); if(r.value) break; await sleep(200); }
   let n=0;
   for (const a of ADV.split(',')) {
+    if (a.startsWith('js:')) { await ev(a.slice(3)); continue; }
+    if (a.startsWith('wait:')) { await sleep(+a.slice(5)); await ev('1'); } else
     await ev(`window.__advance(${+a})`); await sleep(400);
+    const ri = await ev("JSON.stringify([window.__scene.renderer.info.render,window.__skinTris])"); console.log("RENDERINFO", ri.value);
     const info = await ev('JSON.stringify({t:__sim.t.toFixed(1),state:__sim.state,score:__sim.G.score,clock:__sim.G.clockText,ctrl:__sim.G.ctrl,err:window.__err||""})');
     const shot = await send('Page.captureScreenshot',{format:'png'});
     const f = OUT + '/p' + String(n++).padStart(2,'0') + '.png'; fs.writeFileSync(f, Buffer.from(shot.data,'base64')); console.log(f, info.value);
