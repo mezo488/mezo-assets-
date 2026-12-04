@@ -512,4 +512,31 @@ $('idDir').onchange = function (e) {
 $('idLoadFile').onclick = function () { $('idFile').click(); };
 $('idFile').onchange = $('idDir').onchange;
 Identity.restore().then(function () { KFDream.init(KFSquad, dreamPool()); newSeason(); });
+
+// ملاحظاتي: private notepad, opened by tapping the logo 7 times. Text is typed by the user and stays in this device's localStorage only.
+(function () {
+  var n = 0, last = 0, KEYN = 'kf_mynotes';
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest || !t.closest('.logo')) return;
+    var now = Date.now(); n = (now - last < 1800) ? n + 1 : 1; last = now;
+    if (n >= 7) { n = 0; openNotes(); }
+  });
+  function openNotes() {
+    if (document.getElementById('myNotes')) return;
+    var v = ''; try { v = localStorage.getItem(KEYN) || ''; } catch (e) {}
+    var o = document.createElement('div'); o.id = 'myNotes';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(8,12,20,.96);display:flex;flex-direction:column;padding:14px;gap:10px;direction:rtl';
+    var h = document.createElement('div'); h.style.cssText = 'color:#fff;font-weight:800;font-size:18px'; h.textContent = 'ملاحظاتي';
+    var ta = document.createElement('textarea'); ta.value = v; ta.style.cssText = 'flex:1;width:100%;box-sizing:border-box;background:#111a2b;color:#fff;border:1px solid #2b3a57;border-radius:10px;padding:10px;font-size:16px;font-family:inherit;resize:none';
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px';
+    var s = document.createElement('button'); s.textContent = 'حفظ وإغلاق';
+    var c = document.createElement('button'); c.textContent = 'مسح الكل';
+    var x = document.createElement('button'); x.textContent = 'إغلاق بدون حفظ';
+    s.onclick = function () { try { localStorage.setItem(KEYN, ta.value); } catch (e) {} o.remove(); };
+    c.onclick = function () { ta.value = ''; try { localStorage.removeItem(KEYN); } catch (e) {} };
+    x.onclick = function () { o.remove(); };
+    row.appendChild(s); row.appendChild(c); row.appendChild(x);
+    o.appendChild(h); o.appendChild(ta); o.appendChild(row); document.body.appendChild(o);
+  }
+})();
 </script></body></html>
