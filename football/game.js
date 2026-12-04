@@ -14,6 +14,7 @@
         var lu = side === 'home' ? KFSquad.load(tid, sq) : { form: '4-4-2', xi: KFSquad.autoPick(sq, '4-4-2') };
         if (side === 'home') homeForm = lu.form; else awayForm = lu.form;
         roster[side] = KFSquad.roster(sq, lu);
+        if (side === 'home' && homeId === 'dream') { try { var dm = JSON.parse(localStorage.getItem('kf_dream_match')); if (dm && dm.roster && dm.roster.length === 11) { roster.home = dm.roster; homeForm = dm.form; } } catch (e2) {} }
       });
     }
   } catch (e) { window.__rosterErr = String(e); }

@@ -35,6 +35,94 @@ button{min-height:38px}.fx button{min-height:36px;padding:6px 14px}
  button,select{font-size:15px;min-height:44px}.fx button{min-height:40px}
 }
 @media (orientation:portrait) and (max-width:860px){#matchOv.show #rot{display:flex}}
+
+/* ---------- home screen ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.9}}
+main,#left>.card,#right>.card{animation:fadeUp .28s ease both}
+#home{display:none}
+body.home nav,body.home main{display:none}
+body.home #home{display:grid}
+body.home header{position:absolute;left:0;right:0;top:0;background:transparent;border:0;padding:10px 16px}
+body.home header h1{visibility:hidden}
+body.home{background:#07090d;overflow-x:hidden}
+#home{min-height:100vh;padding:58px 22px 18px;gap:16px;grid-template-columns:minmax(260px,.9fr) 1.6fr;grid-template-rows:auto 1fr;align-content:start;position:relative;isolation:isolate;
+ background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(214,45,32,.55),rgba(120,16,12,.22) 45%,transparent 75%),radial-gradient(ellipse at 50% 120%,#0e2a1c,transparent 60%),#07090d}
+#home::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;background:radial-gradient(circle at 50% 62%,transparent 0 78px,#fff 79px 81px,transparent 82px),linear-gradient(90deg,transparent calc(50% - 1px),#fff calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
+#home .logo{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;animation:fadeUp .5s ease both}
+#home .logo .ball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8dde5 60%,#8a93a0);box-shadow:0 0 28px rgba(255,80,60,.7),inset 0 -6px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:30px;animation:glow 3s infinite}
+#home .logo b{font-size:44px;font-weight:900;letter-spacing:0;line-height:1;text-shadow:0 3px 0 #8e1410,0 0 24px rgba(255,70,50,.55)}
+#home .logo small{display:block;font-size:14px;color:#ffb3ab;font-weight:700;margin-top:4px}
+#home .feat{animation:fadeUp .5s .08s ease both;display:flex;flex-direction:column;gap:10px}
+#home .fcard{background:linear-gradient(160deg,rgba(30,38,52,.92),rgba(14,19,28,.92));border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#home .fcard h4{margin:0 0 6px;font-size:13px;color:#ffb3ab;font-weight:800}
+#home .fcard .big{font-size:20px;font-weight:900;line-height:1.3}
+#home .fcard .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#c9d2de;margin-top:5px}
+#home .fcard .row b{color:#ffcf66}
+#home .vs{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:900;margin:4px 0}
+#home .vs span.s{color:#ffcf66;font-size:14px}
+#home .cta{width:100%;margin-top:8px;font-size:17px;font-weight:900;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:linear-gradient(#ff5a4a,#c8231a);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+#home .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start}
+#home .tile{position:relative;border-radius:16px;border:2px solid rgba(255,255,255,.2);padding:12px 8px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;
+ background:linear-gradient(160deg,rgba(60,24,24,.92),rgba(24,14,18,.95));box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.18);animation:fadeUp .45s ease both;transition:transform .08s,filter .08s}
+#home .tile i{font-style:normal;font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px #000a)}
+#home .tile small{font-size:11px;color:#c9b7b4;font-weight:600}
+#home .tile:active{transform:scale(.95);filter:brightness(1.3)}
+#home .tile.p1{background:linear-gradient(160deg,#e0382a,#8e1410);border-color:#ffb3ab}
+#home .tile.p2{background:linear-gradient(160deg,#2f6fe0,#163f8f)}
+#home .tile.p3{background:linear-gradient(160deg,#d89a22,#7e5410)}
+#home .tile.p4{background:linear-gradient(160deg,#2fb465,#146a3a)}
+#home .tile:nth-child(1){animation-delay:.1s}#home .tile:nth-child(2){animation-delay:.14s}#home .tile:nth-child(3){animation-delay:.18s}#home .tile:nth-child(4){animation-delay:.22s}#home .tile:nth-child(5){animation-delay:.26s}#home .tile:nth-child(6){animation-delay:.3s}#home .tile:nth-child(7){animation-delay:.34s}#home .tile:nth-child(8){animation-delay:.38s}
+@media (max-width:980px){#home{grid-template-columns:1fr;padding-top:52px}#home .tiles{grid-template-columns:repeat(4,1fr)}}
+@media (max-height:480px) and (orientation:landscape){
+ #home{padding:44px 14px 10px;gap:8px;grid-template-columns:minmax(230px,.85fr) 1.7fr;min-height:100vh}
+ #home .logo .ball{width:34px;height:34px;font-size:20px}#home .logo b{font-size:30px}#home .logo small{font-size:11px;margin-top:2px}
+ #home .tile{min-height:78px;padding:6px;font-size:14px;gap:2px}#home .tile i{font-size:24px}#home .tile small{display:none}
+ #home .tiles{gap:8px}#home .fcard{padding:9px 11px}#home .fcard .big{font-size:16px}#home .cta{padding:8px;font-size:15px;margin-top:4px}
+}
+@media (max-width:620px) and (orientation:portrait){#home .tiles{grid-template-columns:repeat(2,1fr)}}
+
+.modes{grid-column:1/-1;display:flex;justify-content:center;gap:0;margin:-4px auto 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:3px;animation:fadeUp .5s .04s ease both}
+.modes button{border:0;background:transparent;border-radius:99px;padding:8px 22px;font-weight:900;font-size:15px;min-height:40px}.modes button.on{background:linear-gradient(#ff5a4a,#c8231a);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#home .tiles.t10{grid-template-columns:repeat(5,1fr)}#home .tile{font-size:14px;line-height:1.15}@media (max-height:480px){#home .tile{min-height:70px}#home .tiles{gap:6px}.modes button{padding:4px 18px;min-height:32px;font-size:13px}#home .logo b{font-size:26px}}
+.crest.bdg{width:20px;height:20px;border-radius:50% 50% 45% 45%;border:2px solid #fff;font-size:9px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;margin:0 4px;overflow:hidden;background-size:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:300;background:#1b2230;border:1px solid #ffcf66;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw;text-align:center;animation:fadeUp .25s both;transition:opacity .4s}.toast.out{opacity:0}
+.dtop{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.dtop span{background:#111823;border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-size:14px}.dtop .coin{color:#ffcf66;font-weight:900}.dtop b{color:#ffcf66}
+.dpitch{position:relative;width:100%;max-width:520px;aspect-ratio:3/4;margin:0 auto;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:repeating-linear-gradient(0deg,#1d6b38 0 8.33%,#227a41 8.33% 16.66%);box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.dpitch::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.35)}
+.dpitch.h{aspect-ratio:2/1;width:min(100%,640px);max-width:640px}.dpitch.h::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto}
+.pc.sm.xs{width:44px;height:60px;padding:2px;border-radius:6px 6px 12px 12px}.pc.xs .pr{font-size:12px;top:2px;right:3px}.xs .pp{font-size:7px;top:16px;right:3px}.xs .pi{display:none}.xs .pn{font-size:8px;bottom:13px}.xs .pt{transform:scale(.7);bottom:-3px}.xs .ch{font-size:6px}
+.slot{position:absolute;transform:translate(-50%,-50%)}
+.pc{position:relative;width:86px;height:122px;border-radius:10px 10px 22px 22px;padding:5px;color:#1a1208;text-align:center;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.35);user-select:none;overflow:hidden}
+.pc.sm{width:62px;height:88px;padding:3px;border-radius:8px 8px 16px 16px}
+.pc.sel{outline:3px solid #fff;transform:scale(1.08)}
+.pc .pr{position:absolute;top:5px;right:7px;font-size:22px;font-weight:900;line-height:1}.pc .pp{position:absolute;top:28px;right:7px;font-size:10px;font-weight:800}
+.pc.sm .pr{font-size:15px;top:3px;right:5px}.pc.sm .pp{font-size:8px;top:19px;right:5px}
+.pc .pi{position:absolute;left:6px;top:8px;width:46px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;opacity:.55}.pc .pi img{width:100%;height:100%;object-fit:cover;border-radius:6px;opacity:1}
+.pc.sm .pi{width:30px;height:34px;font-size:17px;left:4px;top:5px}
+.pc .pn{position:absolute;left:2px;right:2px;bottom:24px;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc.sm .pn{font-size:9px;bottom:15px}
+.pc .pt{position:absolute;left:0;right:0;bottom:3px}.pc.sm .pt{bottom:0;transform:scale(.8)}
+.pc .px{position:absolute;bottom:4px;right:5px;background:#000a;color:#fff;border-radius:6px;padding:0 4px;font-size:10px}
+.pc .ch{position:absolute;bottom:-2px;left:0;right:0;font-size:7px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px #000;display:none}.pc.sm .ch{display:block;top:-2px;bottom:auto;left:3px;right:auto;text-align:left;font-size:7px}.ch.c0{color:#aaa}.ch.c1{color:#ffb86b}.ch.c2{color:#ffe36b}.ch.c3{color:#7dffa0}
+.pc.r0{background:linear-gradient(160deg,#d89a67,#8a5326)}.pc.r1{background:linear-gradient(160deg,#eef2f7,#8d99a8)}.pc.r2{background:linear-gradient(160deg,#ffe58a,#c79a1a)}
+.pc.r3{background:linear-gradient(160deg,#7ae6ff,#2d6fe0);color:#06163a}.pc.r4{background:linear-gradient(160deg,#ff7fe6,#6a2ad8);color:#fff;box-shadow:0 0 18px rgba(255,100,230,.8),inset 0 0 0 2px rgba(255,255,255,.6)}
+.pill.rr0{background:#8a5326}.pill.rr1{background:#6d7886}.pill.rr2{background:#a8821a}.pill.rr3{background:#2d6fe0}.pill.rr4{background:#6a2ad8}
+.dgrid{display:flex;flex-wrap:wrap;gap:8px}
+.packs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pack{border-radius:16px;padding:14px;text-align:center;border:2px solid rgba(255,255,255,.2);box-shadow:0 8px 20px rgba(0,0,0,.4)}.pack h3{margin:4px 0;color:#fff;font-size:17px}.pkart{font-size:44px;filter:drop-shadow(0 3px 4px #000a)}.pack button{margin-top:8px;width:100%;font-weight:900;font-size:16px}
+.pk-bronze{background:linear-gradient(160deg,#8a5326,#3a2210)}.pk-silver{background:linear-gradient(160deg,#6d7886,#2a3038)}.pk-gold{background:linear-gradient(160deg,#c79a1a,#5e440a)}.pk-elite{background:linear-gradient(160deg,#6a2ad8,#1a0a3a)}
+.lv{display:flex;align-items:center;gap:10px;background:#111823;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;margin:6px 0}.lv.lock{opacity:.5}.lv.done{border-color:#2fb465}
+.lv .ln{width:30px;height:30px;border-radius:50%;background:#d62d20;display:flex;align-items:center;justify-content:center;font-weight:900}.lv.done .ln{background:#2fb465}
+.lv .lt{flex:1;font-weight:800}.lv .lt small{display:block;color:#8b97a6;font-weight:600;font-size:11px}.lv .lr{color:#ffcf66;font-size:12px}
+.row2{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}.dsel{display:flex;gap:12px;align-items:center}
+.rv{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 30%,#3a1260,#07090d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;overflow:auto}
+.rvt{font-size:26px;font-weight:900}.rvc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.rvb{display:flex;gap:10px}
+.rvk{position:relative;width:86px;height:122px;perspective:600px;cursor:pointer}.rvk>div{position:absolute;inset:0;backface-visibility:hidden;transition:transform .5s}
+.rvk .back{border-radius:10px 10px 22px 22px;background:linear-gradient(160deg,#ff5a4a,#6e0f0a);border:2px solid #fff6;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900}
+.rvk .front{transform:rotateY(180deg)}.rvk.on .back{transform:rotateY(180deg)}.rvk.on .front{transform:none}.rvk.glow .front{filter:drop-shadow(0 0 14px #ffe36b)}
+.rvk .dup,.rvk .new{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#ffcf66}.rvk .new{color:#7dffa0}
+button.big{font-size:18px;padding:12px 20px;margin-top:10px;width:100%}button:disabled{opacity:.4}
+@media (max-height:480px) and (orientation:landscape){.pc{width:76px;height:108px}.rvk{width:76px;height:108px}.rvt{font-size:20px}}
 </style></head><body>
 <header>
   <h1>كيرا فوتبول<small>الدوري المصري</small></h1>
@@ -47,22 +135,28 @@ button{min-height:38px}.fx button{min-height:36px;padding:6px 14px}
     <button id="newSeason">موسم جديد</button><button id="squadBtn">التشكيلة</button>
   </div>
 </header>
+<section id="home"></section>
 <nav id="tabs"></nav>
 <main><section id="left"></section><section id="right"></section></main>
 <div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="matchOv"><div id="rot"><div style="font-size:54px">📱</div>لف الموبايل بالعرض عشان تلعب</div><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
-<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script>
+<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="dream.js"></script><script src="data/real_names.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script>
 <script>
-var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'career', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
+var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'home', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
 var $ = function (id) { return document.getElementById(id); };
 function T(id) { return Identity.team(id, KF_TEAMS[id]); }
-function crest(id) { var t = T(id); var c = t.crest ? 'background-image:url(' + t.crest + ')' : 'background:' + (t.kit.shirt || '#888'); return '<span class="crest" style="' + c + '"></span>'; }
+function initials(n) { var w = String(n || '').replace(/^ال/, '').split(/\s+/).filter(Boolean); return w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2); }
+function crest(id) {
+  var t = T(id); if (t.crest) return '<span class="crest" style="background-image:url(' + t.crest + ')"></span>';
+  var a = t.kit.shirt || '#888', b = t.kit.shorts || '#fff'; var lum = function (h) { var m = /^#?(..)(..)(..)$/.exec(h || ''); return m ? (parseInt(m[1], 16) * .3 + parseInt(m[2], 16) * .59 + parseInt(m[3], 16) * .11) : 100; };
+  return '<span class="crest bdg" style="background:linear-gradient(135deg,' + a + ' 55%,' + b + ');border-color:' + b + ';color:' + (lum(a) > 150 ? '#111' : '#fff') + '">' + initials(t.short) + '</span>';
+}
 function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
-function play(h, a, comp, lenOv) { var df = $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
+function play(h, a, comp, lenOv, diffOv) { var df = diffOv || $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
-addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-open-squad') { $('closeMatch').click(); $('squadBtn').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
-$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
+addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-open-squad') { $('closeMatch').click(); if (mode === 'dream') { tab = 'dsquad'; render(); } else $('squadBtn').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
+$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; pendingDream = null; if (window.__dreamShow) { var ds = window.__dreamShow; window.__dreamShow = null; showDreamReward(ds); return; } if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
 
 $('gear').onclick = function () { $('tools').classList.toggle('open'); };
 try { $('diffSel').value = localStorage.getItem('kf_diff') || '0.5'; $('lenSel').value = localStorage.getItem('kf_len') || '120'; } catch (e) {}
@@ -171,8 +265,167 @@ function ko(k) {
     }).join('');
   }).join('') + '<div class="r">البطل: ' + T(k.champion).name + '</div></div>';
 }
+
+function fm(x) { return Number(x).toLocaleString('en'); }
+/* ---------- mode + names switch ---------- */
+var mode = (function () { try { return localStorage.getItem('kf_mode') === 'dream' ? 'dream' : 'career'; } catch (e) { return 'career'; } })();
+function setMode(m) { mode = m; try { localStorage.setItem('kf_mode', m); } catch (e) {} tab = 'home'; render(); }
+function dreamPool() { return KFDream.buildPool(KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad); }
+KFDream.init(KFSquad, dreamPool());
+var dr = null, dSel = -1, dFilter = 'all', dView = null;
+function ensureDream() { if (!dr) { dr = KFDream.load(); if (!dr) { dr = KFDream.fresh(); KFDream.save(dr); } } return dr; }
+function toggleNames() {
+  Identity.setRealNames(!Identity.realNames()); KFDream.init(KFSquad, dreamPool());
+  var msg = Identity.realNames() ? 'اشتغلت الأسماء الحقيقية. المسيرة الجديدة والمباريات السريعة وفريق الأحلام هيستخدموها.' + (career ? ' (مسيرتك الحالية محتفظة بتشكيلتها)' : '') : 'رجعت الأسماء الافتراضية.';
+  toast(msg); render();
+}
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.classList.add('out'); }, 3200); setTimeout(function () { d.remove(); }, 3700); }
+/* ---------- dream cards ---------- */
+function cName(c) { var l = Identity.players(c.team), p = null; for (var i = 0; i < l.length; i++) if (l[i].number === c.number) { p = l[i]; break; } return (p && p.name) || c.name; }
+function cardHTML(c, o) {
+  o = o || {}; var r = KFDream.rarOf(c.rating), ph = Identity.photo(c.team, c.number), nm = cName(c), parts = nm.split(' '), short = parts.length > 1 ? parts[parts.length - 1] : nm;
+  var pw = Identity.team(c.team, KF_TEAMS[c.team] || {});
+  return '<div class="pc r' + r + (o.sel ? ' sel' : '') + (o.small ? ' sm' : '') + (o.xs ? ' xs' : '') + '" ' + (o.attr || '') + '><div class="pr">' + c.rating + '</div><div class="pp">' + c.pos + '</div>' + (o.chem != null ? '<div class="ch c' + o.chem + '">' + '●'.repeat(o.chem) + '</div>' : '') +
+    '<div class="pi">' + (ph ? '<img src="' + ph + '" alt="">' : '<b>' + c.number + '</b>') + '</div><div class="pn">' + short + '</div><div class="pt">' + crest(c.team) + '</div>' + (o.n > 1 ? '<div class="px">×' + o.n + '</div>' : '') + '</div>';
+}
+function dreamTop() {
+  var st = ensureDream(), tr = KFDream.teamRating(st);
+  return '<div class="dtop"><span class="coin">🪙 ' + fm(st.coins) + '</span><span>التقييم <b>' + tr + '</b></span><span>الكيمياء <b>' + KFDream.chem(st).reduce(function (a, b) { return a + b; }, 0) + '/33</b></span></div>';
+}
+function renderDSquad(L, R) {
+  var st = ensureDream(), lay = KFSquad.LAYOUT[st.form], slots = KFSquad.FORMS[st.form], per = KFDream.chem(st), h = '', hz = innerWidth > innerHeight * 1.3;
+  h += dreamTop() + '<div class="pillwrap">' + KFDream.FORMS.map(function (f) { return '<span class="pill ' + (st.form === f ? 'on' : '') + '" data-df="' + f + '">' + f + '</span>'; }).join('') + '<span class="pill" data-dauto="1">اختيار تلقائي أحسن 11</span></div>';
+  h += '<div class="dpitch' + (hz ? ' h' : '') + '">' + st.xi.map(function (id, i) { var c = st.cards[id].c; return '<div class="slot" style="left:' + (hz ? 100 - lay[i][1] : lay[i][0]) + '%;top:' + (hz ? lay[i][0] : lay[i][1]) + '%">' + cardHTML(c, { small: 1, xs: hz, sel: dSel === i, chem: per[i], attr: 'data-ds="' + i + '"' }) + '</div>'; }).join('') + '</div>';
+  L.innerHTML = h;
+  if (dSel < 0) { R.innerHTML = '<div class="card"><h3>إزاي تبدل لاعب</h3><div class="muted">دوس على أي كارت في الملعب وبعدين اختار بديله من القايمة. اللاعبين من نفس النادي بيدوا كيمياء، ولاعب في مركزه بياخد تقييمه كامل.</div></div>'; return; }
+  var sg = slots[dSel], cur = st.xi[dSel], list = KFDream.owned(st).filter(function (c) { return c.id !== cur && st.xi.indexOf(c.id) < 0; }).sort(function (a, b) { return KFSquad.effective(b, sg) - KFSquad.effective(a, sg); });
+  R.innerHTML = '<div class="card"><h3>اختار بديل (' + ({ GK: 'حارس', D: 'مدافع', M: 'وسط', F: 'مهاجم' })[sg] + ')</h3><div class="dgrid">' + (list.length ? list.map(function (c) { return cardHTML(c, { small: 1, attr: 'data-dp="' + c.id + '"' }) + ''; }).join('') : '<div class="muted">مفيش كروت تانية. افتح باكدجات.</div>') + '</div></div>';
+}
+var packRev = null;
+function renderDPacks(L, R) {
+  var st = ensureDream();
+  L.innerHTML = dreamTop() + '<div class="packs">' + KFDream.PACKS.map(function (p) { return '<div class="pack pk-' + p.id + '"><div class="pkart">🎴</div><h3>' + p.ar + '</h3><div class="muted">' + p.cards + ' كروت · ' + p.note + '</div><button class="primary" data-buy="' + p.id + '"' + (st.coins < p.price ? ' disabled' : '') + '>🪙 ' + fm(p.price) + '</button></div>'; }).join('') + '</div>';
+  R.innerHTML = '<div class="card"><h3>نظام الكروت</h3><div class="muted">' + KFDream.RAR.map(function (r) { return '<span class="pill rr' + r.id + '">' + r.ar + (r.min ? ' من ' + r.min : '') + '</span>'; }).join(' ') + '<p>الكرت المكرر تقدر تبيعه بكوينز. الكوينز بتيجي من نتايج المباريات في التحديات. (الأسعار ونسب الباكدجات أرقام اللعبة)</p></div>' + (st.packsOpened ? '<div class="card"><h3>فتحت ' + st.packsOpened + ' باكدج</h3></div>' : '');
+}
+function revealPack(res, title) {
+  var ov = document.createElement('div'); ov.className = 'rv'; var shown = 0;
+  ov.innerHTML = '<div class="rvt">' + title + '</div><div class="rvc">' + res.map(function (x, i) { return '<div class="rvk" data-i="' + i + '"><div class="back">?</div><div class="front">' + cardHTML(x.card, {}) + (x.dup ? '<div class="dup">مكرر</div>' : '<div class="new">جديد</div>') + '</div></div>'; }).join('') + '</div><div class="rvb"><button id="rvAll">اكشف الكل</button><button class="primary" id="rvDone">تمام</button></div>';
+  document.body.appendChild(ov);
+  function flip(k) { var el = ov.querySelector('[data-i="' + k + '"]'); if (el && !el.classList.contains('on')) { el.classList.add('on'); if (KFDream.rarOf(res[k].card.rating) >= 3) el.classList.add('glow'); } }
+  ov.addEventListener('click', function (e) { var k = e.target.closest('.rvk'); if (k) flip(+k.dataset.i); if (e.target.id === 'rvAll') res.forEach(function (_, i) { flip(i); }); if (e.target.id === 'rvDone') { ov.remove(); render(); } });
+}
+function renderDCol(L, R) {
+  var st = ensureDream(), all = KFDream.owned(st), G = KFSquad.GROUP;
+  var list = all.filter(function (c) { return dFilter === 'all' || G[c.pos] === dFilter; }).sort(function (a, b) { return b.rating - a.rating; });
+  var nd = Object.keys(st.cards).filter(function (k) { return st.cards[k].n > 1; }).length;
+  L.innerHTML = dreamTop() + '<div class="pillwrap">' + [['all', 'الكل'], ['GK', 'حراس'], ['D', 'دفاع'], ['M', 'وسط'], ['F', 'هجوم']].map(function (f) { return '<span class="pill ' + (dFilter === f[0] ? 'on' : '') + '" data-dfl="' + f[0] + '">' + f[1] + '</span>'; }).join('') + '</div><div class="dgrid">' + list.map(function (c) { return cardHTML(c, { small: 1, n: st.cards[c.id].n, sel: dView === c.id, attr: 'data-dv="' + c.id + '"' }); }).join('') + '</div>';
+  var h = '<div class="card"><h3>المجموعة: ' + all.length + ' لاعب</h3>' + (nd ? '<button data-sdup="1">بيع كل المكرر</button>' : '<div class="muted">مفيش كروت مكررة</div>') + '</div>';
+  if (dView && st.cards[dView]) { var e = st.cards[dView], inx = st.xi.indexOf(dView) >= 0; h += '<div class="card dsel">' + cardHTML(e.c, { n: e.n }) + '<div><b>' + cName(e.c) + '</b><div class="muted">' + Identity.team(e.c.team, KF_TEAMS[e.c.team] || {}).name + ' · ' + KFDream.RAR[KFDream.rarOf(e.c.rating)].ar + '</div><button data-sell="' + dView + '"' + (inx && e.n <= 1 ? ' disabled' : '') + '>' + (inx && e.n <= 1 ? 'في التشكيلة' : 'بيع بـ 🪙 ' + fm(KFDream.sellValue(e.c))) + '</button></div></div>'; }
+  R.innerHTML = h;
+}
+function renderDPlay(L, R) {
+  var st = ensureDream(), lad = KFDream.ladder(KF_TEAMS), ok = KFDream.valid(st), tr = KFDream.teamRating(st);
+  var h = dreamTop() + '<div class="card"><h3>تحديات فريق الأحلام</h3><div class="muted">اهزم الفريق عشان تفتح اللي بعده وتاخد باكدج. تقدر تعيد أي تحدي مفتوح.</div></div>';
+  for (var l = 1; l <= KFDream.LEVELS; l++) {
+    var li = KFDream.levelInfo(l), tid = lad[l - 1], t = T(tid), open = l <= st.level, ovr = Math.round(50 + (KF_TEAMS[tid].strength || .7) * 40);
+    h += '<div class="lv ' + (open ? '' : 'lock') + (st.cleared[l] ? ' done' : '') + '"><span class="ln">' + l + '</span><span class="lt">' + crest(tid) + t.name + '<small>تقييم ' + ovr + '</small></span><span class="lr">فوز 🪙 ' + li.win + '</span>' + (open ? '<button class="primary" data-dplay="' + l + '"' + (ok ? '' : ' disabled') + '>' + (st.cleared[l] ? 'العب تاني' : 'العب') + '</button>' : '<span class="muted">🔒</span>') + '</div>';
+  }
+  L.innerHTML = h;
+  R.innerHTML = '<div class="card"><h3>سجلك</h3><div class="row2"><span>فوز</span><b>' + st.wins + '</b></div><div class="row2"><span>تعادل</span><b>' + st.draws + '</b></div><div class="row2"><span>خسارة</span><b>' + st.losses + '</b></div><div class="row2"><span>أهداف</span><b>' + st.gf + ' - ' + st.ga + '</b></div><div class="row2"><span>انتصارات متتالية</span><b>' + st.streak + '</b></div><div class="row2"><span>تقييم فريقك</span><b>' + tr + '</b></div></div>' + (st.log.length ? '<div class="card"><h3>آخر المباريات</h3>' + st.log.map(function (x) { return '<div class="fx"><span class="h">تحدي ' + x.l + '</span><span class="sc">' + x.gf + ' - ' + x.ga + '</span><span class="a">🪙 +' + x.c + '</span></div>'; }).join('') + '</div>' : '') + '<div class="card"><button data-dreset="1">ابدأ فريق أحلام جديد (يمسح التقدم)</button></div>';
+}
+var pendingDream = null;
+function playDream(level) {
+  var st = ensureDream(); if (!KFDream.valid(st)) { toast('كمّل التشكيلة 11 لاعب'); return; }
+  var opp = KFDream.ladder(KF_TEAMS)[level - 1], li = KFDream.levelInfo(level);
+  var ro = KFDream.roster(st);
+  localStorage.setItem('kf_dream_match', JSON.stringify({ name: 'فريق الأحلام', form: st.form, roster: ro, kit: { shirt: '#6a2ad8', shorts: '#f1f1ef', socks: '#6a2ad8' }, strength: (KFDream.teamRating(st) - 50) / 40 }));
+  pendingDream = { level: level }; window.myTeam = 'dream';
+  play('dream', opp, 'dream', 120, li.diff);
+}
+addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'kf_result' || !pendingDream) return;
+  var s = e.data.result.score, pd = pendingDream; pendingDream = null;
+  var st = ensureDream(), out = KFDream.result(st, pd.level, s[0], s[1]); KFDream.save(st); window.__dreamShow = { out: out, gf: s[0], ga: s[1], level: pd.level };
+  $('closeMatch').textContent = 'استلم المكافأة';
+});
+function showDreamReward(d) {
+  var o = d.out, ov = document.createElement('div'); ov.className = 'rv';
+  ov.innerHTML = '<div class="rvt">' + (o.res === 'W' ? 'فوز! 🏆' : o.res === 'D' ? 'تعادل' : 'خسارة') + ' ' + d.gf + ' - ' + d.ga + '</div><div class="card" style="text-align:center;font-size:20px">🪙 +' + o.coins + (o.pack ? '<div style="margin-top:8px;color:#ffcf66">فتحت تحدي جديد + باكدج هدية</div>' : '') + '</div><div class="rvb"><button class="primary" id="rwOk">' + (o.pack ? 'افتح الباكدج' : 'تمام') + '</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#rwOk').onclick = function () { ov.remove(); if (o.pack) { var st = ensureDream(), res = KFDream.openPack(st, o.pack, true); KFDream.save(st); revealPack(res, 'باكدج هدية'); } else render(); };
+}
+/* ---------- names / images import (advanced) ---------- */
+function renderIdent(L, R) {
+  var s = Identity.stats(), real = Identity.realNames();
+  L.innerHTML = '<div class="card"><h3>الأسماء الحقيقية</h3><div class="muted">الأسماء متضمنة في اللعبة. زر واحد يشغلها أو يقفلها في كل مكان (أندية، لاعبين، شريط الاسم، الكروت).</div><button class="primary big" data-names="1">' + (real ? '● شغالة · دوس للإيقاف' : 'تشغيل الأسماء الحقيقية') + '</button><div class="muted" style="margin-top:6px">اللاعبين متاحين لـ ' + Object.keys((typeof KF_REAL_NAMES !== 'undefined' && KF_REAL_NAMES.players) || {}).length + ' ناد. الباقي بيفضل بأسماء اللعبة. الأسماء بالإنجليزي زي المصدر. بدون شعارات أو صور.</div></div>' +
+    '<div class="card"><h3>صور وشعارات من عندك (اختياري)</h3><div class="muted">لو عندك شعارات أو صور لاعبين، تقدر تحطها بنفسك. بتتحفظ على موبايلك بس. ' + (s.images ? '<br>محفوظ دلوقتي: ' + s.crests + ' شعار · ' + s.photos + ' صورة لاعب' + (s.teams ? ' · ملف أسماء (' + s.teams + ' ناد)' : '') : 'مفيش حاجة محفوظة.') + '</div>' +
+    '<input id="idAny" type="file" accept=".json,.zip,image/*" multiple hidden><button id="idPick" class="primary">اختار ملف zip أو صور أو ملف أسماء</button> <button data-tpl="1">نزّل ملف القالب</button> <button data-idreset="1">مسح الصور والملفات</button><div id="idMsg" class="muted" style="margin-top:8px"></div></div>';
+  R.innerHTML = '<div class="card"><h3>تسمية الملفات</h3><div class="muted" style="line-height:1.9">الصور png أو jpg أو webp، جوه zip واحد أو كذا صورة:<br>• شعار نادي: <b dir="ltr">eg_001.png</b> (رقم النادي من ملف القالب)<br>• صورة لاعب: <b dir="ltr">eg_001_10.jpg</b> (رقم النادي + _ + رقم قميص اللاعب)<br>• شعار بطولة: <b dir="ltr">egypt_league.png</b> · <b dir="ltr">egypt_cup.png</b> · <b dir="ltr">caf_cl.png</b><br>ملف الأسماء (.json) بنفس شكل القالب. الاسم مش لازم يبقى فيه مسافات ولا حروف كبيرة. أي ملف اسمه غلط بيتجاهل ومش بيكسر اللعبة.</div></div>';
+  var inp = $('idAny'); $('idPick').onclick = function () { inp.click(); };
+  inp.onchange = function () { var m = $('idMsg'); m.textContent = 'بحمّل...'; Identity.importFiles(inp.files).then(function (r) { KFDream.init(KFSquad, dreamPool()); render(); toast('اتحفظ: ' + r.crests + ' شعار · ' + r.photos + ' صورة لاعب' + (r.badJson ? ' (ملف أسماء فيه مشكلة)' : '')); }).catch(function (e) { m.textContent = 'مشكلة: ' + e.message; }); };
+}
+function templateJSON() {
+  var teams = {}, players = {}; Object.keys(KF_TEAMS).forEach(function (id) { var t = KF_TEAMS[id]; teams[id] = { name: t.name, short: t.short, kit: t.kit }; players[id] = KFSquad.baseSquad(id, [], t.strength).map(function (p) { return { number: p.number, name: p.name, pos: p.pos, rating: p.rating }; }); });
+  return { name: 'باقة أسماء خاصة بيا', language: 'ar-EG', help: 'غيّر الاسم في name و short لكل ناد، وأسماء اللاعبين. شعار النادي بيتسمى رقم النادي مثلا eg_001.png وصورة اللاعب eg_001_10.jpg (رقم القميص).', teams: teams, competitions: { egypt_league: { name: 'الدوري' }, egypt_cup: { name: 'الكأس' }, caf_cl: { name: 'البطولة القارية' } }, players: players };
+}
+document.addEventListener('click', function (e) {
+  var t = e.target, g = function (s) { return t.closest(s); }, st, el;
+  if ((el = g('[data-mode]'))) { setMode(el.dataset.mode); return; }
+  if (g('[data-names]')) { toggleNames(); return; }
+  if (g('[data-tpl]')) { var b = new Blob([JSON.stringify(templateJSON(), null, 1)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'kira_names_template.json'; a.click(); return; }
+  if (g('[data-idreset]')) { if (confirm('مسح الصور وملفات الأسماء المحفوظة؟')) Identity.reset().then(function () { KFDream.init(KFSquad, dreamPool()); render(); }); return; }
+  if (!document.getElementById('home') || tab === 'home') return;
+  if ((el = g('[data-df]'))) { st = ensureDream(); st.form = el.dataset.df; KFDream.autoXI(st); KFDream.save(st); dSel = -1; render(); }
+  else if (g('[data-dauto]')) { st = ensureDream(); KFDream.autoXI(st); KFDream.save(st); dSel = -1; render(); }
+  else if ((el = g('[data-dp]'))) { st = ensureDream(); if (dSel >= 0) { st.xi[dSel] = el.dataset.dp; KFDream.save(st); dSel = -1; render(); } }
+  else if ((el = g('[data-ds]'))) { dSel = dSel === +el.dataset.ds ? -1 : +el.dataset.ds; render(); }
+  else if ((el = g('[data-buy]'))) { st = ensureDream(); var r = KFDream.openPack(st, el.dataset.buy); if (r) { KFDream.save(st); revealPack(r, KFDream.PACKS.filter(function (p) { return p.id === el.dataset.buy; })[0].ar); } }
+  else if ((el = g('[data-dfl]'))) { dFilter = el.dataset.dfl; render(); }
+  else if ((el = g('[data-dv]'))) { dView = dView === el.dataset.dv ? null : el.dataset.dv; render(); }
+  else if ((el = g('[data-sell]'))) { st = ensureDream(); var gn = KFDream.sell(st, el.dataset.sell, false); if (gn > 0) { toast('بعت بـ ' + gn + ' كوين'); if (!st.cards[el.dataset.sell]) dView = null; } KFDream.save(st); render(); }
+  else if (g('[data-sdup]')) { st = ensureDream(); toast('بعت المكرر بـ ' + KFDream.sellDupes(st) + ' كوين'); KFDream.save(st); render(); }
+  else if ((el = g('[data-dplay]'))) { playDream(+el.dataset.dplay); }
+  else if (g('[data-dreset]')) { if (confirm('تمسح فريق الأحلام الحالي وتبدأ من الأول؟')) { KFDream.wipe(); dr = null; render(); } }
+});
+
+function dreamTabs() { return [['home', 'الرئيسية'], ['dsquad', 'فريقي'], ['dpacks', 'الباكدجات'], ['dcol', 'المجموعة'], ['dplay', 'التحديات']].map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }
+function renderHome() {
+  var c = career, feat = '';
+  function row(a, b) { return '<div class="row"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  if (c) {
+    var f = KFCareer.nextFixture(c), d = KFCareer.divOf(c, c.team), dd = KF_COMPS.egypt_league.divisions.filter(function (x) { return x.id === d; })[0];
+    var rows = KFCareer.table(c, d, KF_COMPS), pos = rows.map(function (x) { return x.id; }).indexOf(c.team) + 1, my = rows[pos - 1] || {};
+    var last = (c.results[d] || []).filter(function (m) { return m.home === c.team || m.away === c.team; }).slice(-1)[0];
+    feat = '<div class="fcard"><h4>ناديك</h4><div class="big">' + crest(c.team) + T(c.team).name + '</div>' + row('الموسم ' + c.season + ' · ' + cname(d, dd), 'المركز ' + pos) + row('النقاط', my.pts || 0) + row('الميزانية', (c.budget >= 100 ? Math.round(c.budget) : c.budget) + ' مليون جنيه') + '</div>' +
+      '<div class="fcard"><h4>المباراة الجاية</h4>' + (f && !f.none ? '<div class="vs"><span>' + T(f.home).short + '</span><span class="s">' + (f.caf ? 'أبطال أفريقيا' : f.cup ? 'كأس مصر' : 'الجولة ' + (c.round + 1)) + '</span><span>' + T(f.away).short + '</span></div>' : '<div class="muted">' + (f && f.none ? 'مفيش مباراة ليك في الدور ده' : 'خلص الموسم') + '</div>') + (last ? row('آخر نتيجة', T(last.home).short + ' ' + last.hg + ' - ' + last.ag + ' ' + T(last.away).short) : '') + '<button class="cta" data-go="play">' + (f && !f.none ? 'العب المباراة' : 'كمّل المسيرة') + '</button></div>';
+  } else {
+    feat = '<div class="fcard"><h4>ابدأ رحلتك</h4><div class="big">اختار ناديك وابني مسيرتك في الدوري المصري</div><div class="muted" style="margin-top:6px">صعود وهبوط، كأس مصر، دوري أبطال أفريقيا، وسوق انتقالات بأسعار واقعية.</div><button class="cta" data-go="career">ابدأ مسيرة جديدة</button></div>';
+  }
+  var namesT = ['names', Identity.realNames() ? 'p4' : '', '🔤', 'أسماء حقيقية', Identity.realNames() ? 'شغالة · دوس للإيقاف' : 'دوس للتشغيل'];
+  var tiles = [['career', 'p1', '🏟', 'المسيرة', c ? 'كمّل موسمك' : 'ابدأ مسيرة'], ['quick', 'p2', '⚽', 'مباراة سريعة', 'يلا نلعب'], ['transfers', 'p3', '💰', 'سوق الانتقالات', 'اشتري وبيع وعير'], ['league', '', '📊', 'الدوري المصري', 'الترتيب والنتائج'],
+    ['cup', '', '🏆', 'كأس مصر', 'خروج المغلوب'], ['caf', 'p4', '🌍', 'أبطال أفريقيا', 'قارة كاملة'], ['squad', '', '📋', 'التشكيلة', 'رتب فريقك'], ['settings', '', '⚙', 'الإعدادات', 'الصعوبة والوقت'], namesT, ['ident', '', '🖼', 'الأسماء والصور', 'اختياري']];
+  if (mode === 'dream') {
+    var st = ensureDream(), lad = KFDream.ladder(KF_TEAMS), lvl = Math.min(st.level, KFDream.LEVELS), opp = T(lad[lvl - 1]);
+    feat = '<div class="fcard"><h4>فريق الأحلام</h4><div class="big">🪙 ' + fm(st.coins) + '</div>' + row('تقييم الفريق', KFDream.teamRating(st)) + row('الكروت', KFDream.owned(st).length) + row('فوز / تعادل / خسارة', st.wins + ' / ' + st.draws + ' / ' + st.losses) + '</div>' +
+      '<div class="fcard"><h4>التحدي الجاي</h4><div class="vs"><span>تحدي ' + lvl + '</span><span class="s">' + opp.name + '</span></div><button class="cta" data-go="dplay">العب التحدي</button></div>';
+    tiles = [['dsquad', 'p1', '🧩', 'فريقي', 'رتب الـ 11'], ['dpacks', 'p3', '🎴', 'الباكدجات', 'افتح كروت'], ['dcol', 'p2', '🗂', 'المجموعة', 'كروتك وبيع'], ['dplay', 'p4', '⚔', 'التحديات', 'العب واكسب'], namesT, ['ident', '', '🖼', 'الأسماء والصور', 'اختياري'], ['settings', '', '⚙', 'الإعدادات', 'الصعوبة والوقت'], ['mode:career', '', '🏟', 'وضع المسيرة', 'الدوري والمسيرة']];
+  }
+  var sw = '<div class="modes"><button class="' + (mode === 'career' ? 'on' : '') + '" data-mode="career">🏟 وضع المسيرة</button><button class="' + (mode === 'dream' ? 'on' : '') + '" data-mode="dream">⭐ فريق الأحلام</button></div>';
+  $('home').innerHTML = '<div class="logo"><div class="ball">⚽</div><div><b>كيرا فوتبول</b><small>' + (mode === 'dream' ? 'فريق الأحلام · كروت وباكدجات' : 'الدوري المصري · مسيرة كاملة') + '</small></div></div>' + sw + '<div class="feat">' + feat + '</div><div class="tiles t' + tiles.length + '">' + tiles.map(function (t) { return '<button class="tile ' + t[1] + '" data-go="' + t[0] + '"><i>' + t[2] + '</i>' + t[3] + '<small>' + t[4] + '</small></button>'; }).join('') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('#home [data-go]'); if (!b) return; var g = b.dataset.go;
+  if (g === 'names') { toggleNames(); return; } if (g === 'mode:career') { setMode('career'); return; }
+  if (g === 'squad') { if (mode === 'dream') { tab = 'dsquad'; render(); return; } if (career) window.myTeam = career.team; $('squadBtn').click(); return; }
+  if (g === 'settings') { $('gear').click(); return; }
+  if (g === 'play') { tab = 'career'; render(); setTimeout(function () { var x = $('cplay'); if (x) x.click(); }, 60); return; }
+  tab = g; render();
+});
 function render() {
-  var tabs = [['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
+  if (tab === 'home') { document.body.classList.add('home'); renderHome(); return; } document.body.classList.remove('home');
+  if (mode === 'dream' || /^d/.test(tab) && tab !== 'ident') { if (/^d/.test(tab)) { $('tabs').innerHTML = dreamTabs(); var DL = $('left'), DR = $('right'); ({ dsquad: renderDSquad, dpacks: renderDPacks, dcol: renderDCol, dplay: renderDPlay })[tab](DL, DR); return; } }
+  if (tab === 'ident') { $('tabs').innerHTML = (mode === 'dream' ? dreamTabs() : ''); renderIdent($('left'), $('right')); if (mode !== 'dream') $('tabs').innerHTML = '<button data-t="home">الرئيسية</button><button class="on">الأسماء والصور</button>'; return; }
+  var tabs = [['home', 'الرئيسية'], ['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   var L = $('left'), R = $('right'), s = season;
   if (tab === 'career') { renderCareer(L, R); return; }
@@ -229,5 +482,5 @@ $('idDir').onchange = function (e) {
 };
 $('idLoadFile').onclick = function () { $('idFile').click(); };
 $('idFile').onchange = $('idDir').onchange;
-newSeason();
+Identity.restore().then(function () { KFDream.init(KFSquad, dreamPool()); newSeason(); });
 </script></body></html>

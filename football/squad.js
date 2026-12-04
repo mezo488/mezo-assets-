@@ -35,6 +35,10 @@
   // players for a team: pack players first (they get ids), else generated
   function squadFor(teamId, packPlayers, strength) {
     try { var cs = JSON.parse(localStorage.getItem('kf_career')); if (cs && cs.team === teamId && Array.isArray(cs.squad) && cs.squad.length) return cs.squad; } catch (e) {}
+    return baseSquad(teamId, packPlayers, strength);
+  }
+  // the team's own squad without any career transfers applied (used for the Dream Team card pool)
+  function baseSquad(teamId, packPlayers, strength) {
     var list = packPlayers && packPlayers.length ? packPlayers.map(function (p, i) { return { id: teamId + ':' + i, name: p.name, pos: p.pos || 'CM', number: p.number || (i + 1), rating: p.rating || 60 }; }) : generate(teamId, strength);
     return list;
   }
@@ -64,5 +68,5 @@
     return lineup.xi.map(function (id, i) { var p = byId[id]; return { name: p.name, number: p.number, rating: effective(p, sl[i]) }; });
   }
   function teamRating(squad, lineup) { var r = roster(squad, lineup); return Math.round(r.reduce(function (a, p) { return a + p.rating; }, 0) / r.length); }
-  return { FORMS: FORMS, LAYOUT: LAYOUT, GROUP: GROUP, POS_AR: POS_AR, squadFor: squadFor, group: group, effective: effective, autoPick: autoPick, load: load, save: save, roster: roster, teamRating: teamRating };
+  return { FORMS: FORMS, LAYOUT: LAYOUT, GROUP: GROUP, POS_AR: POS_AR, squadFor: squadFor, baseSquad: baseSquad, group: group, effective: effective, autoPick: autoPick, load: load, save: save, roster: roster, teamRating: teamRating };
 });

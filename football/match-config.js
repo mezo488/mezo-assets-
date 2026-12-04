@@ -4,6 +4,7 @@
   var Q = new URLSearchParams(location.search);
   var home = Q.get('home'), away = Q.get('away'), comp = Q.get('comp');
   if (!home || !away || typeof KF_TEAMS === 'undefined') return;
+  if (home === 'dream') { try { var dm = JSON.parse(localStorage.getItem('kf_dream_match')); KF_TEAMS.dream = { id: 'dream', name: dm.name, short: dm.name, country: 'EG', strength: Math.max(.3, Math.min(1, dm.strength)), kit: dm.kit }; } catch (e) { KF_TEAMS.dream = { id: 'dream', name: 'فريق الأحلام', short: 'فريق الأحلام', strength: .75, kit: { shirt: '#6a2ad8', shorts: '#ffffff', socks: '#6a2ad8' } }; } }
   var Id = Identity; try { if (window.parent !== window && window.parent.Identity) Id = window.parent.Identity; } catch (e) {}
   var T = function (id) { return Id.team(id, KF_TEAMS[id]); };
   var h = T(home), a = T(away);
@@ -16,7 +17,7 @@
   if (comp) {
     var def = null;
     Object.keys(KF_COMPS).forEach(function (k) { var c = KF_COMPS[k]; if (k === comp) def = c; (c.divisions || []).forEach(function (d) { if (d.id === comp) def = d; }); });
-    compInfo = Id.competition(comp, def || {});
+    compInfo = comp === 'dream' ? { id: 'dream', name: 'تحدي فريق الأحلام', logo: null } : Id.competition(comp, def || {});
   }
   window.KF_MATCH = { home: h, away: a, comp: compInfo };
   function css(c) { return '#' + ('000000' + c.toString(16)).slice(-6); }

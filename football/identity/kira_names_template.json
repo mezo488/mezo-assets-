@@ -1,0 +1,9778 @@
+{
+ "name": "باقة أسماء خاصة بيا",
+ "language": "ar-EG",
+ "help": "غيّر name و short لكل ناد وأسماء اللاعبين. شعار النادي اسمه رقم النادي مثل eg_001.png وصورة اللاعب eg_001_10.jpg (رقم القميص).",
+ "teams": {
+  "eg_001": {
+   "name": "الأحلي",
+   "short": "الأحلي",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_002": {
+   "name": "بيراميزز",
+   "short": "بيراميزز",
+   "kit": {
+    "shirt": "#6ec6f0",
+    "shorts": "#18244f",
+    "socks": "#6ec6f0"
+   }
+  },
+  "eg_003": {
+   "name": "الزمالل",
+   "short": "الزمالل",
+   "kit": {
+    "shirt": "#f4f4f4",
+    "shorts": "#f4f4f4",
+    "socks": "#f4f4f4"
+   }
+  },
+  "eg_004": {
+   "name": "سيراميكا كليوباترى",
+   "short": "سيراميكا",
+   "kit": {
+    "shirt": "#f2f2f2",
+    "shorts": "#e6a000",
+    "socks": "#f2f2f2"
+   }
+  },
+  "eg_005": {
+   "name": "إنني",
+   "short": "إنني",
+   "kit": {
+    "shirt": "#1f5d3a",
+    "shorts": "#ffffff",
+    "socks": "#1f5d3a"
+   }
+  },
+  "eg_006": {
+   "name": "غزل المحلا",
+   "short": "غزل",
+   "kit": {
+    "shirt": "#e8c21a",
+    "shorts": "#e8c21a",
+    "socks": "#e8c21a"
+   }
+  },
+  "eg_007": {
+   "name": "الجونه",
+   "short": "الجونه",
+   "kit": {
+    "shirt": "#e07a1f",
+    "shorts": "#ffffff",
+    "socks": "#e07a1f"
+   }
+  },
+  "eg_008": {
+   "name": "الاتحاد السكندرى",
+   "short": "الاتحاد",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_009": {
+   "name": "المصرى",
+   "short": "المصرى",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#222222",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_010": {
+   "name": "بتروجن",
+   "short": "بتروجن",
+   "kit": {
+    "shirt": "#f08a24",
+    "shorts": "#222222",
+    "socks": "#f08a24"
+   }
+  },
+  "eg_011": {
+   "name": "سموخة",
+   "short": "سموخة",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#ffffff",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_012": {
+   "name": "طلائع الجبش",
+   "short": "طلائع",
+   "kit": {
+    "shirt": "#5a6b3a",
+    "shorts": "#ffffff",
+    "socks": "#5a6b3a"
+   }
+  },
+  "eg_013": {
+   "name": "وادي دجلا",
+   "short": "وادي",
+   "kit": {
+    "shirt": "#2a8c5a",
+    "shorts": "#ffffff",
+    "socks": "#2a8c5a"
+   }
+  },
+  "eg_014": {
+   "name": "زح",
+   "short": "زح",
+   "kit": {
+    "shirt": "#7a2a8c",
+    "shorts": "#ffffff",
+    "socks": "#7a2a8c"
+   }
+  },
+  "eg_015": {
+   "name": "المقاولون الغرب",
+   "short": "المقاولون",
+   "kit": {
+    "shirt": "#e8821e",
+    "shorts": "#222222",
+    "socks": "#e8821e"
+   }
+  },
+  "eg_016": {
+   "name": "البنك الأحلي",
+   "short": "البنك",
+   "kit": {
+    "shirt": "#1c7a3c",
+    "shorts": "#ffffff",
+    "socks": "#1c7a3c"
+   }
+  },
+  "eg_017": {
+   "name": "مودرن سبورن",
+   "short": "مودرن",
+   "kit": {
+    "shirt": "#7a1f2a",
+    "shorts": "#ffffff",
+    "socks": "#7a1f2a"
+   }
+  },
+  "eg_018": {
+   "name": "الإسماعيلى",
+   "short": "الإسماعيلى",
+   "kit": {
+    "shirt": "#f2c200",
+    "shorts": "#2f5fd8",
+    "socks": "#f2c200"
+   }
+  },
+  "eg_019": {
+   "name": "الفرسان الجنوبية",
+   "short": "الفرسان",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_020": {
+   "name": "الرياح الساحلية",
+   "short": "الرياح",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_021": {
+   "name": "الشلال البيضاء",
+   "short": "الشلال",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_022": {
+   "name": "الرياح العليا",
+   "short": "الرياح",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "eg_023": {
+   "name": "الشهب الوسطى",
+   "short": "الشهب",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_024": {
+   "name": "الهضبة الحمراء",
+   "short": "الهضبة",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_025": {
+   "name": "النمور البيضاء",
+   "short": "النمور",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_026": {
+   "name": "الفهود الشمالية",
+   "short": "الفهود",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "eg_027": {
+   "name": "الصقور الغربية",
+   "short": "الصقور",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_028": {
+   "name": "الشلال الشمالية",
+   "short": "الشلال",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_029": {
+   "name": "الأبطال الساحلية",
+   "short": "الأبطال",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_030": {
+   "name": "الهضبة الزرقاء",
+   "short": "الهضبة",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "eg_031": {
+   "name": "الفرسان الوسطى",
+   "short": "الفرسان",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_032": {
+   "name": "البحور العليا",
+   "short": "البحور",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_033": {
+   "name": "الجبال الحمراء",
+   "short": "الجبال",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_034": {
+   "name": "الذئاب الغربية",
+   "short": "الذئاب",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "eg_035": {
+   "name": "الصقور الشمالية",
+   "short": "الصقور",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_036": {
+   "name": "الكواكب الشرقية",
+   "short": "الكواكب",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_037": {
+   "name": "الصواعق الجديدة",
+   "short": "الصواعق",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_038": {
+   "name": "الشراع الحمراء",
+   "short": "الشراع",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "eg_039": {
+   "name": "المنارة الساحلية",
+   "short": "المنارة",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_040": {
+   "name": "الجبال الغربية",
+   "short": "الجبال",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_041": {
+   "name": "النخيل الحمراء",
+   "short": "النخيل",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_042": {
+   "name": "القلعة الشمالية",
+   "short": "القلعة",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "eg_043": {
+   "name": "القمر البيضاء",
+   "short": "القمر",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_044": {
+   "name": "الهضبة الجنوبية",
+   "short": "الهضبة",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_045": {
+   "name": "الأمواج الوسطى",
+   "short": "الأمواج",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_046": {
+   "name": "السفينة العليا",
+   "short": "السفينة",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "eg_047": {
+   "name": "القمر الجنوبية",
+   "short": "القمر",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "eg_048": {
+   "name": "الصواعق الذهبية",
+   "short": "الصواعق",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "eg_049": {
+   "name": "الصقور الذهبية",
+   "short": "الصقور",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "eg_050": {
+   "name": "السفينة الجديدة",
+   "short": "السفينة",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "eg_051": {
+   "name": "الهضبة الجديدة",
+   "short": "الهضبة",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "eg_052": {
+   "name": "الذئاب البيضاء",
+   "short": "الذئاب",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "eg_053": {
+   "name": "المنارة الشرقية",
+   "short": "المنارة",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "eg_054": {
+   "name": "النجوم البيضاء",
+   "short": "النجوم",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "af_001": {
+   "name": "الشراع الغربية",
+   "short": "الشراع",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "af_002": {
+   "name": "المنارة القديمة",
+   "short": "المنارة",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "af_003": {
+   "name": "السفينة الجنوبية",
+   "short": "السفينة",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "af_004": {
+   "name": "النمور الجنوبية",
+   "short": "النمور",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "af_005": {
+   "name": "الرياح الغربية",
+   "short": "الرياح",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "af_006": {
+   "name": "القمر الوسطى",
+   "short": "القمر",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "af_007": {
+   "name": "القلعة الذهبية",
+   "short": "القلعة",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "af_008": {
+   "name": "الشهب الشرقية",
+   "short": "الشهب",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "af_009": {
+   "name": "الفهود الشرقية",
+   "short": "الفهود",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "af_010": {
+   "name": "الدلتا الزرقاء",
+   "short": "الدلتا",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "af_011": {
+   "name": "الشلال الغربية",
+   "short": "الشلال",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "af_012": {
+   "name": "الفهود الوسطى",
+   "short": "الفهود",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "af_013": {
+   "name": "النجوم الشمالية",
+   "short": "النجوم",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "af_014": {
+   "name": "الشهب الذهبية",
+   "short": "الشهب",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "af_015": {
+   "name": "الفهود العليا",
+   "short": "الفهود",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "af_016": {
+   "name": "الفرسان الخضراء",
+   "short": "الفرسان",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "af_017": {
+   "name": "الهضبة الشرقية",
+   "short": "الهضبة",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "af_018": {
+   "name": "الكواكب العليا",
+   "short": "الكواكب",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "af_019": {
+   "name": "الفهود الجديدة",
+   "short": "الفهود",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "af_020": {
+   "name": "الذئاب الجنوبية",
+   "short": "الذئاب",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  },
+  "af_021": {
+   "name": "الدلتا العليا",
+   "short": "الدلتا",
+   "kit": {
+    "shirt": "#2f5fd8",
+    "shorts": "#18244f",
+    "socks": "#2f5fd8"
+   }
+  },
+  "af_022": {
+   "name": "القلعة الخضراء",
+   "short": "القلعة",
+   "kit": {
+    "shirt": "#1f9d55",
+    "shorts": "#ffffff",
+    "socks": "#1f9d55"
+   }
+  },
+  "af_023": {
+   "name": "الذئاب الحمراء",
+   "short": "الذئاب",
+   "kit": {
+    "shirt": "#f5c518",
+    "shorts": "#222222",
+    "socks": "#f5c518"
+   }
+  },
+  "af_024": {
+   "name": "الواحة العليا",
+   "short": "الواحة",
+   "kit": {
+    "shirt": "#8e44ad",
+    "shorts": "#ffffff",
+    "socks": "#8e44ad"
+   }
+  },
+  "af_025": {
+   "name": "الكواكب الجنوبية",
+   "short": "الكواكب",
+   "kit": {
+    "shirt": "#ff7a00",
+    "shorts": "#222222",
+    "socks": "#ff7a00"
+   }
+  },
+  "af_026": {
+   "name": "الكواكب الذهبية",
+   "short": "الكواكب",
+   "kit": {
+    "shirt": "#00a3a3",
+    "shorts": "#ffffff",
+    "socks": "#00a3a3"
+   }
+  },
+  "af_027": {
+   "name": "الفرسان الساحلية",
+   "short": "الفرسان",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
+  },
+  "af_028": {
+   "name": "الفهود الجنوبية",
+   "short": "الفهود",
+   "kit": {
+    "shirt": "#d62d20",
+    "shorts": "#ffffff",
+    "socks": "#d62d20"
+   }
+  }
+ },
+ "competitions": {
+  "egypt_league": {
+   "name": "الدوري"
+  },
+  "egypt_cup": {
+   "name": "الكأس"
+  },
+  "caf_cl": {
+   "name": "البطولة القارية"
+  }
+ },
+ "players": {
+  "eg_001": [
+   {
+    "number": 1,
+    "name": "عمر قنديل",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 22,
+    "name": "هشام درويش",
+    "pos": "GK",
+    "rating": 80
+   },
+   {
+    "number": 4,
+    "name": "كريم شلبي",
+    "pos": "CB",
+    "rating": 81
+   },
+   {
+    "number": 5,
+    "name": "مدحت مرتضى",
+    "pos": "CB",
+    "rating": 82
+   },
+   {
+    "number": 15,
+    "name": "تامر رشدي",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 3,
+    "name": "مروان خليل",
+    "pos": "LB",
+    "rating": 78
+   },
+   {
+    "number": 2,
+    "name": "شادي الدسوقي",
+    "pos": "RB",
+    "rating": 73
+   },
+   {
+    "number": 6,
+    "name": "ياسين سليمان",
+    "pos": "DM",
+    "rating": 74
+   },
+   {
+    "number": 8,
+    "name": "سيف نصار",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 14,
+    "name": "وليد الصاوي",
+    "pos": "CM",
+    "rating": 75
+   },
+   {
+    "number": 10,
+    "name": "سامي سليمان",
+    "pos": "AM",
+    "rating": 74
+   },
+   {
+    "number": 11,
+    "name": "إيهاب الصاوي",
+    "pos": "LM",
+    "rating": 69
+   },
+   {
+    "number": 7,
+    "name": "كريم ماضي",
+    "pos": "RM",
+    "rating": 74
+   },
+   {
+    "number": 17,
+    "name": "طارق غنيم",
+    "pos": "LW",
+    "rating": 69
+   },
+   {
+    "number": 19,
+    "name": "سامي خليل",
+    "pos": "RW",
+    "rating": 71
+   },
+   {
+    "number": 9,
+    "name": "بلال الجندي",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "إيهاب عوض",
+    "pos": "ST",
+    "rating": 69
+   },
+   {
+    "number": 18,
+    "name": "حازم الشاذلي",
+    "pos": "SS",
+    "rating": 73
+   }
+  ],
+  "eg_002": [
+   {
+    "number": 1,
+    "name": "صبري سعفان",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "جمال بدير",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 4,
+    "name": "كريم مرتضى",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "رأفت رشدي",
+    "pos": "CB",
+    "rating": 81
+   },
+   {
+    "number": 15,
+    "name": "زياد خليل",
+    "pos": "CB",
+    "rating": 81
+   },
+   {
+    "number": 3,
+    "name": "كريم عزمي",
+    "pos": "LB",
+    "rating": 75
+   },
+   {
+    "number": 2,
+    "name": "هيثم فؤاد",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "صبري مبروك",
+    "pos": "DM",
+    "rating": 78
+   },
+   {
+    "number": 8,
+    "name": "ماهر ناجي",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 14,
+    "name": "مدحت مبروك",
+    "pos": "CM",
+    "rating": 83
+   },
+   {
+    "number": 10,
+    "name": "نبيل ناجي",
+    "pos": "AM",
+    "rating": 83
+   },
+   {
+    "number": 11,
+    "name": "صبري كامل",
+    "pos": "LM",
+    "rating": 67
+   },
+   {
+    "number": 7,
+    "name": "صبري الجندي",
+    "pos": "RM",
+    "rating": 69
+   },
+   {
+    "number": 17,
+    "name": "تامر سعفان",
+    "pos": "LW",
+    "rating": 69
+   },
+   {
+    "number": 19,
+    "name": "هيثم منصور",
+    "pos": "RW",
+    "rating": 75
+   },
+   {
+    "number": 9,
+    "name": "جمال ناجي",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 20,
+    "name": "هشام زكي",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 18,
+    "name": "رامي عطية",
+    "pos": "SS",
+    "rating": 74
+   }
+  ],
+  "eg_003": [
+   {
+    "number": 1,
+    "name": "زياد كامل",
+    "pos": "GK",
+    "rating": 80
+   },
+   {
+    "number": 22,
+    "name": "رامي سليمان",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 4,
+    "name": "سامي نصار",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 5,
+    "name": "صبري سليمان",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 15,
+    "name": "تامر بدير",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 3,
+    "name": "سيف رشدي",
+    "pos": "LB",
+    "rating": 78
+   },
+   {
+    "number": 2,
+    "name": "رامي مبروك",
+    "pos": "RB",
+    "rating": 71
+   },
+   {
+    "number": 6,
+    "name": "سامي سليمان",
+    "pos": "DM",
+    "rating": 73
+   },
+   {
+    "number": 8,
+    "name": "خالد منصور",
+    "pos": "CM",
+    "rating": 75
+   },
+   {
+    "number": 14,
+    "name": "ماهر الصاوي",
+    "pos": "CM",
+    "rating": 83
+   },
+   {
+    "number": 10,
+    "name": "رامي قنديل",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "رامي زكي",
+    "pos": "LM",
+    "rating": 70
+   },
+   {
+    "number": 7,
+    "name": "رامي مرتضى",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "خالد عزمي",
+    "pos": "LW",
+    "rating": 70
+   },
+   {
+    "number": 19,
+    "name": "مدحت الصاوي",
+    "pos": "RW",
+    "rating": 66
+   },
+   {
+    "number": 9,
+    "name": "ياسين الجندي",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 20,
+    "name": "جمال كامل",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "نبيل غنيم",
+    "pos": "SS",
+    "rating": 63
+   }
+  ],
+  "eg_004": [
+   {
+    "number": 1,
+    "name": "رامي سعفان",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 22,
+    "name": "نبيل زكي",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "هيثم ناجي",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 5,
+    "name": "وليد الفيومي",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 15,
+    "name": "حازم خليل",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 3,
+    "name": "طارق عطية",
+    "pos": "LB",
+    "rating": 74
+   },
+   {
+    "number": 2,
+    "name": "سامي الجندي",
+    "pos": "RB",
+    "rating": 80
+   },
+   {
+    "number": 6,
+    "name": "كريم الصاوي",
+    "pos": "DM",
+    "rating": 79
+   },
+   {
+    "number": 8,
+    "name": "إيهاب عوض",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 14,
+    "name": "طارق زكي",
+    "pos": "CM",
+    "rating": 79
+   },
+   {
+    "number": 10,
+    "name": "شادي الصاوي",
+    "pos": "AM",
+    "rating": 83
+   },
+   {
+    "number": 11,
+    "name": "تامر مبروك",
+    "pos": "LM",
+    "rating": 69
+   },
+   {
+    "number": 7,
+    "name": "أيمن عزمي",
+    "pos": "RM",
+    "rating": 69
+   },
+   {
+    "number": 17,
+    "name": "هشام الشاذلي",
+    "pos": "LW",
+    "rating": 64
+   },
+   {
+    "number": 19,
+    "name": "صبري عوض",
+    "pos": "RW",
+    "rating": 63
+   },
+   {
+    "number": 9,
+    "name": "جمال بدير",
+    "pos": "ST",
+    "rating": 69
+   },
+   {
+    "number": 20,
+    "name": "عمر نصار",
+    "pos": "ST",
+    "rating": 63
+   },
+   {
+    "number": 18,
+    "name": "مروان فؤاد",
+    "pos": "SS",
+    "rating": 65
+   }
+  ],
+  "eg_005": [
+   {
+    "number": 1,
+    "name": "رأفت درويش",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "طارق الدسوقي",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "مروان عوض",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 5,
+    "name": "عمر قنديل",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 15,
+    "name": "ياسين رشدي",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 3,
+    "name": "لؤي خليل",
+    "pos": "LB",
+    "rating": 79
+   },
+   {
+    "number": 2,
+    "name": "شادي سليمان",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "صبري مبروك",
+    "pos": "DM",
+    "rating": 70
+   },
+   {
+    "number": 8,
+    "name": "نبيل مبروك",
+    "pos": "CM",
+    "rating": 75
+   },
+   {
+    "number": 14,
+    "name": "إيهاب ماضي",
+    "pos": "CM",
+    "rating": 80
+   },
+   {
+    "number": 10,
+    "name": "كريم ناجي",
+    "pos": "AM",
+    "rating": 74
+   },
+   {
+    "number": 11,
+    "name": "جمال خليل",
+    "pos": "LM",
+    "rating": 63
+   },
+   {
+    "number": 7,
+    "name": "جمال الجندي",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "لؤي رشدي",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "لؤي مرتضى",
+    "pos": "RW",
+    "rating": 70
+   },
+   {
+    "number": 9,
+    "name": "صبري حمزة",
+    "pos": "ST",
+    "rating": 69
+   },
+   {
+    "number": 20,
+    "name": "شادي خليل",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 18,
+    "name": "سامي مرتضى",
+    "pos": "SS",
+    "rating": 69
+   }
+  ],
+  "eg_006": [
+   {
+    "number": 1,
+    "name": "إيهاب شلبي",
+    "pos": "GK",
+    "rating": 72
+   },
+   {
+    "number": 22,
+    "name": "مروان خليل",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "صبري الفيومي",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 5,
+    "name": "صبري عبيد",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "هيثم نصار",
+    "pos": "CB",
+    "rating": 75
+   },
+   {
+    "number": 3,
+    "name": "جمال ناجي",
+    "pos": "LB",
+    "rating": 70
+   },
+   {
+    "number": 2,
+    "name": "خالد قنديل",
+    "pos": "RB",
+    "rating": 78
+   },
+   {
+    "number": 6,
+    "name": "فادي مرتضى",
+    "pos": "DM",
+    "rating": 79
+   },
+   {
+    "number": 8,
+    "name": "حازم سعفان",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 14,
+    "name": "خالد الدسوقي",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "كريم سليمان",
+    "pos": "AM",
+    "rating": 75
+   },
+   {
+    "number": 11,
+    "name": "زياد سعفان",
+    "pos": "LM",
+    "rating": 68
+   },
+   {
+    "number": 7,
+    "name": "أيمن غنيم",
+    "pos": "RM",
+    "rating": 71
+   },
+   {
+    "number": 17,
+    "name": "خالد رشدي",
+    "pos": "LW",
+    "rating": 63
+   },
+   {
+    "number": 19,
+    "name": "سيف الفيومي",
+    "pos": "RW",
+    "rating": 68
+   },
+   {
+    "number": 9,
+    "name": "عمر عطية",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 20,
+    "name": "هيثم عزمي",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "صبري زكي",
+    "pos": "SS",
+    "rating": 67
+   }
+  ],
+  "eg_007": [
+   {
+    "number": 1,
+    "name": "ماهر الشاذلي",
+    "pos": "GK",
+    "rating": 81
+   },
+   {
+    "number": 22,
+    "name": "لؤي غنيم",
+    "pos": "GK",
+    "rating": 74
+   },
+   {
+    "number": 4,
+    "name": "أيمن مرتضى",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 5,
+    "name": "زياد غنيم",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "طارق ماضي",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 3,
+    "name": "حازم الفيومي",
+    "pos": "LB",
+    "rating": 78
+   },
+   {
+    "number": 2,
+    "name": "طارق ناجي",
+    "pos": "RB",
+    "rating": 73
+   },
+   {
+    "number": 6,
+    "name": "فادي غنيم",
+    "pos": "DM",
+    "rating": 71
+   },
+   {
+    "number": 8,
+    "name": "صبري سليمان",
+    "pos": "CM",
+    "rating": 81
+   },
+   {
+    "number": 14,
+    "name": "عادل حمزة",
+    "pos": "CM",
+    "rating": 82
+   },
+   {
+    "number": 10,
+    "name": "لؤي مرتضى",
+    "pos": "AM",
+    "rating": 73
+   },
+   {
+    "number": 11,
+    "name": "تامر زكي",
+    "pos": "LM",
+    "rating": 74
+   },
+   {
+    "number": 7,
+    "name": "طارق عوض",
+    "pos": "RM",
+    "rating": 71
+   },
+   {
+    "number": 17,
+    "name": "بلال شلبي",
+    "pos": "LW",
+    "rating": 71
+   },
+   {
+    "number": 19,
+    "name": "صبري عوض",
+    "pos": "RW",
+    "rating": 65
+   },
+   {
+    "number": 9,
+    "name": "شادي منصور",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "جمال عبيد",
+    "pos": "ST",
+    "rating": 74
+   },
+   {
+    "number": 18,
+    "name": "حازم شلبي",
+    "pos": "SS",
+    "rating": 74
+   }
+  ],
+  "eg_008": [
+   {
+    "number": 1,
+    "name": "تامر زكي",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 22,
+    "name": "حازم مرتضى",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 4,
+    "name": "جمال خليل",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 5,
+    "name": "سامي الفيومي",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 15,
+    "name": "شادي سليمان",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 3,
+    "name": "بلال رشدي",
+    "pos": "LB",
+    "rating": 68
+   },
+   {
+    "number": 2,
+    "name": "هيثم فؤاد",
+    "pos": "RB",
+    "rating": 67
+   },
+   {
+    "number": 6,
+    "name": "إيهاب الفيومي",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "هيثم سليمان",
+    "pos": "CM",
+    "rating": 79
+   },
+   {
+    "number": 14,
+    "name": "حازم درويش",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "سيف ناجي",
+    "pos": "AM",
+    "rating": 78
+   },
+   {
+    "number": 11,
+    "name": "بلال الصاوي",
+    "pos": "LM",
+    "rating": 71
+   },
+   {
+    "number": 7,
+    "name": "هيثم درويش",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "شادي مبروك",
+    "pos": "LW",
+    "rating": 63
+   },
+   {
+    "number": 19,
+    "name": "وليد رشدي",
+    "pos": "RW",
+    "rating": 63
+   },
+   {
+    "number": 9,
+    "name": "شادي عطية",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 20,
+    "name": "أيمن خليل",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 18,
+    "name": "هشام الصاوي",
+    "pos": "SS",
+    "rating": 70
+   }
+  ],
+  "eg_009": [
+   {
+    "number": 1,
+    "name": "هشام غنيم",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "ماهر قنديل",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 4,
+    "name": "فادي عوض",
+    "pos": "CB",
+    "rating": 81
+   },
+   {
+    "number": 5,
+    "name": "زياد سعفان",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "عادل درويش",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 3,
+    "name": "طارق مرتضى",
+    "pos": "LB",
+    "rating": 78
+   },
+   {
+    "number": 2,
+    "name": "لؤي رشدي",
+    "pos": "RB",
+    "rating": 76
+   },
+   {
+    "number": 6,
+    "name": "رأفت الدسوقي",
+    "pos": "DM",
+    "rating": 82
+   },
+   {
+    "number": 8,
+    "name": "مدحت شلبي",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "مدحت بدير",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 10,
+    "name": "إيهاب عبيد",
+    "pos": "AM",
+    "rating": 80
+   },
+   {
+    "number": 11,
+    "name": "لؤي شلبي",
+    "pos": "LM",
+    "rating": 67
+   },
+   {
+    "number": 7,
+    "name": "رامي قنديل",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "جمال ماضي",
+    "pos": "LW",
+    "rating": 72
+   },
+   {
+    "number": 19,
+    "name": "جمال عزمي",
+    "pos": "RW",
+    "rating": 75
+   },
+   {
+    "number": 9,
+    "name": "تامر الشاذلي",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "تامر الفيومي",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "طارق عطية",
+    "pos": "SS",
+    "rating": 75
+   }
+  ],
+  "eg_010": [
+   {
+    "number": 1,
+    "name": "لؤي بدير",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "مدحت عزمي",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "بلال سعفان",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 5,
+    "name": "ياسين الجندي",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 15,
+    "name": "صبري عوض",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 3,
+    "name": "كريم خليل",
+    "pos": "LB",
+    "rating": 73
+   },
+   {
+    "number": 2,
+    "name": "حازم حمزة",
+    "pos": "RB",
+    "rating": 75
+   },
+   {
+    "number": 6,
+    "name": "طارق عزمي",
+    "pos": "DM",
+    "rating": 66
+   },
+   {
+    "number": 8,
+    "name": "هشام الشاذلي",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "رامي ناجي",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 10,
+    "name": "رامي عوض",
+    "pos": "AM",
+    "rating": 70
+   },
+   {
+    "number": 11,
+    "name": "صبري بدير",
+    "pos": "LM",
+    "rating": 60
+   },
+   {
+    "number": 7,
+    "name": "إيهاب فؤاد",
+    "pos": "RM",
+    "rating": 65
+   },
+   {
+    "number": 17,
+    "name": "خالد فؤاد",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "صبري مبروك",
+    "pos": "RW",
+    "rating": 68
+   },
+   {
+    "number": 9,
+    "name": "سيف كامل",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 20,
+    "name": "نبيل عطية",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 18,
+    "name": "عادل كامل",
+    "pos": "SS",
+    "rating": 69
+   }
+  ],
+  "eg_011": [
+   {
+    "number": 1,
+    "name": "هشام زكي",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 22,
+    "name": "خالد الجندي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "هيثم الصاوي",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 5,
+    "name": "شادي عوض",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 15,
+    "name": "ماهر مرتضى",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 3,
+    "name": "مروان غنيم",
+    "pos": "LB",
+    "rating": 74
+   },
+   {
+    "number": 2,
+    "name": "إيهاب شلبي",
+    "pos": "RB",
+    "rating": 76
+   },
+   {
+    "number": 6,
+    "name": "جمال ناجي",
+    "pos": "DM",
+    "rating": 80
+   },
+   {
+    "number": 8,
+    "name": "أيمن رشدي",
+    "pos": "CM",
+    "rating": 82
+   },
+   {
+    "number": 14,
+    "name": "رامي مرتضى",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "هيثم بدير",
+    "pos": "AM",
+    "rating": 80
+   },
+   {
+    "number": 11,
+    "name": "عمر منصور",
+    "pos": "LM",
+    "rating": 71
+   },
+   {
+    "number": 7,
+    "name": "هيثم رشدي",
+    "pos": "RM",
+    "rating": 73
+   },
+   {
+    "number": 17,
+    "name": "رأفت فؤاد",
+    "pos": "LW",
+    "rating": 69
+   },
+   {
+    "number": 19,
+    "name": "إيهاب عزمي",
+    "pos": "RW",
+    "rating": 73
+   },
+   {
+    "number": 9,
+    "name": "وليد سليمان",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 20,
+    "name": "صبري شلبي",
+    "pos": "ST",
+    "rating": 63
+   },
+   {
+    "number": 18,
+    "name": "وليد عبيد",
+    "pos": "SS",
+    "rating": 68
+   }
+  ],
+  "eg_012": [
+   {
+    "number": 1,
+    "name": "عادل فؤاد",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 22,
+    "name": "مروان مرتضى",
+    "pos": "GK",
+    "rating": 74
+   },
+   {
+    "number": 4,
+    "name": "مدحت فؤاد",
+    "pos": "CB",
+    "rating": 75
+   },
+   {
+    "number": 5,
+    "name": "ياسين الدسوقي",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 15,
+    "name": "رامي الفيومي",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 3,
+    "name": "فادي مبروك",
+    "pos": "LB",
+    "rating": 76
+   },
+   {
+    "number": 2,
+    "name": "ياسين عزمي",
+    "pos": "RB",
+    "rating": 71
+   },
+   {
+    "number": 6,
+    "name": "جمال عطية",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "ماهر زكي",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "إيهاب عزمي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 10,
+    "name": "جمال الصاوي",
+    "pos": "AM",
+    "rating": 75
+   },
+   {
+    "number": 11,
+    "name": "هيثم رشدي",
+    "pos": "LM",
+    "rating": 65
+   },
+   {
+    "number": 7,
+    "name": "مدحت الشاذلي",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "سامي سعفان",
+    "pos": "LW",
+    "rating": 67
+   },
+   {
+    "number": 19,
+    "name": "خالد حمزة",
+    "pos": "RW",
+    "rating": 63
+   },
+   {
+    "number": 9,
+    "name": "سامي مرتضى",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "حازم الصاوي",
+    "pos": "ST",
+    "rating": 71
+   },
+   {
+    "number": 18,
+    "name": "عادل قنديل",
+    "pos": "SS",
+    "rating": 70
+   }
+  ],
+  "eg_013": [
+   {
+    "number": 1,
+    "name": "مدحت سعفان",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "نبيل عبيد",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 4,
+    "name": "شادي عبيد",
+    "pos": "CB",
+    "rating": 75
+   },
+   {
+    "number": 5,
+    "name": "رأفت زكي",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 15,
+    "name": "عادل الدسوقي",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 3,
+    "name": "صبري نصار",
+    "pos": "LB",
+    "rating": 79
+   },
+   {
+    "number": 2,
+    "name": "جمال الشاذلي",
+    "pos": "RB",
+    "rating": 79
+   },
+   {
+    "number": 6,
+    "name": "سامي مبروك",
+    "pos": "DM",
+    "rating": 74
+   },
+   {
+    "number": 8,
+    "name": "أيمن ماضي",
+    "pos": "CM",
+    "rating": 80
+   },
+   {
+    "number": 14,
+    "name": "زياد عبيد",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "ماهر قنديل",
+    "pos": "AM",
+    "rating": 78
+   },
+   {
+    "number": 11,
+    "name": "حازم منصور",
+    "pos": "LM",
+    "rating": 63
+   },
+   {
+    "number": 7,
+    "name": "كريم سعفان",
+    "pos": "RM",
+    "rating": 72
+   },
+   {
+    "number": 17,
+    "name": "تامر عزمي",
+    "pos": "LW",
+    "rating": 64
+   },
+   {
+    "number": 19,
+    "name": "ياسين ماضي",
+    "pos": "RW",
+    "rating": 73
+   },
+   {
+    "number": 9,
+    "name": "جمال رشدي",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 20,
+    "name": "أيمن عوض",
+    "pos": "ST",
+    "rating": 74
+   },
+   {
+    "number": 18,
+    "name": "نبيل الصاوي",
+    "pos": "SS",
+    "rating": 68
+   }
+  ],
+  "eg_014": [
+   {
+    "number": 1,
+    "name": "صبري الصاوي",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 22,
+    "name": "فادي قنديل",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 4,
+    "name": "رأفت شلبي",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 5,
+    "name": "عادل منصور",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 15,
+    "name": "ياسين قنديل",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 3,
+    "name": "وليد نصار",
+    "pos": "LB",
+    "rating": 70
+   },
+   {
+    "number": 2,
+    "name": "وليد الصاوي",
+    "pos": "RB",
+    "rating": 78
+   },
+   {
+    "number": 6,
+    "name": "ماهر كامل",
+    "pos": "DM",
+    "rating": 78
+   },
+   {
+    "number": 8,
+    "name": "تامر غنيم",
+    "pos": "CM",
+    "rating": 79
+   },
+   {
+    "number": 14,
+    "name": "خالد زكي",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 10,
+    "name": "إيهاب بدير",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "رأفت مبروك",
+    "pos": "LM",
+    "rating": 64
+   },
+   {
+    "number": 7,
+    "name": "رأفت خليل",
+    "pos": "RM",
+    "rating": 63
+   },
+   {
+    "number": 17,
+    "name": "وليد عوض",
+    "pos": "LW",
+    "rating": 68
+   },
+   {
+    "number": 19,
+    "name": "ماهر منصور",
+    "pos": "RW",
+    "rating": 61
+   },
+   {
+    "number": 9,
+    "name": "أيمن خليل",
+    "pos": "ST",
+    "rating": 71
+   },
+   {
+    "number": 20,
+    "name": "كريم قنديل",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 18,
+    "name": "نبيل كامل",
+    "pos": "SS",
+    "rating": 67
+   }
+  ],
+  "eg_015": [
+   {
+    "number": 1,
+    "name": "جمال سعفان",
+    "pos": "GK",
+    "rating": 74
+   },
+   {
+    "number": 22,
+    "name": "شادي عبيد",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "كريم فؤاد",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 5,
+    "name": "عادل الجندي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "خالد الصاوي",
+    "pos": "CB",
+    "rating": 75
+   },
+   {
+    "number": 3,
+    "name": "إيهاب زكي",
+    "pos": "LB",
+    "rating": 77
+   },
+   {
+    "number": 2,
+    "name": "ياسين منصور",
+    "pos": "RB",
+    "rating": 67
+   },
+   {
+    "number": 6,
+    "name": "لؤي نصار",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "طارق درويش",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 14,
+    "name": "أيمن عوض",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 10,
+    "name": "خالد عطية",
+    "pos": "AM",
+    "rating": 81
+   },
+   {
+    "number": 11,
+    "name": "وليد زكي",
+    "pos": "LM",
+    "rating": 67
+   },
+   {
+    "number": 7,
+    "name": "طارق خليل",
+    "pos": "RM",
+    "rating": 65
+   },
+   {
+    "number": 17,
+    "name": "شادي رشدي",
+    "pos": "LW",
+    "rating": 66
+   },
+   {
+    "number": 19,
+    "name": "كريم بدير",
+    "pos": "RW",
+    "rating": 61
+   },
+   {
+    "number": 9,
+    "name": "إيهاب كامل",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 20,
+    "name": "صبري مبروك",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 18,
+    "name": "لؤي سليمان",
+    "pos": "SS",
+    "rating": 68
+   }
+  ],
+  "eg_016": [
+   {
+    "number": 1,
+    "name": "مدحت مرتضى",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 22,
+    "name": "سامي فؤاد",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 4,
+    "name": "سامي الفيومي",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 5,
+    "name": "ماهر الفيومي",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 15,
+    "name": "سامي عوض",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 3,
+    "name": "أيمن الجندي",
+    "pos": "LB",
+    "rating": 72
+   },
+   {
+    "number": 2,
+    "name": "سيف فؤاد",
+    "pos": "RB",
+    "rating": 72
+   },
+   {
+    "number": 6,
+    "name": "وليد ماضي",
+    "pos": "DM",
+    "rating": 70
+   },
+   {
+    "number": 8,
+    "name": "زياد ناجي",
+    "pos": "CM",
+    "rating": 78
+   },
+   {
+    "number": 14,
+    "name": "خالد مرتضى",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 10,
+    "name": "سيف الشاذلي",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "رامي ماضي",
+    "pos": "LM",
+    "rating": 62
+   },
+   {
+    "number": 7,
+    "name": "أيمن شلبي",
+    "pos": "RM",
+    "rating": 66
+   },
+   {
+    "number": 17,
+    "name": "ياسين مرتضى",
+    "pos": "LW",
+    "rating": 71
+   },
+   {
+    "number": 19,
+    "name": "شادي عزمي",
+    "pos": "RW",
+    "rating": 66
+   },
+   {
+    "number": 9,
+    "name": "طارق قنديل",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 20,
+    "name": "تامر منصور",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 18,
+    "name": "طارق فؤاد",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "eg_017": [
+   {
+    "number": 1,
+    "name": "سامي مبروك",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 22,
+    "name": "سامي زكي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "صبري نصار",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 5,
+    "name": "مروان منصور",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 15,
+    "name": "تامر سليمان",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 3,
+    "name": "ماهر كامل",
+    "pos": "LB",
+    "rating": 68
+   },
+   {
+    "number": 2,
+    "name": "زياد ناجي",
+    "pos": "RB",
+    "rating": 72
+   },
+   {
+    "number": 6,
+    "name": "أيمن مبروك",
+    "pos": "DM",
+    "rating": 72
+   },
+   {
+    "number": 8,
+    "name": "طارق سليمان",
+    "pos": "CM",
+    "rating": 81
+   },
+   {
+    "number": 14,
+    "name": "صبري رشدي",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "سامي شلبي",
+    "pos": "AM",
+    "rating": 80
+   },
+   {
+    "number": 11,
+    "name": "عادل شلبي",
+    "pos": "LM",
+    "rating": 66
+   },
+   {
+    "number": 7,
+    "name": "وليد حمزة",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "رامي مبروك",
+    "pos": "LW",
+    "rating": 63
+   },
+   {
+    "number": 19,
+    "name": "هشام كامل",
+    "pos": "RW",
+    "rating": 72
+   },
+   {
+    "number": 9,
+    "name": "حازم سعفان",
+    "pos": "ST",
+    "rating": 69
+   },
+   {
+    "number": 20,
+    "name": "شادي ناجي",
+    "pos": "ST",
+    "rating": 71
+   },
+   {
+    "number": 18,
+    "name": "هشام الفيومي",
+    "pos": "SS",
+    "rating": 67
+   }
+  ],
+  "eg_018": [
+   {
+    "number": 1,
+    "name": "عادل عبيد",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 22,
+    "name": "هشام عطية",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 4,
+    "name": "هيثم منصور",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "حازم منصور",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 15,
+    "name": "زياد بدير",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 3,
+    "name": "لؤي بدير",
+    "pos": "LB",
+    "rating": 78
+   },
+   {
+    "number": 2,
+    "name": "إيهاب نصار",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "فادي الصاوي",
+    "pos": "DM",
+    "rating": 70
+   },
+   {
+    "number": 8,
+    "name": "عمر منصور",
+    "pos": "CM",
+    "rating": 80
+   },
+   {
+    "number": 14,
+    "name": "تامر شلبي",
+    "pos": "CM",
+    "rating": 82
+   },
+   {
+    "number": 10,
+    "name": "شادي عزمي",
+    "pos": "AM",
+    "rating": 75
+   },
+   {
+    "number": 11,
+    "name": "هشام الصاوي",
+    "pos": "LM",
+    "rating": 65
+   },
+   {
+    "number": 7,
+    "name": "بلال غنيم",
+    "pos": "RM",
+    "rating": 73
+   },
+   {
+    "number": 17,
+    "name": "تامر فؤاد",
+    "pos": "LW",
+    "rating": 68
+   },
+   {
+    "number": 19,
+    "name": "هيثم زكي",
+    "pos": "RW",
+    "rating": 68
+   },
+   {
+    "number": 9,
+    "name": "تامر بدير",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 20,
+    "name": "مدحت ناجي",
+    "pos": "ST",
+    "rating": 74
+   },
+   {
+    "number": 18,
+    "name": "طارق رشدي",
+    "pos": "SS",
+    "rating": 72
+   }
+  ],
+  "eg_019": [
+   {
+    "number": 1,
+    "name": "مدحت منصور",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 22,
+    "name": "أيمن عطية",
+    "pos": "GK",
+    "rating": 74
+   },
+   {
+    "number": 4,
+    "name": "رأفت مرتضى",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "زياد ناجي",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 15,
+    "name": "بلال درويش",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "إيهاب عبيد",
+    "pos": "LB",
+    "rating": 74
+   },
+   {
+    "number": 2,
+    "name": "عادل قنديل",
+    "pos": "RB",
+    "rating": 67
+   },
+   {
+    "number": 6,
+    "name": "صبري سليمان",
+    "pos": "DM",
+    "rating": 72
+   },
+   {
+    "number": 8,
+    "name": "تامر نصار",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "بلال عطية",
+    "pos": "CM",
+    "rating": 67
+   },
+   {
+    "number": 10,
+    "name": "وليد غنيم",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "أيمن منصور",
+    "pos": "LM",
+    "rating": 67
+   },
+   {
+    "number": 7,
+    "name": "هشام زكي",
+    "pos": "RM",
+    "rating": 66
+   },
+   {
+    "number": 17,
+    "name": "هيثم كامل",
+    "pos": "LW",
+    "rating": 63
+   },
+   {
+    "number": 19,
+    "name": "رامي رشدي",
+    "pos": "RW",
+    "rating": 58
+   },
+   {
+    "number": 9,
+    "name": "مدحت كامل",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 20,
+    "name": "هيثم سعفان",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 18,
+    "name": "هيثم الجندي",
+    "pos": "SS",
+    "rating": 63
+   }
+  ],
+  "eg_020": [
+   {
+    "number": 1,
+    "name": "ياسين بدير",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 22,
+    "name": "صبري الشاذلي",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 4,
+    "name": "زياد خليل",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "عادل الشاذلي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 15,
+    "name": "رأفت عوض",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 3,
+    "name": "خالد مبروك",
+    "pos": "LB",
+    "rating": 76
+   },
+   {
+    "number": 2,
+    "name": "ماهر عوض",
+    "pos": "RB",
+    "rating": 74
+   },
+   {
+    "number": 6,
+    "name": "هيثم فؤاد",
+    "pos": "DM",
+    "rating": 76
+   },
+   {
+    "number": 8,
+    "name": "تامر سعفان",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 14,
+    "name": "زياد درويش",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 10,
+    "name": "رأفت سليمان",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "ماهر بدير",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "خالد نصار",
+    "pos": "RM",
+    "rating": 69
+   },
+   {
+    "number": 17,
+    "name": "صبري سعفان",
+    "pos": "LW",
+    "rating": 67
+   },
+   {
+    "number": 19,
+    "name": "لؤي عبيد",
+    "pos": "RW",
+    "rating": 69
+   },
+   {
+    "number": 9,
+    "name": "جمال الشاذلي",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "جمال عوض",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 18,
+    "name": "رأفت زكي",
+    "pos": "SS",
+    "rating": 64
+   }
+  ],
+  "eg_021": [
+   {
+    "number": 1,
+    "name": "بلال درويش",
+    "pos": "GK",
+    "rating": 62
+   },
+   {
+    "number": 22,
+    "name": "خالد زكي",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "شادي ماضي",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 5,
+    "name": "سيف مرتضى",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 15,
+    "name": "صبري درويش",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 3,
+    "name": "سامي فؤاد",
+    "pos": "LB",
+    "rating": 67
+   },
+   {
+    "number": 2,
+    "name": "سامي خليل",
+    "pos": "RB",
+    "rating": 61
+   },
+   {
+    "number": 6,
+    "name": "وليد عزمي",
+    "pos": "DM",
+    "rating": 63
+   },
+   {
+    "number": 8,
+    "name": "مروان خليل",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 14,
+    "name": "سامي الفيومي",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "مدحت ناجي",
+    "pos": "AM",
+    "rating": 69
+   },
+   {
+    "number": 11,
+    "name": "أيمن نصار",
+    "pos": "LM",
+    "rating": 65
+   },
+   {
+    "number": 7,
+    "name": "ماهر عطية",
+    "pos": "RM",
+    "rating": 58
+   },
+   {
+    "number": 17,
+    "name": "طارق عطية",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "رأفت حمزة",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "رأفت مبروك",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "لؤي عبيد",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 18,
+    "name": "مروان حمزة",
+    "pos": "SS",
+    "rating": 63
+   }
+  ],
+  "eg_022": [
+   {
+    "number": 1,
+    "name": "هيثم خليل",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "رامي عطية",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "عمر شلبي",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "نبيل الشاذلي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 15,
+    "name": "أيمن كامل",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 3,
+    "name": "عمر عوض",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "شادي مبروك",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "عادل الدسوقي",
+    "pos": "DM",
+    "rating": 72
+   },
+   {
+    "number": 8,
+    "name": "جمال حمزة",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 14,
+    "name": "هيثم درويش",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "وليد غنيم",
+    "pos": "AM",
+    "rating": 70
+   },
+   {
+    "number": 11,
+    "name": "رأفت الدسوقي",
+    "pos": "LM",
+    "rating": 70
+   },
+   {
+    "number": 7,
+    "name": "بلال غنيم",
+    "pos": "RM",
+    "rating": 62
+   },
+   {
+    "number": 17,
+    "name": "ماهر عزمي",
+    "pos": "LW",
+    "rating": 63
+   },
+   {
+    "number": 19,
+    "name": "صبري عبيد",
+    "pos": "RW",
+    "rating": 61
+   },
+   {
+    "number": 9,
+    "name": "وليد الشاذلي",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "كريم غنيم",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 18,
+    "name": "كريم رشدي",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "eg_023": [
+   {
+    "number": 1,
+    "name": "مدحت سليمان",
+    "pos": "GK",
+    "rating": 62
+   },
+   {
+    "number": 22,
+    "name": "رأفت بدير",
+    "pos": "GK",
+    "rating": 61
+   },
+   {
+    "number": 4,
+    "name": "صبري كامل",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "مروان زكي",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 15,
+    "name": "طارق عبيد",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 3,
+    "name": "زياد نصار",
+    "pos": "LB",
+    "rating": 69
+   },
+   {
+    "number": 2,
+    "name": "ماهر حمزة",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "وليد مرتضى",
+    "pos": "DM",
+    "rating": 69
+   },
+   {
+    "number": 8,
+    "name": "مروان عزمي",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 14,
+    "name": "تامر شلبي",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "سامي عبيد",
+    "pos": "AM",
+    "rating": 70
+   },
+   {
+    "number": 11,
+    "name": "ماهر شلبي",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "ياسين قنديل",
+    "pos": "RM",
+    "rating": 56
+   },
+   {
+    "number": 17,
+    "name": "حازم الفيومي",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 19,
+    "name": "هشام شلبي",
+    "pos": "RW",
+    "rating": 55
+   },
+   {
+    "number": 9,
+    "name": "خالد عوض",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 20,
+    "name": "عادل مرتضى",
+    "pos": "ST",
+    "rating": 55
+   },
+   {
+    "number": 18,
+    "name": "خالد فؤاد",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "eg_024": [
+   {
+    "number": 1,
+    "name": "أيمن عبيد",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "مروان خليل",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 4,
+    "name": "كريم غنيم",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 5,
+    "name": "عمر حمزة",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 15,
+    "name": "بلال الفيومي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 3,
+    "name": "رامي شلبي",
+    "pos": "LB",
+    "rating": 70
+   },
+   {
+    "number": 2,
+    "name": "أيمن رشدي",
+    "pos": "RB",
+    "rating": 61
+   },
+   {
+    "number": 6,
+    "name": "مروان سعفان",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "تامر منصور",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 14,
+    "name": "أيمن ناجي",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 10,
+    "name": "صبري مبروك",
+    "pos": "AM",
+    "rating": 73
+   },
+   {
+    "number": 11,
+    "name": "خالد الفيومي",
+    "pos": "LM",
+    "rating": 58
+   },
+   {
+    "number": 7,
+    "name": "خالد عزمي",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "صبري غنيم",
+    "pos": "LW",
+    "rating": 62
+   },
+   {
+    "number": 19,
+    "name": "هشام قنديل",
+    "pos": "RW",
+    "rating": 65
+   },
+   {
+    "number": 9,
+    "name": "جمال مرتضى",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 20,
+    "name": "هشام بدير",
+    "pos": "ST",
+    "rating": 63
+   },
+   {
+    "number": 18,
+    "name": "حازم ماضي",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "eg_025": [
+   {
+    "number": 1,
+    "name": "سيف الدسوقي",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 22,
+    "name": "زياد فؤاد",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 4,
+    "name": "لؤي خليل",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 5,
+    "name": "خالد كامل",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 15,
+    "name": "تامر ماضي",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 3,
+    "name": "حازم سليمان",
+    "pos": "LB",
+    "rating": 66
+   },
+   {
+    "number": 2,
+    "name": "بلال قنديل",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "نبيل خليل",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "سامي عبيد",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "أيمن منصور",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 10,
+    "name": "جمال كامل",
+    "pos": "AM",
+    "rating": 71
+   },
+   {
+    "number": 11,
+    "name": "هيثم منصور",
+    "pos": "LM",
+    "rating": 60
+   },
+   {
+    "number": 7,
+    "name": "هيثم درويش",
+    "pos": "RM",
+    "rating": 67
+   },
+   {
+    "number": 17,
+    "name": "جمال عبيد",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "خالد عبيد",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "رأفت زكي",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 20,
+    "name": "هشام بدير",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 18,
+    "name": "مروان رشدي",
+    "pos": "SS",
+    "rating": 63
+   }
+  ],
+  "eg_026": [
+   {
+    "number": 1,
+    "name": "أيمن غنيم",
+    "pos": "GK",
+    "rating": 64
+   },
+   {
+    "number": 22,
+    "name": "عادل عزمي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "نبيل درويش",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 5,
+    "name": "كريم الصاوي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "إيهاب منصور",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 3,
+    "name": "عمر نصار",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "إيهاب مرتضى",
+    "pos": "RB",
+    "rating": 76
+   },
+   {
+    "number": 6,
+    "name": "سيف قنديل",
+    "pos": "DM",
+    "rating": 72
+   },
+   {
+    "number": 8,
+    "name": "كريم غنيم",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "إيهاب عوض",
+    "pos": "CM",
+    "rating": 75
+   },
+   {
+    "number": 10,
+    "name": "مدحت خليل",
+    "pos": "AM",
+    "rating": 76
+   },
+   {
+    "number": 11,
+    "name": "مدحت الفيومي",
+    "pos": "LM",
+    "rating": 69
+   },
+   {
+    "number": 7,
+    "name": "شادي درويش",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "حازم بدير",
+    "pos": "LW",
+    "rating": 60
+   },
+   {
+    "number": 19,
+    "name": "وليد نصار",
+    "pos": "RW",
+    "rating": 70
+   },
+   {
+    "number": 9,
+    "name": "نبيل عوض",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 20,
+    "name": "رأفت عبيد",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "خالد قنديل",
+    "pos": "SS",
+    "rating": 65
+   }
+  ],
+  "eg_027": [
+   {
+    "number": 1,
+    "name": "ماهر الدسوقي",
+    "pos": "GK",
+    "rating": 62
+   },
+   {
+    "number": 22,
+    "name": "عادل الجندي",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 4,
+    "name": "هيثم فؤاد",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 5,
+    "name": "كريم درويش",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 15,
+    "name": "هيثم مبروك",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "كريم سعفان",
+    "pos": "LB",
+    "rating": 68
+   },
+   {
+    "number": 2,
+    "name": "إيهاب عبيد",
+    "pos": "RB",
+    "rating": 71
+   },
+   {
+    "number": 6,
+    "name": "حازم الصاوي",
+    "pos": "DM",
+    "rating": 66
+   },
+   {
+    "number": 8,
+    "name": "بلال نصار",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "عادل غنيم",
+    "pos": "CM",
+    "rating": 75
+   },
+   {
+    "number": 10,
+    "name": "حازم نصار",
+    "pos": "AM",
+    "rating": 68
+   },
+   {
+    "number": 11,
+    "name": "هيثم حمزة",
+    "pos": "LM",
+    "rating": 60
+   },
+   {
+    "number": 7,
+    "name": "مدحت منصور",
+    "pos": "RM",
+    "rating": 62
+   },
+   {
+    "number": 17,
+    "name": "إيهاب كامل",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "إيهاب مرتضى",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "جمال الفيومي",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 20,
+    "name": "لؤي عبيد",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 18,
+    "name": "بلال عبيد",
+    "pos": "SS",
+    "rating": 65
+   }
+  ],
+  "eg_028": [
+   {
+    "number": 1,
+    "name": "خالد سعفان",
+    "pos": "GK",
+    "rating": 64
+   },
+   {
+    "number": 22,
+    "name": "حازم خليل",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "بلال قنديل",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "ماهر ماضي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 15,
+    "name": "مروان قنديل",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "بلال سليمان",
+    "pos": "LB",
+    "rating": 65
+   },
+   {
+    "number": 2,
+    "name": "فادي مرتضى",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "ماهر منصور",
+    "pos": "DM",
+    "rating": 71
+   },
+   {
+    "number": 8,
+    "name": "سيف عوض",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "تامر نصار",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 10,
+    "name": "صبري حمزة",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "حازم الفيومي",
+    "pos": "LM",
+    "rating": 62
+   },
+   {
+    "number": 7,
+    "name": "فادي بدير",
+    "pos": "RM",
+    "rating": 66
+   },
+   {
+    "number": 17,
+    "name": "أيمن ناجي",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 19,
+    "name": "أيمن الصاوي",
+    "pos": "RW",
+    "rating": 61
+   },
+   {
+    "number": 9,
+    "name": "عادل الفيومي",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "عمر خليل",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "طارق قنديل",
+    "pos": "SS",
+    "rating": 65
+   }
+  ],
+  "eg_029": [
+   {
+    "number": 1,
+    "name": "سامي الدسوقي",
+    "pos": "GK",
+    "rating": 66
+   },
+   {
+    "number": 22,
+    "name": "خالد الشاذلي",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 4,
+    "name": "فادي الدسوقي",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "جمال ناجي",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 15,
+    "name": "كريم فؤاد",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 3,
+    "name": "هيثم درويش",
+    "pos": "LB",
+    "rating": 70
+   },
+   {
+    "number": 2,
+    "name": "جمال الشاذلي",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "كريم الجندي",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "إيهاب منصور",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "أيمن منصور",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 10,
+    "name": "خالد ماضي",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "نبيل سعفان",
+    "pos": "LM",
+    "rating": 65
+   },
+   {
+    "number": 7,
+    "name": "نبيل سليمان",
+    "pos": "RM",
+    "rating": 62
+   },
+   {
+    "number": 17,
+    "name": "حازم الدسوقي",
+    "pos": "LW",
+    "rating": 59
+   },
+   {
+    "number": 19,
+    "name": "وليد ماضي",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "أيمن شلبي",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "شادي نصار",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 18,
+    "name": "عمر زكي",
+    "pos": "SS",
+    "rating": 61
+   }
+  ],
+  "eg_030": [
+   {
+    "number": 1,
+    "name": "مروان عوض",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "فادي زكي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "زياد ناجي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "رأفت فؤاد",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 15,
+    "name": "خالد ناجي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "زياد الصاوي",
+    "pos": "LB",
+    "rating": 65
+   },
+   {
+    "number": 2,
+    "name": "أيمن الجندي",
+    "pos": "RB",
+    "rating": 61
+   },
+   {
+    "number": 6,
+    "name": "إيهاب الفيومي",
+    "pos": "DM",
+    "rating": 61
+   },
+   {
+    "number": 8,
+    "name": "شادي عوض",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 14,
+    "name": "أيمن مرتضى",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 10,
+    "name": "رامي فؤاد",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "حازم الجندي",
+    "pos": "LM",
+    "rating": 56
+   },
+   {
+    "number": 7,
+    "name": "تامر الفيومي",
+    "pos": "RM",
+    "rating": 59
+   },
+   {
+    "number": 17,
+    "name": "إيهاب عطية",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "خالد الفيومي",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "حازم سعفان",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 20,
+    "name": "ياسين مبروك",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 18,
+    "name": "فادي فؤاد",
+    "pos": "SS",
+    "rating": 60
+   }
+  ],
+  "eg_031": [
+   {
+    "number": 1,
+    "name": "عمر منصور",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 22,
+    "name": "هيثم ماضي",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "رامي عطية",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 5,
+    "name": "لؤي سعفان",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 15,
+    "name": "إيهاب خليل",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "عادل مبروك",
+    "pos": "LB",
+    "rating": 66
+   },
+   {
+    "number": 2,
+    "name": "فادي الصاوي",
+    "pos": "RB",
+    "rating": 63
+   },
+   {
+    "number": 6,
+    "name": "ياسين كامل",
+    "pos": "DM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "سامي فؤاد",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "لؤي غنيم",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "رامي مبروك",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "زياد كامل",
+    "pos": "LM",
+    "rating": 68
+   },
+   {
+    "number": 7,
+    "name": "فادي بدير",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "تامر عطية",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 19,
+    "name": "هشام عطية",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "مدحت شلبي",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 20,
+    "name": "عادل درويش",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 18,
+    "name": "ماهر مبروك",
+    "pos": "SS",
+    "rating": 56
+   }
+  ],
+  "eg_032": [
+   {
+    "number": 1,
+    "name": "جمال ناجي",
+    "pos": "GK",
+    "rating": 61
+   },
+   {
+    "number": 22,
+    "name": "وليد الصاوي",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 4,
+    "name": "إيهاب قنديل",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 5,
+    "name": "عادل درويش",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 15,
+    "name": "رأفت عوض",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 3,
+    "name": "إيهاب شلبي",
+    "pos": "LB",
+    "rating": 67
+   },
+   {
+    "number": 2,
+    "name": "طارق سعفان",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "رامي غنيم",
+    "pos": "DM",
+    "rating": 67
+   },
+   {
+    "number": 8,
+    "name": "كريم الصاوي",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 14,
+    "name": "هيثم عطية",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "رامي مرتضى",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "طارق الصاوي",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "هشام حمزة",
+    "pos": "RM",
+    "rating": 60
+   },
+   {
+    "number": 17,
+    "name": "فادي مبروك",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "أيمن خليل",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "طارق عزمي",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 20,
+    "name": "تامر الفيومي",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 18,
+    "name": "عمر رشدي",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "eg_033": [
+   {
+    "number": 1,
+    "name": "ماهر الدسوقي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "رأفت ناجي",
+    "pos": "GK",
+    "rating": 66
+   },
+   {
+    "number": 4,
+    "name": "حازم نصار",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 5,
+    "name": "صبري غنيم",
+    "pos": "CB",
+    "rating": 75
+   },
+   {
+    "number": 15,
+    "name": "كريم عزمي",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 3,
+    "name": "طارق عطية",
+    "pos": "LB",
+    "rating": 76
+   },
+   {
+    "number": 2,
+    "name": "نبيل الفيومي",
+    "pos": "RB",
+    "rating": 74
+   },
+   {
+    "number": 6,
+    "name": "طارق سعفان",
+    "pos": "DM",
+    "rating": 66
+   },
+   {
+    "number": 8,
+    "name": "طارق رشدي",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "جمال مبروك",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 10,
+    "name": "لؤي رشدي",
+    "pos": "AM",
+    "rating": 75
+   },
+   {
+    "number": 11,
+    "name": "ماهر منصور",
+    "pos": "LM",
+    "rating": 68
+   },
+   {
+    "number": 7,
+    "name": "خالد نصار",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "هيثم عبيد",
+    "pos": "LW",
+    "rating": 66
+   },
+   {
+    "number": 19,
+    "name": "مروان مرتضى",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "بلال نصار",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 20,
+    "name": "لؤي سليمان",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 18,
+    "name": "تامر ماضي",
+    "pos": "SS",
+    "rating": 59
+   }
+  ],
+  "eg_034": [
+   {
+    "number": 1,
+    "name": "سيف ناجي",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 22,
+    "name": "صبري عطية",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "أيمن غنيم",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 5,
+    "name": "وليد حمزة",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "أيمن فؤاد",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 3,
+    "name": "تامر كامل",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "نبيل رشدي",
+    "pos": "RB",
+    "rating": 75
+   },
+   {
+    "number": 6,
+    "name": "حازم قنديل",
+    "pos": "DM",
+    "rating": 66
+   },
+   {
+    "number": 8,
+    "name": "بلال نصار",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "هشام عبيد",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "لؤي غنيم",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "ماهر الجندي",
+    "pos": "LM",
+    "rating": 66
+   },
+   {
+    "number": 7,
+    "name": "زياد بدير",
+    "pos": "RM",
+    "rating": 63
+   },
+   {
+    "number": 17,
+    "name": "كريم مبروك",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 19,
+    "name": "ماهر خليل",
+    "pos": "RW",
+    "rating": 68
+   },
+   {
+    "number": 9,
+    "name": "طارق مرتضى",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "سيف حمزة",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 18,
+    "name": "جمال عزمي",
+    "pos": "SS",
+    "rating": 60
+   }
+  ],
+  "eg_035": [
+   {
+    "number": 1,
+    "name": "ياسين ماضي",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "أيمن فؤاد",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 4,
+    "name": "إيهاب عزمي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 5,
+    "name": "سيف درويش",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "مروان كامل",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 3,
+    "name": "فادي حمزة",
+    "pos": "LB",
+    "rating": 70
+   },
+   {
+    "number": 2,
+    "name": "ياسين نصار",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "فادي عزمي",
+    "pos": "DM",
+    "rating": 68
+   },
+   {
+    "number": 8,
+    "name": "أيمن عوض",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 14,
+    "name": "عمر ناجي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 10,
+    "name": "جمال خليل",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "وليد سعفان",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "نبيل شلبي",
+    "pos": "RM",
+    "rating": 63
+   },
+   {
+    "number": 17,
+    "name": "صبري زكي",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 19,
+    "name": "لؤي عوض",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "عادل الصاوي",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "رامي رشدي",
+    "pos": "ST",
+    "rating": 59
+   },
+   {
+    "number": 18,
+    "name": "حازم حمزة",
+    "pos": "SS",
+    "rating": 63
+   }
+  ],
+  "eg_036": [
+   {
+    "number": 1,
+    "name": "بلال ناجي",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "وليد عوض",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "مروان رشدي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "جمال الفيومي",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "سيف شلبي",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 3,
+    "name": "بلال سليمان",
+    "pos": "LB",
+    "rating": 67
+   },
+   {
+    "number": 2,
+    "name": "زياد عبيد",
+    "pos": "RB",
+    "rating": 65
+   },
+   {
+    "number": 6,
+    "name": "عادل رشدي",
+    "pos": "DM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "عادل فؤاد",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 14,
+    "name": "رأفت غنيم",
+    "pos": "CM",
+    "rating": 67
+   },
+   {
+    "number": 10,
+    "name": "ماهر بدير",
+    "pos": "AM",
+    "rating": 68
+   },
+   {
+    "number": 11,
+    "name": "عمر نصار",
+    "pos": "LM",
+    "rating": 58
+   },
+   {
+    "number": 7,
+    "name": "حازم سليمان",
+    "pos": "RM",
+    "rating": 62
+   },
+   {
+    "number": 17,
+    "name": "نبيل زكي",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "إيهاب الصاوي",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "تامر الفيومي",
+    "pos": "ST",
+    "rating": 59
+   },
+   {
+    "number": 20,
+    "name": "أيمن غنيم",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 18,
+    "name": "زياد الصاوي",
+    "pos": "SS",
+    "rating": 60
+   }
+  ],
+  "eg_037": [
+   {
+    "number": 1,
+    "name": "كريم بدير",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 22,
+    "name": "وليد الدسوقي",
+    "pos": "GK",
+    "rating": 64
+   },
+   {
+    "number": 4,
+    "name": "حازم الدسوقي",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 5,
+    "name": "كريم منصور",
+    "pos": "CB",
+    "rating": 58
+   },
+   {
+    "number": 15,
+    "name": "رامي الشاذلي",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 3,
+    "name": "عمر رشدي",
+    "pos": "LB",
+    "rating": 59
+   },
+   {
+    "number": 2,
+    "name": "رامي زكي",
+    "pos": "RB",
+    "rating": 59
+   },
+   {
+    "number": 6,
+    "name": "إيهاب منصور",
+    "pos": "DM",
+    "rating": 67
+   },
+   {
+    "number": 8,
+    "name": "رأفت سليمان",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 14,
+    "name": "ماهر عطية",
+    "pos": "CM",
+    "rating": 63
+   },
+   {
+    "number": 10,
+    "name": "وليد عزمي",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "مدحت كامل",
+    "pos": "LM",
+    "rating": 53
+   },
+   {
+    "number": 7,
+    "name": "ياسين بدير",
+    "pos": "RM",
+    "rating": 56
+   },
+   {
+    "number": 17,
+    "name": "وليد مرتضى",
+    "pos": "LW",
+    "rating": 54
+   },
+   {
+    "number": 19,
+    "name": "طارق منصور",
+    "pos": "RW",
+    "rating": 54
+   },
+   {
+    "number": 9,
+    "name": "سامي مبروك",
+    "pos": "ST",
+    "rating": 63
+   },
+   {
+    "number": 20,
+    "name": "ماهر ناجي",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 18,
+    "name": "خالد كامل",
+    "pos": "SS",
+    "rating": 54
+   }
+  ],
+  "eg_038": [
+   {
+    "number": 1,
+    "name": "لؤي كامل",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 22,
+    "name": "بلال قنديل",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 4,
+    "name": "رامي نصار",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 5,
+    "name": "كريم كامل",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 15,
+    "name": "تامر الشاذلي",
+    "pos": "CB",
+    "rating": 56
+   },
+   {
+    "number": 3,
+    "name": "طارق رشدي",
+    "pos": "LB",
+    "rating": 61
+   },
+   {
+    "number": 2,
+    "name": "كريم قنديل",
+    "pos": "RB",
+    "rating": 66
+   },
+   {
+    "number": 6,
+    "name": "زياد كامل",
+    "pos": "DM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "سامي ناجي",
+    "pos": "CM",
+    "rating": 59
+   },
+   {
+    "number": 14,
+    "name": "حازم عطية",
+    "pos": "CM",
+    "rating": 61
+   },
+   {
+    "number": 10,
+    "name": "حازم الجندي",
+    "pos": "AM",
+    "rating": 60
+   },
+   {
+    "number": 11,
+    "name": "مدحت مبروك",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "رأفت عزمي",
+    "pos": "RM",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "تامر درويش",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 19,
+    "name": "فادي ماضي",
+    "pos": "RW",
+    "rating": 56
+   },
+   {
+    "number": 9,
+    "name": "خالد عبيد",
+    "pos": "ST",
+    "rating": 54
+   },
+   {
+    "number": 20,
+    "name": "شادي ماضي",
+    "pos": "ST",
+    "rating": 53
+   },
+   {
+    "number": 18,
+    "name": "هيثم ناجي",
+    "pos": "SS",
+    "rating": 53
+   }
+  ],
+  "eg_039": [
+   {
+    "number": 1,
+    "name": "سامي خليل",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 22,
+    "name": "جمال سعفان",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 4,
+    "name": "رأفت الصاوي",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 5,
+    "name": "نبيل نصار",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "فادي الصاوي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "ياسين مرتضى",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "حازم الفيومي",
+    "pos": "RB",
+    "rating": 66
+   },
+   {
+    "number": 6,
+    "name": "صبري ناجي",
+    "pos": "DM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "صبري حمزة",
+    "pos": "CM",
+    "rating": 62
+   },
+   {
+    "number": 14,
+    "name": "طارق زكي",
+    "pos": "CM",
+    "rating": 62
+   },
+   {
+    "number": 10,
+    "name": "نبيل سليمان",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "رامي عوض",
+    "pos": "LM",
+    "rating": 55
+   },
+   {
+    "number": 7,
+    "name": "شادي ناجي",
+    "pos": "RM",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "نبيل الفيومي",
+    "pos": "LW",
+    "rating": 54
+   },
+   {
+    "number": 19,
+    "name": "بلال عطية",
+    "pos": "RW",
+    "rating": 52
+   },
+   {
+    "number": 9,
+    "name": "لؤي عطية",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "حازم درويش",
+    "pos": "ST",
+    "rating": 55
+   },
+   {
+    "number": 18,
+    "name": "شادي غنيم",
+    "pos": "SS",
+    "rating": 55
+   }
+  ],
+  "eg_040": [
+   {
+    "number": 1,
+    "name": "سامي فؤاد",
+    "pos": "GK",
+    "rating": 58
+   },
+   {
+    "number": 22,
+    "name": "رأفت زكي",
+    "pos": "GK",
+    "rating": 61
+   },
+   {
+    "number": 4,
+    "name": "رأفت سعفان",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 5,
+    "name": "شادي مبروك",
+    "pos": "CB",
+    "rating": 65
+   },
+   {
+    "number": 15,
+    "name": "سيف عوض",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 3,
+    "name": "صبري عوض",
+    "pos": "LB",
+    "rating": 64
+   },
+   {
+    "number": 2,
+    "name": "مروان حمزة",
+    "pos": "RB",
+    "rating": 57
+   },
+   {
+    "number": 6,
+    "name": "فادي الفيومي",
+    "pos": "DM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "خالد عزمي",
+    "pos": "CM",
+    "rating": 59
+   },
+   {
+    "number": 14,
+    "name": "فادي زكي",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 10,
+    "name": "مدحت الصاوي",
+    "pos": "AM",
+    "rating": 64
+   },
+   {
+    "number": 11,
+    "name": "هشام ناجي",
+    "pos": "LM",
+    "rating": 53
+   },
+   {
+    "number": 7,
+    "name": "خالد فؤاد",
+    "pos": "RM",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "مروان الشاذلي",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "مروان عطية",
+    "pos": "RW",
+    "rating": 58
+   },
+   {
+    "number": 9,
+    "name": "مدحت الفيومي",
+    "pos": "ST",
+    "rating": 59
+   },
+   {
+    "number": 20,
+    "name": "هيثم الدسوقي",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 18,
+    "name": "إيهاب الشاذلي",
+    "pos": "SS",
+    "rating": 54
+   }
+  ],
+  "eg_041": [
+   {
+    "number": 1,
+    "name": "رأفت نصار",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 22,
+    "name": "سامي ناجي",
+    "pos": "GK",
+    "rating": 60
+   },
+   {
+    "number": 4,
+    "name": "حازم خليل",
+    "pos": "CB",
+    "rating": 65
+   },
+   {
+    "number": 5,
+    "name": "مروان رشدي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "كريم مرتضى",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "مروان سليمان",
+    "pos": "LB",
+    "rating": 59
+   },
+   {
+    "number": 2,
+    "name": "لؤي ناجي",
+    "pos": "RB",
+    "rating": 67
+   },
+   {
+    "number": 6,
+    "name": "هيثم منصور",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "شادي مرتضى",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "مروان نصار",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 10,
+    "name": "عمر عوض",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "فادي شلبي",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "عادل كامل",
+    "pos": "RM",
+    "rating": 58
+   },
+   {
+    "number": 17,
+    "name": "هشام شلبي",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 19,
+    "name": "لؤي عطية",
+    "pos": "RW",
+    "rating": 55
+   },
+   {
+    "number": 9,
+    "name": "فادي حمزة",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "عادل الدسوقي",
+    "pos": "ST",
+    "rating": 59
+   },
+   {
+    "number": 18,
+    "name": "شادي شلبي",
+    "pos": "SS",
+    "rating": 57
+   }
+  ],
+  "eg_042": [
+   {
+    "number": 1,
+    "name": "مدحت الدسوقي",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "عمر زكي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "مدحت الفيومي",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 5,
+    "name": "بلال درويش",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 15,
+    "name": "إيهاب ناجي",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "صبري زكي",
+    "pos": "LB",
+    "rating": 68
+   },
+   {
+    "number": 2,
+    "name": "رأفت نصار",
+    "pos": "RB",
+    "rating": 56
+   },
+   {
+    "number": 6,
+    "name": "لؤي الشاذلي",
+    "pos": "DM",
+    "rating": 63
+   },
+   {
+    "number": 8,
+    "name": "ياسين الجندي",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "رأفت رشدي",
+    "pos": "CM",
+    "rating": 60
+   },
+   {
+    "number": 10,
+    "name": "بلال منصور",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "أيمن حمزة",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "وليد الدسوقي",
+    "pos": "RM",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "شادي ماضي",
+    "pos": "LW",
+    "rating": 51
+   },
+   {
+    "number": 19,
+    "name": "شادي سعفان",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "عمر ناجي",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "نبيل الجندي",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "جمال سعفان",
+    "pos": "SS",
+    "rating": 55
+   }
+  ],
+  "eg_043": [
+   {
+    "number": 1,
+    "name": "زياد مرتضى",
+    "pos": "GK",
+    "rating": 62
+   },
+   {
+    "number": 22,
+    "name": "رامي فؤاد",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 4,
+    "name": "صبري درويش",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 5,
+    "name": "مدحت قنديل",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "وليد منصور",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 3,
+    "name": "رأفت فؤاد",
+    "pos": "LB",
+    "rating": 62
+   },
+   {
+    "number": 2,
+    "name": "بلال الجندي",
+    "pos": "RB",
+    "rating": 59
+   },
+   {
+    "number": 6,
+    "name": "إيهاب منصور",
+    "pos": "DM",
+    "rating": 63
+   },
+   {
+    "number": 8,
+    "name": "زياد بدير",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 14,
+    "name": "ماهر شلبي",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 10,
+    "name": "هيثم فؤاد",
+    "pos": "AM",
+    "rating": 65
+   },
+   {
+    "number": 11,
+    "name": "رأفت خليل",
+    "pos": "LM",
+    "rating": 52
+   },
+   {
+    "number": 7,
+    "name": "طارق غنيم",
+    "pos": "RM",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "خالد عطية",
+    "pos": "LW",
+    "rating": 59
+   },
+   {
+    "number": 19,
+    "name": "مدحت عزمي",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "جمال عبيد",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "سيف الدسوقي",
+    "pos": "ST",
+    "rating": 53
+   },
+   {
+    "number": 18,
+    "name": "خالد قنديل",
+    "pos": "SS",
+    "rating": 55
+   }
+  ],
+  "eg_044": [
+   {
+    "number": 1,
+    "name": "رامي الفيومي",
+    "pos": "GK",
+    "rating": 56
+   },
+   {
+    "number": 22,
+    "name": "لؤي رشدي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "طارق قنديل",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 5,
+    "name": "جمال عطية",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "فادي مرتضى",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 3,
+    "name": "طارق شلبي",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "مروان ماضي",
+    "pos": "RB",
+    "rating": 61
+   },
+   {
+    "number": 6,
+    "name": "لؤي ماضي",
+    "pos": "DM",
+    "rating": 61
+   },
+   {
+    "number": 8,
+    "name": "سيف زكي",
+    "pos": "CM",
+    "rating": 61
+   },
+   {
+    "number": 14,
+    "name": "مدحت سليمان",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "طارق عطية",
+    "pos": "AM",
+    "rating": 59
+   },
+   {
+    "number": 11,
+    "name": "إيهاب سعفان",
+    "pos": "LM",
+    "rating": 52
+   },
+   {
+    "number": 7,
+    "name": "رأفت شلبي",
+    "pos": "RM",
+    "rating": 60
+   },
+   {
+    "number": 17,
+    "name": "بلال سليمان",
+    "pos": "LW",
+    "rating": 59
+   },
+   {
+    "number": 19,
+    "name": "هيثم غنيم",
+    "pos": "RW",
+    "rating": 57
+   },
+   {
+    "number": 9,
+    "name": "زياد قنديل",
+    "pos": "ST",
+    "rating": 53
+   },
+   {
+    "number": 20,
+    "name": "رأفت مرتضى",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 18,
+    "name": "جمال زكي",
+    "pos": "SS",
+    "rating": 51
+   }
+  ],
+  "eg_045": [
+   {
+    "number": 1,
+    "name": "سامي عطية",
+    "pos": "GK",
+    "rating": 57
+   },
+   {
+    "number": 22,
+    "name": "هشام منصور",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 4,
+    "name": "عادل شلبي",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 5,
+    "name": "رامي منصور",
+    "pos": "CB",
+    "rating": 65
+   },
+   {
+    "number": 15,
+    "name": "حازم شلبي",
+    "pos": "CB",
+    "rating": 56
+   },
+   {
+    "number": 3,
+    "name": "عادل ناجي",
+    "pos": "LB",
+    "rating": 65
+   },
+   {
+    "number": 2,
+    "name": "ماهر عوض",
+    "pos": "RB",
+    "rating": 55
+   },
+   {
+    "number": 6,
+    "name": "لؤي خليل",
+    "pos": "DM",
+    "rating": 63
+   },
+   {
+    "number": 8,
+    "name": "ماهر حمزة",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "مروان الدسوقي",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "نبيل غنيم",
+    "pos": "AM",
+    "rating": 58
+   },
+   {
+    "number": 11,
+    "name": "تامر مرتضى",
+    "pos": "LM",
+    "rating": 56
+   },
+   {
+    "number": 7,
+    "name": "صبري غنيم",
+    "pos": "RM",
+    "rating": 61
+   },
+   {
+    "number": 17,
+    "name": "سيف عوض",
+    "pos": "LW",
+    "rating": 55
+   },
+   {
+    "number": 19,
+    "name": "نبيل ناجي",
+    "pos": "RW",
+    "rating": 50
+   },
+   {
+    "number": 9,
+    "name": "عادل سعفان",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 20,
+    "name": "كريم زكي",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 18,
+    "name": "إيهاب زكي",
+    "pos": "SS",
+    "rating": 59
+   }
+  ],
+  "eg_046": [
+   {
+    "number": 1,
+    "name": "أيمن الشاذلي",
+    "pos": "GK",
+    "rating": 64
+   },
+   {
+    "number": 22,
+    "name": "حازم قنديل",
+    "pos": "GK",
+    "rating": 66
+   },
+   {
+    "number": 4,
+    "name": "طارق سليمان",
+    "pos": "CB",
+    "rating": 65
+   },
+   {
+    "number": 5,
+    "name": "سامي مبروك",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "سيف خليل",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 3,
+    "name": "حازم الفيومي",
+    "pos": "LB",
+    "rating": 62
+   },
+   {
+    "number": 2,
+    "name": "وليد فؤاد",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "إيهاب الجندي",
+    "pos": "DM",
+    "rating": 68
+   },
+   {
+    "number": 8,
+    "name": "عادل زكي",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 14,
+    "name": "بلال الجندي",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "فادي بدير",
+    "pos": "AM",
+    "rating": 64
+   },
+   {
+    "number": 11,
+    "name": "حازم الشاذلي",
+    "pos": "LM",
+    "rating": 58
+   },
+   {
+    "number": 7,
+    "name": "طارق الصاوي",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "أيمن نصار",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 19,
+    "name": "خالد ناجي",
+    "pos": "RW",
+    "rating": 57
+   },
+   {
+    "number": 9,
+    "name": "رامي شلبي",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 20,
+    "name": "هيثم عطية",
+    "pos": "ST",
+    "rating": 54
+   },
+   {
+    "number": 18,
+    "name": "شادي الجندي",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "eg_047": [
+   {
+    "number": 1,
+    "name": "بلال حمزة",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "شادي كامل",
+    "pos": "GK",
+    "rating": 57
+   },
+   {
+    "number": 4,
+    "name": "سامي بدير",
+    "pos": "CB",
+    "rating": 57
+   },
+   {
+    "number": 5,
+    "name": "جمال غنيم",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 15,
+    "name": "هشام بدير",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 3,
+    "name": "سامي قنديل",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "طارق سعفان",
+    "pos": "RB",
+    "rating": 63
+   },
+   {
+    "number": 6,
+    "name": "شادي ماضي",
+    "pos": "DM",
+    "rating": 67
+   },
+   {
+    "number": 8,
+    "name": "نبيل بدير",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 14,
+    "name": "كريم ناجي",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 10,
+    "name": "خالد زكي",
+    "pos": "AM",
+    "rating": 61
+   },
+   {
+    "number": 11,
+    "name": "فادي الشاذلي",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "هيثم فؤاد",
+    "pos": "RM",
+    "rating": 60
+   },
+   {
+    "number": 17,
+    "name": "هشام عوض",
+    "pos": "LW",
+    "rating": 53
+   },
+   {
+    "number": 19,
+    "name": "لؤي ماضي",
+    "pos": "RW",
+    "rating": 56
+   },
+   {
+    "number": 9,
+    "name": "بلال الصاوي",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 20,
+    "name": "نبيل ماضي",
+    "pos": "ST",
+    "rating": 50
+   },
+   {
+    "number": 18,
+    "name": "جمال زكي",
+    "pos": "SS",
+    "rating": 59
+   }
+  ],
+  "eg_048": [
+   {
+    "number": 1,
+    "name": "وليد الجندي",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 22,
+    "name": "ماهر عطية",
+    "pos": "GK",
+    "rating": 60
+   },
+   {
+    "number": 4,
+    "name": "خالد الشاذلي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 5,
+    "name": "كريم عزمي",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 15,
+    "name": "رامي عزمي",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 3,
+    "name": "كريم ناجي",
+    "pos": "LB",
+    "rating": 66
+   },
+   {
+    "number": 2,
+    "name": "سامي سليمان",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "هيثم سعفان",
+    "pos": "DM",
+    "rating": 58
+   },
+   {
+    "number": 8,
+    "name": "نبيل فؤاد",
+    "pos": "CM",
+    "rating": 62
+   },
+   {
+    "number": 14,
+    "name": "طارق عبيد",
+    "pos": "CM",
+    "rating": 63
+   },
+   {
+    "number": 10,
+    "name": "مدحت فؤاد",
+    "pos": "AM",
+    "rating": 64
+   },
+   {
+    "number": 11,
+    "name": "رأفت قنديل",
+    "pos": "LM",
+    "rating": 62
+   },
+   {
+    "number": 7,
+    "name": "فادي الصاوي",
+    "pos": "RM",
+    "rating": 58
+   },
+   {
+    "number": 17,
+    "name": "حازم سعفان",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 19,
+    "name": "جمال حمزة",
+    "pos": "RW",
+    "rating": 56
+   },
+   {
+    "number": 9,
+    "name": "شادي خليل",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 20,
+    "name": "شادي الجندي",
+    "pos": "ST",
+    "rating": 59
+   },
+   {
+    "number": 18,
+    "name": "هشام شلبي",
+    "pos": "SS",
+    "rating": 60
+   }
+  ],
+  "eg_049": [
+   {
+    "number": 1,
+    "name": "هشام الجندي",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "زياد الدسوقي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "شادي بدير",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "هيثم عبيد",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 15,
+    "name": "إيهاب رشدي",
+    "pos": "CB",
+    "rating": 61
+   },
+   {
+    "number": 3,
+    "name": "سامي منصور",
+    "pos": "LB",
+    "rating": 57
+   },
+   {
+    "number": 2,
+    "name": "بلال رشدي",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "حازم رشدي",
+    "pos": "DM",
+    "rating": 59
+   },
+   {
+    "number": 8,
+    "name": "فادي شلبي",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "لؤي زكي",
+    "pos": "CM",
+    "rating": 64
+   },
+   {
+    "number": 10,
+    "name": "طارق عزمي",
+    "pos": "AM",
+    "rating": 69
+   },
+   {
+    "number": 11,
+    "name": "عادل الدسوقي",
+    "pos": "LM",
+    "rating": 57
+   },
+   {
+    "number": 7,
+    "name": "وليد الفيومي",
+    "pos": "RM",
+    "rating": 60
+   },
+   {
+    "number": 17,
+    "name": "رأفت سعفان",
+    "pos": "LW",
+    "rating": 53
+   },
+   {
+    "number": 19,
+    "name": "لؤي الجندي",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "ماهر رشدي",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 20,
+    "name": "أيمن الصاوي",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "شادي كامل",
+    "pos": "SS",
+    "rating": 56
+   }
+  ],
+  "eg_050": [
+   {
+    "number": 1,
+    "name": "طارق عوض",
+    "pos": "GK",
+    "rating": 58
+   },
+   {
+    "number": 22,
+    "name": "نبيل ماضي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "سامي منصور",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 5,
+    "name": "خالد سعفان",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 15,
+    "name": "تامر عطية",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "سامي عوض",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "كريم مرتضى",
+    "pos": "RB",
+    "rating": 59
+   },
+   {
+    "number": 6,
+    "name": "حازم منصور",
+    "pos": "DM",
+    "rating": 63
+   },
+   {
+    "number": 8,
+    "name": "مروان منصور",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "رامي نصار",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 10,
+    "name": "خالد حمزة",
+    "pos": "AM",
+    "rating": 68
+   },
+   {
+    "number": 11,
+    "name": "مدحت الفيومي",
+    "pos": "LM",
+    "rating": 58
+   },
+   {
+    "number": 7,
+    "name": "أيمن ناجي",
+    "pos": "RM",
+    "rating": 54
+   },
+   {
+    "number": 17,
+    "name": "كريم منصور",
+    "pos": "LW",
+    "rating": 53
+   },
+   {
+    "number": 19,
+    "name": "ماهر الشاذلي",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "شادي فؤاد",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "شادي شلبي",
+    "pos": "ST",
+    "rating": 52
+   },
+   {
+    "number": 18,
+    "name": "شادي ناجي",
+    "pos": "SS",
+    "rating": 59
+   }
+  ],
+  "eg_051": [
+   {
+    "number": 1,
+    "name": "طارق فؤاد",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 22,
+    "name": "زياد الصاوي",
+    "pos": "GK",
+    "rating": 62
+   },
+   {
+    "number": 4,
+    "name": "نبيل سعفان",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 5,
+    "name": "مدحت فؤاد",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "شادي بدير",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 3,
+    "name": "وليد عزمي",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "كريم عزمي",
+    "pos": "RB",
+    "rating": 71
+   },
+   {
+    "number": 6,
+    "name": "بلال عوض",
+    "pos": "DM",
+    "rating": 70
+   },
+   {
+    "number": 8,
+    "name": "حازم كامل",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "كريم درويش",
+    "pos": "CM",
+    "rating": 62
+   },
+   {
+    "number": 10,
+    "name": "صبري غنيم",
+    "pos": "AM",
+    "rating": 64
+   },
+   {
+    "number": 11,
+    "name": "سامي عطية",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "زياد رشدي",
+    "pos": "RM",
+    "rating": 61
+   },
+   {
+    "number": 17,
+    "name": "خالد بدير",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 19,
+    "name": "وليد كامل",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "عمر ناجي",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 20,
+    "name": "تامر عزمي",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 18,
+    "name": "طارق مرتضى",
+    "pos": "SS",
+    "rating": 63
+   }
+  ],
+  "eg_052": [
+   {
+    "number": 1,
+    "name": "زياد الفيومي",
+    "pos": "GK",
+    "rating": 57
+   },
+   {
+    "number": 22,
+    "name": "بلال زكي",
+    "pos": "GK",
+    "rating": 59
+   },
+   {
+    "number": 4,
+    "name": "عادل فؤاد",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 5,
+    "name": "مروان قنديل",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "لؤي سعفان",
+    "pos": "CB",
+    "rating": 59
+   },
+   {
+    "number": 3,
+    "name": "سيف بدير",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "حازم الفيومي",
+    "pos": "RB",
+    "rating": 63
+   },
+   {
+    "number": 6,
+    "name": "شادي الفيومي",
+    "pos": "DM",
+    "rating": 63
+   },
+   {
+    "number": 8,
+    "name": "جمال نصار",
+    "pos": "CM",
+    "rating": 64
+   },
+   {
+    "number": 14,
+    "name": "كريم الشاذلي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 10,
+    "name": "هيثم نصار",
+    "pos": "AM",
+    "rating": 68
+   },
+   {
+    "number": 11,
+    "name": "هشام سليمان",
+    "pos": "LM",
+    "rating": 56
+   },
+   {
+    "number": 7,
+    "name": "فادي الجندي",
+    "pos": "RM",
+    "rating": 54
+   },
+   {
+    "number": 17,
+    "name": "تامر الصاوي",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 19,
+    "name": "بلال بدير",
+    "pos": "RW",
+    "rating": 51
+   },
+   {
+    "number": 9,
+    "name": "بلال الصاوي",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 20,
+    "name": "نبيل فؤاد",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 18,
+    "name": "عادل بدير",
+    "pos": "SS",
+    "rating": 52
+   }
+  ],
+  "eg_053": [
+   {
+    "number": 1,
+    "name": "نبيل حمزة",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 22,
+    "name": "نبيل شلبي",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 4,
+    "name": "رأفت قنديل",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 5,
+    "name": "إيهاب بدير",
+    "pos": "CB",
+    "rating": 60
+   },
+   {
+    "number": 15,
+    "name": "فادي منصور",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 3,
+    "name": "فادي مبروك",
+    "pos": "LB",
+    "rating": 61
+   },
+   {
+    "number": 2,
+    "name": "عمر رشدي",
+    "pos": "RB",
+    "rating": 67
+   },
+   {
+    "number": 6,
+    "name": "أيمن الدسوقي",
+    "pos": "DM",
+    "rating": 65
+   },
+   {
+    "number": 8,
+    "name": "هشام غنيم",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 14,
+    "name": "تامر منصور",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 10,
+    "name": "سامي قنديل",
+    "pos": "AM",
+    "rating": 62
+   },
+   {
+    "number": 11,
+    "name": "ياسين حمزة",
+    "pos": "LM",
+    "rating": 56
+   },
+   {
+    "number": 7,
+    "name": "سامي منصور",
+    "pos": "RM",
+    "rating": 52
+   },
+   {
+    "number": 17,
+    "name": "تامر مرتضى",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 19,
+    "name": "تامر عطية",
+    "pos": "RW",
+    "rating": 59
+   },
+   {
+    "number": 9,
+    "name": "زياد منصور",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "وليد رشدي",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 18,
+    "name": "شادي عزمي",
+    "pos": "SS",
+    "rating": 59
+   }
+  ],
+  "eg_054": [
+   {
+    "number": 1,
+    "name": "خالد الشاذلي",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "ماهر مرتضى",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "بلال رشدي",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 5,
+    "name": "مروان عوض",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "بلال درويش",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 3,
+    "name": "كريم الشاذلي",
+    "pos": "LB",
+    "rating": 65
+   },
+   {
+    "number": 2,
+    "name": "إيهاب الجندي",
+    "pos": "RB",
+    "rating": 65
+   },
+   {
+    "number": 6,
+    "name": "بلال الشاذلي",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "وليد فؤاد",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "طارق عبيد",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 10,
+    "name": "فادي الجندي",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "رأفت نصار",
+    "pos": "LM",
+    "rating": 53
+   },
+   {
+    "number": 7,
+    "name": "فادي الفيومي",
+    "pos": "RM",
+    "rating": 55
+   },
+   {
+    "number": 17,
+    "name": "كريم ماضي",
+    "pos": "LW",
+    "rating": 54
+   },
+   {
+    "number": 19,
+    "name": "عادل الجندي",
+    "pos": "RW",
+    "rating": 56
+   },
+   {
+    "number": 9,
+    "name": "حازم الجندي",
+    "pos": "ST",
+    "rating": 55
+   },
+   {
+    "number": 20,
+    "name": "حازم كامل",
+    "pos": "ST",
+    "rating": 63
+   },
+   {
+    "number": 18,
+    "name": "أيمن الشاذلي",
+    "pos": "SS",
+    "rating": 56
+   }
+  ],
+  "af_001": [
+   {
+    "number": 1,
+    "name": "سيف مرتضى",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 22,
+    "name": "تامر نصار",
+    "pos": "GK",
+    "rating": 74
+   },
+   {
+    "number": 4,
+    "name": "كريم خليل",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 5,
+    "name": "سيف عبيد",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 15,
+    "name": "بلال نصار",
+    "pos": "CB",
+    "rating": 65
+   },
+   {
+    "number": 3,
+    "name": "حازم الصاوي",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "ماهر ناجي",
+    "pos": "RB",
+    "rating": 64
+   },
+   {
+    "number": 6,
+    "name": "ماهر الدسوقي",
+    "pos": "DM",
+    "rating": 71
+   },
+   {
+    "number": 8,
+    "name": "هشام ناجي",
+    "pos": "CM",
+    "rating": 66
+   },
+   {
+    "number": 14,
+    "name": "هشام عزمي",
+    "pos": "CM",
+    "rating": 75
+   },
+   {
+    "number": 10,
+    "name": "سامي مبروك",
+    "pos": "AM",
+    "rating": 74
+   },
+   {
+    "number": 11,
+    "name": "رأفت سعفان",
+    "pos": "LM",
+    "rating": 58
+   },
+   {
+    "number": 7,
+    "name": "نبيل درويش",
+    "pos": "RM",
+    "rating": 66
+   },
+   {
+    "number": 17,
+    "name": "ياسين زكي",
+    "pos": "LW",
+    "rating": 61
+   },
+   {
+    "number": 19,
+    "name": "رأفت الفيومي",
+    "pos": "RW",
+    "rating": 58
+   },
+   {
+    "number": 9,
+    "name": "طارق مبروك",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 20,
+    "name": "لؤي حمزة",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 18,
+    "name": "خالد كامل",
+    "pos": "SS",
+    "rating": 60
+   }
+  ],
+  "af_002": [
+   {
+    "number": 1,
+    "name": "تامر ناجي",
+    "pos": "GK",
+    "rating": 66
+   },
+   {
+    "number": 22,
+    "name": "زياد عزمي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "سيف درويش",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "أيمن مرتضى",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "بلال نصار",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 3,
+    "name": "مروان الفيومي",
+    "pos": "LB",
+    "rating": 63
+   },
+   {
+    "number": 2,
+    "name": "فادي حمزة",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "عادل نصار",
+    "pos": "DM",
+    "rating": 71
+   },
+   {
+    "number": 8,
+    "name": "هيثم بدير",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 14,
+    "name": "سيف عبيد",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 10,
+    "name": "إيهاب عطية",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "خالد سليمان",
+    "pos": "LM",
+    "rating": 66
+   },
+   {
+    "number": 7,
+    "name": "فادي درويش",
+    "pos": "RM",
+    "rating": 58
+   },
+   {
+    "number": 17,
+    "name": "هشام خليل",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "إيهاب قنديل",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "هيثم زكي",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 20,
+    "name": "عمر قنديل",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 18,
+    "name": "عادل رشدي",
+    "pos": "SS",
+    "rating": 66
+   }
+  ],
+  "af_003": [
+   {
+    "number": 1,
+    "name": "مروان فؤاد",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "مدحت كامل",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 4,
+    "name": "زياد منصور",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "ماهر عبيد",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 15,
+    "name": "لؤي الجندي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 3,
+    "name": "طارق عبيد",
+    "pos": "LB",
+    "rating": 68
+   },
+   {
+    "number": 2,
+    "name": "أيمن ماضي",
+    "pos": "RB",
+    "rating": 74
+   },
+   {
+    "number": 6,
+    "name": "حازم الفيومي",
+    "pos": "DM",
+    "rating": 69
+   },
+   {
+    "number": 8,
+    "name": "عمر الدسوقي",
+    "pos": "CM",
+    "rating": 78
+   },
+   {
+    "number": 14,
+    "name": "جمال عزمي",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 10,
+    "name": "جمال الجندي",
+    "pos": "AM",
+    "rating": 78
+   },
+   {
+    "number": 11,
+    "name": "مدحت رشدي",
+    "pos": "LM",
+    "rating": 63
+   },
+   {
+    "number": 7,
+    "name": "صبري حمزة",
+    "pos": "RM",
+    "rating": 63
+   },
+   {
+    "number": 17,
+    "name": "فادي الصاوي",
+    "pos": "LW",
+    "rating": 68
+   },
+   {
+    "number": 19,
+    "name": "طارق ماضي",
+    "pos": "RW",
+    "rating": 63
+   },
+   {
+    "number": 9,
+    "name": "مروان حمزة",
+    "pos": "ST",
+    "rating": 69
+   },
+   {
+    "number": 20,
+    "name": "تامر شلبي",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 18,
+    "name": "طارق قنديل",
+    "pos": "SS",
+    "rating": 62
+   }
+  ],
+  "af_004": [
+   {
+    "number": 1,
+    "name": "نبيل نصار",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "سيف فؤاد",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "هيثم عطية",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "مروان رشدي",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 15,
+    "name": "وليد الدسوقي",
+    "pos": "CB",
+    "rating": 66
+   },
+   {
+    "number": 3,
+    "name": "هيثم شلبي",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "زياد شلبي",
+    "pos": "RB",
+    "rating": 72
+   },
+   {
+    "number": 6,
+    "name": "عادل نصار",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "سامي فؤاد",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "نبيل الفيومي",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "فادي شلبي",
+    "pos": "AM",
+    "rating": 69
+   },
+   {
+    "number": 11,
+    "name": "نبيل فؤاد",
+    "pos": "LM",
+    "rating": 56
+   },
+   {
+    "number": 7,
+    "name": "شادي غنيم",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "نبيل الشاذلي",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 19,
+    "name": "صبري الصاوي",
+    "pos": "RW",
+    "rating": 60
+   },
+   {
+    "number": 9,
+    "name": "هشام شلبي",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 20,
+    "name": "رامي سعفان",
+    "pos": "ST",
+    "rating": 59
+   },
+   {
+    "number": 18,
+    "name": "رامي غنيم",
+    "pos": "SS",
+    "rating": 57
+   }
+  ],
+  "af_005": [
+   {
+    "number": 1,
+    "name": "هيثم مبروك",
+    "pos": "GK",
+    "rating": 78
+   },
+   {
+    "number": 22,
+    "name": "ماهر سعفان",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "لؤي خليل",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 5,
+    "name": "زياد رشدي",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 15,
+    "name": "نبيل ماضي",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 3,
+    "name": "زياد مبروك",
+    "pos": "LB",
+    "rating": 69
+   },
+   {
+    "number": 2,
+    "name": "هيثم عزمي",
+    "pos": "RB",
+    "rating": 78
+   },
+   {
+    "number": 6,
+    "name": "مدحت خليل",
+    "pos": "DM",
+    "rating": 77
+   },
+   {
+    "number": 8,
+    "name": "إيهاب الفيومي",
+    "pos": "CM",
+    "rating": 83
+   },
+   {
+    "number": 14,
+    "name": "سيف درويش",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "بلال كامل",
+    "pos": "AM",
+    "rating": 79
+   },
+   {
+    "number": 11,
+    "name": "وليد ماضي",
+    "pos": "LM",
+    "rating": 71
+   },
+   {
+    "number": 7,
+    "name": "هشام الفيومي",
+    "pos": "RM",
+    "rating": 67
+   },
+   {
+    "number": 17,
+    "name": "نبيل مرتضى",
+    "pos": "LW",
+    "rating": 67
+   },
+   {
+    "number": 19,
+    "name": "هيثم عوض",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "مدحت ماضي",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 20,
+    "name": "طارق غنيم",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "طارق بدير",
+    "pos": "SS",
+    "rating": 72
+   }
+  ],
+  "af_006": [
+   {
+    "number": 1,
+    "name": "رامي نصار",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 22,
+    "name": "سيف الصاوي",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 4,
+    "name": "عمر الدسوقي",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 5,
+    "name": "سيف قنديل",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 15,
+    "name": "وليد عزمي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "رأفت نصار",
+    "pos": "LB",
+    "rating": 74
+   },
+   {
+    "number": 2,
+    "name": "صبري فؤاد",
+    "pos": "RB",
+    "rating": 66
+   },
+   {
+    "number": 6,
+    "name": "لؤي مرتضى",
+    "pos": "DM",
+    "rating": 72
+   },
+   {
+    "number": 8,
+    "name": "هشام شلبي",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 14,
+    "name": "رأفت شلبي",
+    "pos": "CM",
+    "rating": 79
+   },
+   {
+    "number": 10,
+    "name": "إيهاب قنديل",
+    "pos": "AM",
+    "rating": 73
+   },
+   {
+    "number": 11,
+    "name": "صبري بدير",
+    "pos": "LM",
+    "rating": 68
+   },
+   {
+    "number": 7,
+    "name": "أيمن رشدي",
+    "pos": "RM",
+    "rating": 62
+   },
+   {
+    "number": 17,
+    "name": "ياسين عطية",
+    "pos": "LW",
+    "rating": 69
+   },
+   {
+    "number": 19,
+    "name": "بلال مبروك",
+    "pos": "RW",
+    "rating": 69
+   },
+   {
+    "number": 9,
+    "name": "فادي عطية",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 20,
+    "name": "تامر قنديل",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "هشام غنيم",
+    "pos": "SS",
+    "rating": 68
+   }
+  ],
+  "af_007": [
+   {
+    "number": 1,
+    "name": "ماهر فؤاد",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "عادل سعفان",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "كريم خليل",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 5,
+    "name": "خالد سليمان",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 15,
+    "name": "خالد مرتضى",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 3,
+    "name": "أيمن قنديل",
+    "pos": "LB",
+    "rating": 75
+   },
+   {
+    "number": 2,
+    "name": "كريم عوض",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "سامي كامل",
+    "pos": "DM",
+    "rating": 76
+   },
+   {
+    "number": 8,
+    "name": "ياسين سليمان",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "خالد غنيم",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "رامي فؤاد",
+    "pos": "AM",
+    "rating": 76
+   },
+   {
+    "number": 11,
+    "name": "لؤي الدسوقي",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "بلال غنيم",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "مدحت غنيم",
+    "pos": "LW",
+    "rating": 69
+   },
+   {
+    "number": 19,
+    "name": "سامي سعفان",
+    "pos": "RW",
+    "rating": 70
+   },
+   {
+    "number": 9,
+    "name": "لؤي فؤاد",
+    "pos": "ST",
+    "rating": 69
+   },
+   {
+    "number": 20,
+    "name": "حازم الجندي",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "صبري غنيم",
+    "pos": "SS",
+    "rating": 61
+   }
+  ],
+  "af_008": [
+   {
+    "number": 1,
+    "name": "سامي الصاوي",
+    "pos": "GK",
+    "rating": 81
+   },
+   {
+    "number": 22,
+    "name": "خالد سليمان",
+    "pos": "GK",
+    "rating": 81
+   },
+   {
+    "number": 4,
+    "name": "بلال قنديل",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "هيثم مرتضى",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 15,
+    "name": "ماهر حمزة",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 3,
+    "name": "نبيل سليمان",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "هشام زكي",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "رأفت زكي",
+    "pos": "DM",
+    "rating": 73
+   },
+   {
+    "number": 8,
+    "name": "هشام عطية",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "وليد الفيومي",
+    "pos": "CM",
+    "rating": 79
+   },
+   {
+    "number": 10,
+    "name": "تامر غنيم",
+    "pos": "AM",
+    "rating": 77
+   },
+   {
+    "number": 11,
+    "name": "سامي عطية",
+    "pos": "LM",
+    "rating": 70
+   },
+   {
+    "number": 7,
+    "name": "بلال سليمان",
+    "pos": "RM",
+    "rating": 67
+   },
+   {
+    "number": 17,
+    "name": "خالد ماضي",
+    "pos": "LW",
+    "rating": 70
+   },
+   {
+    "number": 19,
+    "name": "جمال كامل",
+    "pos": "RW",
+    "rating": 73
+   },
+   {
+    "number": 9,
+    "name": "وليد بدير",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 20,
+    "name": "أيمن قنديل",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 18,
+    "name": "حازم الشاذلي",
+    "pos": "SS",
+    "rating": 73
+   }
+  ],
+  "af_009": [
+   {
+    "number": 1,
+    "name": "مروان قنديل",
+    "pos": "GK",
+    "rating": 68
+   },
+   {
+    "number": 22,
+    "name": "وليد رشدي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "شادي ناجي",
+    "pos": "CB",
+    "rating": 65
+   },
+   {
+    "number": 5,
+    "name": "فادي غنيم",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 15,
+    "name": "خالد عوض",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 3,
+    "name": "سيف شلبي",
+    "pos": "LB",
+    "rating": 64
+   },
+   {
+    "number": 2,
+    "name": "نبيل ماضي",
+    "pos": "RB",
+    "rating": 74
+   },
+   {
+    "number": 6,
+    "name": "رامي ناجي",
+    "pos": "DM",
+    "rating": 74
+   },
+   {
+    "number": 8,
+    "name": "حازم عطية",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "سيف بدير",
+    "pos": "CM",
+    "rating": 78
+   },
+   {
+    "number": 10,
+    "name": "طارق منصور",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "تامر زكي",
+    "pos": "LM",
+    "rating": 63
+   },
+   {
+    "number": 7,
+    "name": "فادي مرتضى",
+    "pos": "RM",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "تامر مرتضى",
+    "pos": "LW",
+    "rating": 62
+   },
+   {
+    "number": 19,
+    "name": "هيثم غنيم",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "إيهاب الفيومي",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "هشام ناجي",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 18,
+    "name": "طارق رشدي",
+    "pos": "SS",
+    "rating": 61
+   }
+  ],
+  "af_010": [
+   {
+    "number": 1,
+    "name": "تامر الجندي",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 22,
+    "name": "طارق فؤاد",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "كريم ناجي",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "هيثم نصار",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 15,
+    "name": "كريم خليل",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 3,
+    "name": "أيمن عبيد",
+    "pos": "LB",
+    "rating": 73
+   },
+   {
+    "number": 2,
+    "name": "فادي عزمي",
+    "pos": "RB",
+    "rating": 77
+   },
+   {
+    "number": 6,
+    "name": "مروان بدير",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "لؤي الشاذلي",
+    "pos": "CM",
+    "rating": 79
+   },
+   {
+    "number": 14,
+    "name": "زياد نصار",
+    "pos": "CM",
+    "rating": 83
+   },
+   {
+    "number": 10,
+    "name": "ياسين زكي",
+    "pos": "AM",
+    "rating": 81
+   },
+   {
+    "number": 11,
+    "name": "عادل الفيومي",
+    "pos": "LM",
+    "rating": 66
+   },
+   {
+    "number": 7,
+    "name": "بلال مبروك",
+    "pos": "RM",
+    "rating": 70
+   },
+   {
+    "number": 17,
+    "name": "جمال ناجي",
+    "pos": "LW",
+    "rating": 64
+   },
+   {
+    "number": 19,
+    "name": "خالد الجندي",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "صبري عطية",
+    "pos": "ST",
+    "rating": 74
+   },
+   {
+    "number": 20,
+    "name": "بلال زكي",
+    "pos": "ST",
+    "rating": 70
+   },
+   {
+    "number": 18,
+    "name": "عمر سليمان",
+    "pos": "SS",
+    "rating": 75
+   }
+  ],
+  "af_011": [
+   {
+    "number": 1,
+    "name": "عادل زكي",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 22,
+    "name": "وليد عبيد",
+    "pos": "GK",
+    "rating": 72
+   },
+   {
+    "number": 4,
+    "name": "ياسين مرتضى",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 5,
+    "name": "عمر الشاذلي",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 15,
+    "name": "رامي منصور",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 3,
+    "name": "ماهر كامل",
+    "pos": "LB",
+    "rating": 76
+   },
+   {
+    "number": 2,
+    "name": "هيثم رشدي",
+    "pos": "RB",
+    "rating": 74
+   },
+   {
+    "number": 6,
+    "name": "أيمن درويش",
+    "pos": "DM",
+    "rating": 68
+   },
+   {
+    "number": 8,
+    "name": "كريم مبروك",
+    "pos": "CM",
+    "rating": 82
+   },
+   {
+    "number": 14,
+    "name": "سيف ماضي",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 10,
+    "name": "خالد قنديل",
+    "pos": "AM",
+    "rating": 81
+   },
+   {
+    "number": 11,
+    "name": "تامر الدسوقي",
+    "pos": "LM",
+    "rating": 65
+   },
+   {
+    "number": 7,
+    "name": "ماهر سعفان",
+    "pos": "RM",
+    "rating": 67
+   },
+   {
+    "number": 17,
+    "name": "إيهاب فؤاد",
+    "pos": "LW",
+    "rating": 68
+   },
+   {
+    "number": 19,
+    "name": "لؤي فؤاد",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "طارق مبروك",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "فادي سليمان",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 18,
+    "name": "جمال حمزة",
+    "pos": "SS",
+    "rating": 69
+   }
+  ],
+  "af_012": [
+   {
+    "number": 1,
+    "name": "نبيل بدير",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 22,
+    "name": "حازم درويش",
+    "pos": "GK",
+    "rating": 74
+   },
+   {
+    "number": 4,
+    "name": "شادي عزمي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 5,
+    "name": "ياسين خليل",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 15,
+    "name": "شادي خليل",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 3,
+    "name": "زياد عوض",
+    "pos": "LB",
+    "rating": 72
+   },
+   {
+    "number": 2,
+    "name": "ماهر فؤاد",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "ماهر مبروك",
+    "pos": "DM",
+    "rating": 76
+   },
+   {
+    "number": 8,
+    "name": "مدحت عزمي",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 14,
+    "name": "سيف درويش",
+    "pos": "CM",
+    "rating": 69
+   },
+   {
+    "number": 10,
+    "name": "سامي سليمان",
+    "pos": "AM",
+    "rating": 70
+   },
+   {
+    "number": 11,
+    "name": "جمال زكي",
+    "pos": "LM",
+    "rating": 70
+   },
+   {
+    "number": 7,
+    "name": "عمر غنيم",
+    "pos": "RM",
+    "rating": 65
+   },
+   {
+    "number": 17,
+    "name": "إيهاب عزمي",
+    "pos": "LW",
+    "rating": 69
+   },
+   {
+    "number": 19,
+    "name": "هيثم مرتضى",
+    "pos": "RW",
+    "rating": 67
+   },
+   {
+    "number": 9,
+    "name": "خالد مبروك",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 20,
+    "name": "فادي سليمان",
+    "pos": "ST",
+    "rating": 60
+   },
+   {
+    "number": 18,
+    "name": "شادي عوض",
+    "pos": "SS",
+    "rating": 64
+   }
+  ],
+  "af_013": [
+   {
+    "number": 1,
+    "name": "كريم شلبي",
+    "pos": "GK",
+    "rating": 62
+   },
+   {
+    "number": 22,
+    "name": "رأفت ماضي",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 4,
+    "name": "مدحت عطية",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 5,
+    "name": "زياد سعفان",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 15,
+    "name": "شادي نصار",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 3,
+    "name": "صبري مبروك",
+    "pos": "LB",
+    "rating": 67
+   },
+   {
+    "number": 2,
+    "name": "وليد رشدي",
+    "pos": "RB",
+    "rating": 66
+   },
+   {
+    "number": 6,
+    "name": "سيف الفيومي",
+    "pos": "DM",
+    "rating": 71
+   },
+   {
+    "number": 8,
+    "name": "لؤي الدسوقي",
+    "pos": "CM",
+    "rating": 67
+   },
+   {
+    "number": 14,
+    "name": "جمال مبروك",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "زياد كامل",
+    "pos": "AM",
+    "rating": 76
+   },
+   {
+    "number": 11,
+    "name": "رامي قنديل",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "بلال فؤاد",
+    "pos": "RM",
+    "rating": 59
+   },
+   {
+    "number": 17,
+    "name": "خالد ماضي",
+    "pos": "LW",
+    "rating": 56
+   },
+   {
+    "number": 19,
+    "name": "هيثم حمزة",
+    "pos": "RW",
+    "rating": 59
+   },
+   {
+    "number": 9,
+    "name": "سامي سعفان",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 20,
+    "name": "سامي ماضي",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 18,
+    "name": "بلال منصور",
+    "pos": "SS",
+    "rating": 66
+   }
+  ],
+  "af_014": [
+   {
+    "number": 1,
+    "name": "كريم عزمي",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "أيمن درويش",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "تامر سعفان",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 5,
+    "name": "طارق الشاذلي",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 15,
+    "name": "رامي بدير",
+    "pos": "CB",
+    "rating": 79
+   },
+   {
+    "number": 3,
+    "name": "وليد منصور",
+    "pos": "LB",
+    "rating": 73
+   },
+   {
+    "number": 2,
+    "name": "مدحت كامل",
+    "pos": "RB",
+    "rating": 80
+   },
+   {
+    "number": 6,
+    "name": "مدحت درويش",
+    "pos": "DM",
+    "rating": 81
+   },
+   {
+    "number": 8,
+    "name": "لؤي مرتضى",
+    "pos": "CM",
+    "rating": 85
+   },
+   {
+    "number": 14,
+    "name": "هيثم الشاذلي",
+    "pos": "CM",
+    "rating": 78
+   },
+   {
+    "number": 10,
+    "name": "هشام الدسوقي",
+    "pos": "AM",
+    "rating": 76
+   },
+   {
+    "number": 11,
+    "name": "طارق حمزة",
+    "pos": "LM",
+    "rating": 65
+   },
+   {
+    "number": 7,
+    "name": "عادل الدسوقي",
+    "pos": "RM",
+    "rating": 73
+   },
+   {
+    "number": 17,
+    "name": "كريم شلبي",
+    "pos": "LW",
+    "rating": 75
+   },
+   {
+    "number": 19,
+    "name": "سامي الجندي",
+    "pos": "RW",
+    "rating": 68
+   },
+   {
+    "number": 9,
+    "name": "سامي الدسوقي",
+    "pos": "ST",
+    "rating": 72
+   },
+   {
+    "number": 20,
+    "name": "وليد نصار",
+    "pos": "ST",
+    "rating": 75
+   },
+   {
+    "number": 18,
+    "name": "وليد بدير",
+    "pos": "SS",
+    "rating": 75
+   }
+  ],
+  "af_015": [
+   {
+    "number": 1,
+    "name": "خالد زكي",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 22,
+    "name": "شادي بدير",
+    "pos": "GK",
+    "rating": 72
+   },
+   {
+    "number": 4,
+    "name": "نبيل حمزة",
+    "pos": "CB",
+    "rating": 64
+   },
+   {
+    "number": 5,
+    "name": "إيهاب كامل",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 15,
+    "name": "ياسين الدسوقي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "أيمن قنديل",
+    "pos": "LB",
+    "rating": 70
+   },
+   {
+    "number": 2,
+    "name": "رأفت غنيم",
+    "pos": "RB",
+    "rating": 72
+   },
+   {
+    "number": 6,
+    "name": "شادي غنيم",
+    "pos": "DM",
+    "rating": 72
+   },
+   {
+    "number": 8,
+    "name": "نبيل عطية",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "هيثم عطية",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 10,
+    "name": "جمال ماضي",
+    "pos": "AM",
+    "rating": 75
+   },
+   {
+    "number": 11,
+    "name": "ماهر ناجي",
+    "pos": "LM",
+    "rating": 66
+   },
+   {
+    "number": 7,
+    "name": "شادي زكي",
+    "pos": "RM",
+    "rating": 60
+   },
+   {
+    "number": 17,
+    "name": "سيف الجندي",
+    "pos": "LW",
+    "rating": 64
+   },
+   {
+    "number": 19,
+    "name": "سيف منصور",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "عادل سعفان",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 20,
+    "name": "ياسين كامل",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 18,
+    "name": "لؤي عوض",
+    "pos": "SS",
+    "rating": 68
+   }
+  ],
+  "af_016": [
+   {
+    "number": 1,
+    "name": "مروان عزمي",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "صبري ناجي",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 4,
+    "name": "خالد مرتضى",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 5,
+    "name": "زياد الشاذلي",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 15,
+    "name": "شادي منصور",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 3,
+    "name": "وليد ماضي",
+    "pos": "LB",
+    "rating": 77
+   },
+   {
+    "number": 2,
+    "name": "رامي درويش",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "مروان خليل",
+    "pos": "DM",
+    "rating": 69
+   },
+   {
+    "number": 8,
+    "name": "أيمن عزمي",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "سامي الدسوقي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 10,
+    "name": "سامي كامل",
+    "pos": "AM",
+    "rating": 78
+   },
+   {
+    "number": 11,
+    "name": "زياد الفيومي",
+    "pos": "LM",
+    "rating": 69
+   },
+   {
+    "number": 7,
+    "name": "كريم منصور",
+    "pos": "RM",
+    "rating": 68
+   },
+   {
+    "number": 17,
+    "name": "ماهر الجندي",
+    "pos": "LW",
+    "rating": 72
+   },
+   {
+    "number": 19,
+    "name": "صبري ماضي",
+    "pos": "RW",
+    "rating": 72
+   },
+   {
+    "number": 9,
+    "name": "وليد مرتضى",
+    "pos": "ST",
+    "rating": 72
+   },
+   {
+    "number": 20,
+    "name": "وليد عبيد",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "رأفت سعفان",
+    "pos": "SS",
+    "rating": 69
+   }
+  ],
+  "af_017": [
+   {
+    "number": 1,
+    "name": "لؤي الدسوقي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "زياد كامل",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 4,
+    "name": "بلال عطية",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 5,
+    "name": "ماهر درويش",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "حازم قنديل",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 3,
+    "name": "جمال ماضي",
+    "pos": "LB",
+    "rating": 76
+   },
+   {
+    "number": 2,
+    "name": "خالد عزمي",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "هشام ماضي",
+    "pos": "DM",
+    "rating": 68
+   },
+   {
+    "number": 8,
+    "name": "أيمن سليمان",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "صبري ناجي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 10,
+    "name": "نبيل مبروك",
+    "pos": "AM",
+    "rating": 76
+   },
+   {
+    "number": 11,
+    "name": "زياد الصاوي",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "حازم غنيم",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "عادل بدير",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "مدحت مرتضى",
+    "pos": "RW",
+    "rating": 72
+   },
+   {
+    "number": 9,
+    "name": "أيمن عزمي",
+    "pos": "ST",
+    "rating": 71
+   },
+   {
+    "number": 20,
+    "name": "وليد ناجي",
+    "pos": "ST",
+    "rating": 71
+   },
+   {
+    "number": 18,
+    "name": "زياد الجندي",
+    "pos": "SS",
+    "rating": 67
+   }
+  ],
+  "af_018": [
+   {
+    "number": 1,
+    "name": "لؤي عوض",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "فادي مبروك",
+    "pos": "GK",
+    "rating": 78
+   },
+   {
+    "number": 4,
+    "name": "سيف ناجي",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 5,
+    "name": "طارق ناجي",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "رامي ناجي",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 3,
+    "name": "عمر غنيم",
+    "pos": "LB",
+    "rating": 74
+   },
+   {
+    "number": 2,
+    "name": "رامي الجندي",
+    "pos": "RB",
+    "rating": 73
+   },
+   {
+    "number": 6,
+    "name": "وليد سليمان",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "جمال عوض",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "فادي الفيومي",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "لؤي منصور",
+    "pos": "AM",
+    "rating": 79
+   },
+   {
+    "number": 11,
+    "name": "عمر ناجي",
+    "pos": "LM",
+    "rating": 73
+   },
+   {
+    "number": 7,
+    "name": "رامي مرتضى",
+    "pos": "RM",
+    "rating": 66
+   },
+   {
+    "number": 17,
+    "name": "مروان بدير",
+    "pos": "LW",
+    "rating": 71
+   },
+   {
+    "number": 19,
+    "name": "طارق عبيد",
+    "pos": "RW",
+    "rating": 65
+   },
+   {
+    "number": 9,
+    "name": "صبري رشدي",
+    "pos": "ST",
+    "rating": 66
+   },
+   {
+    "number": 20,
+    "name": "ياسين عطية",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 18,
+    "name": "سيف سعفان",
+    "pos": "SS",
+    "rating": 65
+   }
+  ],
+  "af_019": [
+   {
+    "number": 1,
+    "name": "عمر عزمي",
+    "pos": "GK",
+    "rating": 63
+   },
+   {
+    "number": 22,
+    "name": "جمال ماضي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "عادل حمزة",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "زياد كامل",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 15,
+    "name": "لؤي ناجي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "زياد مرتضى",
+    "pos": "LB",
+    "rating": 67
+   },
+   {
+    "number": 2,
+    "name": "سيف رشدي",
+    "pos": "RB",
+    "rating": 63
+   },
+   {
+    "number": 6,
+    "name": "شادي ناجي",
+    "pos": "DM",
+    "rating": 65
+   },
+   {
+    "number": 8,
+    "name": "طارق مبروك",
+    "pos": "CM",
+    "rating": 70
+   },
+   {
+    "number": 14,
+    "name": "إيهاب نصار",
+    "pos": "CM",
+    "rating": 67
+   },
+   {
+    "number": 10,
+    "name": "فادي عطية",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "تامر سعفان",
+    "pos": "LM",
+    "rating": 59
+   },
+   {
+    "number": 7,
+    "name": "طارق الصاوي",
+    "pos": "RM",
+    "rating": 57
+   },
+   {
+    "number": 17,
+    "name": "ماهر رشدي",
+    "pos": "LW",
+    "rating": 63
+   },
+   {
+    "number": 19,
+    "name": "هيثم سليمان",
+    "pos": "RW",
+    "rating": 62
+   },
+   {
+    "number": 9,
+    "name": "سيف الدسوقي",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 20,
+    "name": "نبيل بدير",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 18,
+    "name": "عادل خليل",
+    "pos": "SS",
+    "rating": 60
+   }
+  ],
+  "af_020": [
+   {
+    "number": 1,
+    "name": "ياسين الجندي",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "مدحت ناجي",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "هشام درويش",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "ماهر نصار",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 15,
+    "name": "سامي الصاوي",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 3,
+    "name": "ماهر الشاذلي",
+    "pos": "LB",
+    "rating": 72
+   },
+   {
+    "number": 2,
+    "name": "طارق ناجي",
+    "pos": "RB",
+    "rating": 67
+   },
+   {
+    "number": 6,
+    "name": "بلال الدسوقي",
+    "pos": "DM",
+    "rating": 65
+   },
+   {
+    "number": 8,
+    "name": "رأفت الدسوقي",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 14,
+    "name": "صبري الفيومي",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 10,
+    "name": "هيثم شلبي",
+    "pos": "AM",
+    "rating": 74
+   },
+   {
+    "number": 11,
+    "name": "ماهر منصور",
+    "pos": "LM",
+    "rating": 66
+   },
+   {
+    "number": 7,
+    "name": "جمال ناجي",
+    "pos": "RM",
+    "rating": 56
+   },
+   {
+    "number": 17,
+    "name": "سيف غنيم",
+    "pos": "LW",
+    "rating": 57
+   },
+   {
+    "number": 19,
+    "name": "صبري ناجي",
+    "pos": "RW",
+    "rating": 57
+   },
+   {
+    "number": 9,
+    "name": "رأفت سعفان",
+    "pos": "ST",
+    "rating": 61
+   },
+   {
+    "number": 20,
+    "name": "رأفت نصار",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "صبري خليل",
+    "pos": "SS",
+    "rating": 57
+   }
+  ],
+  "af_021": [
+   {
+    "number": 1,
+    "name": "سيف غنيم",
+    "pos": "GK",
+    "rating": 73
+   },
+   {
+    "number": 22,
+    "name": "طارق الشاذلي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "سيف مبروك",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 5,
+    "name": "سامي ماضي",
+    "pos": "CB",
+    "rating": 76
+   },
+   {
+    "number": 15,
+    "name": "زياد رشدي",
+    "pos": "CB",
+    "rating": 79
+   },
+   {
+    "number": 3,
+    "name": "إيهاب مرتضى",
+    "pos": "LB",
+    "rating": 69
+   },
+   {
+    "number": 2,
+    "name": "هشام نصار",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "هشام درويش",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "شادي الدسوقي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 14,
+    "name": "ماهر الدسوقي",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 10,
+    "name": "طارق حمزة",
+    "pos": "AM",
+    "rating": 75
+   },
+   {
+    "number": 11,
+    "name": "ماهر الفيومي",
+    "pos": "LM",
+    "rating": 70
+   },
+   {
+    "number": 7,
+    "name": "ماهر ماضي",
+    "pos": "RM",
+    "rating": 62
+   },
+   {
+    "number": 17,
+    "name": "أيمن زكي",
+    "pos": "LW",
+    "rating": 64
+   },
+   {
+    "number": 19,
+    "name": "هيثم درويش",
+    "pos": "RW",
+    "rating": 69
+   },
+   {
+    "number": 9,
+    "name": "حازم عوض",
+    "pos": "ST",
+    "rating": 68
+   },
+   {
+    "number": 20,
+    "name": "ياسين درويش",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 18,
+    "name": "لؤي شلبي",
+    "pos": "SS",
+    "rating": 65
+   }
+  ],
+  "af_022": [
+   {
+    "number": 1,
+    "name": "عادل الشاذلي",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "سامي الجندي",
+    "pos": "GK",
+    "rating": 79
+   },
+   {
+    "number": 4,
+    "name": "عمر شلبي",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 5,
+    "name": "بلال شلبي",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 15,
+    "name": "نبيل ماضي",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 3,
+    "name": "إيهاب بدير",
+    "pos": "LB",
+    "rating": 68
+   },
+   {
+    "number": 2,
+    "name": "ياسين زكي",
+    "pos": "RB",
+    "rating": 79
+   },
+   {
+    "number": 6,
+    "name": "سامي سليمان",
+    "pos": "DM",
+    "rating": 71
+   },
+   {
+    "number": 8,
+    "name": "عمر عوض",
+    "pos": "CM",
+    "rating": 76
+   },
+   {
+    "number": 14,
+    "name": "طارق الدسوقي",
+    "pos": "CM",
+    "rating": 78
+   },
+   {
+    "number": 10,
+    "name": "عمر الدسوقي",
+    "pos": "AM",
+    "rating": 73
+   },
+   {
+    "number": 11,
+    "name": "هشام الشاذلي",
+    "pos": "LM",
+    "rating": 62
+   },
+   {
+    "number": 7,
+    "name": "كريم عزمي",
+    "pos": "RM",
+    "rating": 72
+   },
+   {
+    "number": 17,
+    "name": "أيمن الصاوي",
+    "pos": "LW",
+    "rating": 66
+   },
+   {
+    "number": 19,
+    "name": "صبري الجندي",
+    "pos": "RW",
+    "rating": 72
+   },
+   {
+    "number": 9,
+    "name": "ماهر مرتضى",
+    "pos": "ST",
+    "rating": 64
+   },
+   {
+    "number": 20,
+    "name": "كريم سعفان",
+    "pos": "ST",
+    "rating": 73
+   },
+   {
+    "number": 18,
+    "name": "كريم زكي",
+    "pos": "SS",
+    "rating": 71
+   }
+  ],
+  "af_023": [
+   {
+    "number": 1,
+    "name": "سامي الصاوي",
+    "pos": "GK",
+    "rating": 75
+   },
+   {
+    "number": 22,
+    "name": "هيثم نصار",
+    "pos": "GK",
+    "rating": 77
+   },
+   {
+    "number": 4,
+    "name": "عمر فؤاد",
+    "pos": "CB",
+    "rating": 77
+   },
+   {
+    "number": 5,
+    "name": "هشام درويش",
+    "pos": "CB",
+    "rating": 78
+   },
+   {
+    "number": 15,
+    "name": "زياد عبيد",
+    "pos": "CB",
+    "rating": 75
+   },
+   {
+    "number": 3,
+    "name": "مدحت مبروك",
+    "pos": "LB",
+    "rating": 79
+   },
+   {
+    "number": 2,
+    "name": "ياسين سعفان",
+    "pos": "RB",
+    "rating": 72
+   },
+   {
+    "number": 6,
+    "name": "زياد مبروك",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "نبيل عطية",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 14,
+    "name": "فادي ماضي",
+    "pos": "CM",
+    "rating": 74
+   },
+   {
+    "number": 10,
+    "name": "إيهاب الفيومي",
+    "pos": "AM",
+    "rating": 80
+   },
+   {
+    "number": 11,
+    "name": "نبيل الجندي",
+    "pos": "LM",
+    "rating": 72
+   },
+   {
+    "number": 7,
+    "name": "عمر سليمان",
+    "pos": "RM",
+    "rating": 72
+   },
+   {
+    "number": 17,
+    "name": "أيمن رشدي",
+    "pos": "LW",
+    "rating": 64
+   },
+   {
+    "number": 19,
+    "name": "بلال خليل",
+    "pos": "RW",
+    "rating": 71
+   },
+   {
+    "number": 9,
+    "name": "ماهر سعفان",
+    "pos": "ST",
+    "rating": 72
+   },
+   {
+    "number": 20,
+    "name": "رأفت درويش",
+    "pos": "ST",
+    "rating": 74
+   },
+   {
+    "number": 18,
+    "name": "خالد الدسوقي",
+    "pos": "SS",
+    "rating": 68
+   }
+  ],
+  "af_024": [
+   {
+    "number": 1,
+    "name": "ماهر سليمان",
+    "pos": "GK",
+    "rating": 64
+   },
+   {
+    "number": 22,
+    "name": "طارق غنيم",
+    "pos": "GK",
+    "rating": 67
+   },
+   {
+    "number": 4,
+    "name": "حازم منصور",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "أيمن منصور",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 15,
+    "name": "تامر شلبي",
+    "pos": "CB",
+    "rating": 63
+   },
+   {
+    "number": 3,
+    "name": "طارق بدير",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "هشام زكي",
+    "pos": "RB",
+    "rating": 71
+   },
+   {
+    "number": 6,
+    "name": "هشام فؤاد",
+    "pos": "DM",
+    "rating": 65
+   },
+   {
+    "number": 8,
+    "name": "لؤي ماضي",
+    "pos": "CM",
+    "rating": 73
+   },
+   {
+    "number": 14,
+    "name": "سامي الدسوقي",
+    "pos": "CM",
+    "rating": 71
+   },
+   {
+    "number": 10,
+    "name": "وليد الجندي",
+    "pos": "AM",
+    "rating": 70
+   },
+   {
+    "number": 11,
+    "name": "كريم درويش",
+    "pos": "LM",
+    "rating": 62
+   },
+   {
+    "number": 7,
+    "name": "حازم عزمي",
+    "pos": "RM",
+    "rating": 64
+   },
+   {
+    "number": 17,
+    "name": "إيهاب الصاوي",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "عمر الصاوي",
+    "pos": "RW",
+    "rating": 67
+   },
+   {
+    "number": 9,
+    "name": "بلال درويش",
+    "pos": "ST",
+    "rating": 57
+   },
+   {
+    "number": 20,
+    "name": "أيمن الجندي",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 18,
+    "name": "سيف قنديل",
+    "pos": "SS",
+    "rating": 64
+   }
+  ],
+  "af_025": [
+   {
+    "number": 1,
+    "name": "رأفت درويش",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 22,
+    "name": "إيهاب قنديل",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 4,
+    "name": "فادي نصار",
+    "pos": "CB",
+    "rating": 74
+   },
+   {
+    "number": 5,
+    "name": "خالد الفيومي",
+    "pos": "CB",
+    "rating": 80
+   },
+   {
+    "number": 15,
+    "name": "هشام مبروك",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 3,
+    "name": "مدحت زكي",
+    "pos": "LB",
+    "rating": 74
+   },
+   {
+    "number": 2,
+    "name": "جمال نصار",
+    "pos": "RB",
+    "rating": 70
+   },
+   {
+    "number": 6,
+    "name": "إيهاب غنيم",
+    "pos": "DM",
+    "rating": 77
+   },
+   {
+    "number": 8,
+    "name": "فادي الجندي",
+    "pos": "CM",
+    "rating": 78
+   },
+   {
+    "number": 14,
+    "name": "فادي مرتضى",
+    "pos": "CM",
+    "rating": 80
+   },
+   {
+    "number": 10,
+    "name": "جمال الدسوقي",
+    "pos": "AM",
+    "rating": 78
+   },
+   {
+    "number": 11,
+    "name": "أيمن كامل",
+    "pos": "LM",
+    "rating": 74
+   },
+   {
+    "number": 7,
+    "name": "سيف الفيومي",
+    "pos": "RM",
+    "rating": 75
+   },
+   {
+    "number": 17,
+    "name": "عادل عطية",
+    "pos": "LW",
+    "rating": 72
+   },
+   {
+    "number": 19,
+    "name": "عمر رشدي",
+    "pos": "RW",
+    "rating": 74
+   },
+   {
+    "number": 9,
+    "name": "حازم بدير",
+    "pos": "ST",
+    "rating": 65
+   },
+   {
+    "number": 20,
+    "name": "خالد كامل",
+    "pos": "ST",
+    "rating": 72
+   },
+   {
+    "number": 18,
+    "name": "سامي خليل",
+    "pos": "SS",
+    "rating": 73
+   }
+  ],
+  "af_026": [
+   {
+    "number": 1,
+    "name": "رأفت درويش",
+    "pos": "GK",
+    "rating": 69
+   },
+   {
+    "number": 22,
+    "name": "عمر فؤاد",
+    "pos": "GK",
+    "rating": 66
+   },
+   {
+    "number": 4,
+    "name": "عمر زكي",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "شادي سعفان",
+    "pos": "CB",
+    "rating": 62
+   },
+   {
+    "number": 15,
+    "name": "ماهر كامل",
+    "pos": "CB",
+    "rating": 68
+   },
+   {
+    "number": 3,
+    "name": "كريم درويش",
+    "pos": "LB",
+    "rating": 69
+   },
+   {
+    "number": 2,
+    "name": "إيهاب زكي",
+    "pos": "RB",
+    "rating": 63
+   },
+   {
+    "number": 6,
+    "name": "سامي سعفان",
+    "pos": "DM",
+    "rating": 64
+   },
+   {
+    "number": 8,
+    "name": "ماهر فؤاد",
+    "pos": "CM",
+    "rating": 68
+   },
+   {
+    "number": 14,
+    "name": "رامي كامل",
+    "pos": "CM",
+    "rating": 64
+   },
+   {
+    "number": 10,
+    "name": "سامي زكي",
+    "pos": "AM",
+    "rating": 73
+   },
+   {
+    "number": 11,
+    "name": "جمال حمزة",
+    "pos": "LM",
+    "rating": 60
+   },
+   {
+    "number": 7,
+    "name": "مدحت رشدي",
+    "pos": "RM",
+    "rating": 63
+   },
+   {
+    "number": 17,
+    "name": "مدحت مبروك",
+    "pos": "LW",
+    "rating": 65
+   },
+   {
+    "number": 19,
+    "name": "هيثم الشاذلي",
+    "pos": "RW",
+    "rating": 64
+   },
+   {
+    "number": 9,
+    "name": "هشام مرتضى",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 20,
+    "name": "ياسين الجندي",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 18,
+    "name": "حازم الصاوي",
+    "pos": "SS",
+    "rating": 55
+   }
+  ],
+  "af_027": [
+   {
+    "number": 1,
+    "name": "ماهر سليمان",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 22,
+    "name": "هيثم زكي",
+    "pos": "GK",
+    "rating": 70
+   },
+   {
+    "number": 4,
+    "name": "وليد ناجي",
+    "pos": "CB",
+    "rating": 72
+   },
+   {
+    "number": 5,
+    "name": "رأفت الشاذلي",
+    "pos": "CB",
+    "rating": 73
+   },
+   {
+    "number": 15,
+    "name": "هشام الجندي",
+    "pos": "CB",
+    "rating": 71
+   },
+   {
+    "number": 3,
+    "name": "عادل سليمان",
+    "pos": "LB",
+    "rating": 71
+   },
+   {
+    "number": 2,
+    "name": "وليد عزمي",
+    "pos": "RB",
+    "rating": 68
+   },
+   {
+    "number": 6,
+    "name": "ماهر منصور",
+    "pos": "DM",
+    "rating": 75
+   },
+   {
+    "number": 8,
+    "name": "لؤي قنديل",
+    "pos": "CM",
+    "rating": 77
+   },
+   {
+    "number": 14,
+    "name": "جمال سعفان",
+    "pos": "CM",
+    "rating": 72
+   },
+   {
+    "number": 10,
+    "name": "جمال منصور",
+    "pos": "AM",
+    "rating": 72
+   },
+   {
+    "number": 11,
+    "name": "ياسين رشدي",
+    "pos": "LM",
+    "rating": 68
+   },
+   {
+    "number": 7,
+    "name": "كريم زكي",
+    "pos": "RM",
+    "rating": 59
+   },
+   {
+    "number": 17,
+    "name": "خالد الشاذلي",
+    "pos": "LW",
+    "rating": 59
+   },
+   {
+    "number": 19,
+    "name": "سامي عزمي",
+    "pos": "RW",
+    "rating": 63
+   },
+   {
+    "number": 9,
+    "name": "طارق نصار",
+    "pos": "ST",
+    "rating": 67
+   },
+   {
+    "number": 20,
+    "name": "سامي زكي",
+    "pos": "ST",
+    "rating": 62
+   },
+   {
+    "number": 18,
+    "name": "وليد مرتضى",
+    "pos": "SS",
+    "rating": 66
+   }
+  ],
+  "af_028": [
+   {
+    "number": 1,
+    "name": "خالد كامل",
+    "pos": "GK",
+    "rating": 71
+   },
+   {
+    "number": 22,
+    "name": "أيمن غنيم",
+    "pos": "GK",
+    "rating": 65
+   },
+   {
+    "number": 4,
+    "name": "تامر خليل",
+    "pos": "CB",
+    "rating": 70
+   },
+   {
+    "number": 5,
+    "name": "شادي الجندي",
+    "pos": "CB",
+    "rating": 69
+   },
+   {
+    "number": 15,
+    "name": "سيف بدير",
+    "pos": "CB",
+    "rating": 67
+   },
+   {
+    "number": 3,
+    "name": "أيمن الدسوقي",
+    "pos": "LB",
+    "rating": 69
+   },
+   {
+    "number": 2,
+    "name": "سيف كامل",
+    "pos": "RB",
+    "rating": 69
+   },
+   {
+    "number": 6,
+    "name": "أيمن الشاذلي",
+    "pos": "DM",
+    "rating": 62
+   },
+   {
+    "number": 8,
+    "name": "كريم ناجي",
+    "pos": "CM",
+    "rating": 65
+   },
+   {
+    "number": 14,
+    "name": "رأفت مرتضى",
+    "pos": "CM",
+    "rating": 67
+   },
+   {
+    "number": 10,
+    "name": "ماهر بدير",
+    "pos": "AM",
+    "rating": 67
+   },
+   {
+    "number": 11,
+    "name": "ماهر الشاذلي",
+    "pos": "LM",
+    "rating": 61
+   },
+   {
+    "number": 7,
+    "name": "هشام بدير",
+    "pos": "RM",
+    "rating": 67
+   },
+   {
+    "number": 17,
+    "name": "صبري سليمان",
+    "pos": "LW",
+    "rating": 58
+   },
+   {
+    "number": 19,
+    "name": "نبيل مبروك",
+    "pos": "RW",
+    "rating": 67
+   },
+   {
+    "number": 9,
+    "name": "عادل ماضي",
+    "pos": "ST",
+    "rating": 56
+   },
+   {
+    "number": 20,
+    "name": "عادل شلبي",
+    "pos": "ST",
+    "rating": 58
+   },
+   {
+    "number": 18,
+    "name": "مروان خليل",
+    "pos": "SS",
+    "rating": 58
+   }
+  ]
+ }
+}
