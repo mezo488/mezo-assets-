@@ -110,6 +110,12 @@
       if (store.pack) Object.keys(store.pack.players || {}).forEach(function (x) { pl += (store.pack.players[x] || []).length; });
       return { name: store.pack ? store.pack.name : '', teams: t, players: pl, images: k.length, crests: cr, photos: ph };
     },
+    // coverage of the shipped real-names text over a list of team ids: which teams have a real club name and a full player list
+    coverage: function (ids) {
+      var R = (typeof KF_REAL_NAMES !== 'undefined' && KF_REAL_NAMES) || { teams: {}, players: {} }, tm = 0, pl = 0, miss = [];
+      ids.forEach(function (id) { var t = R.teams && R.teams[id], p = R.players && R.players[id]; if (t) tm++; if (p && p.length >= 11) pl++; if (!t || !p || p.length < 11) miss.push(id); });
+      return { total: ids.length, teams: tm, players: pl, missing: miss };
+    },
     realNames: function () { try { return localStorage.getItem('kf_realnames') === '1'; } catch (e) { return false; } },
     setRealNames: function (on) {
       try { localStorage.setItem('kf_realnames', on ? '1' : '0'); } catch (e) {}

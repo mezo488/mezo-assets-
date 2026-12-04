@@ -277,9 +277,15 @@ function dreamPool() { return KFDream.buildPool(KF_TEAMS, function (t) { return 
 KFDream.init(KFSquad, dreamPool());
 var dr = null, dSel = -1, dFilter = 'all', dView = null;
 function ensureDream() { if (!dr) { dr = KFDream.load(); if (!dr) { dr = KFDream.fresh(); KFDream.save(dr); } } if (!dr.tac) dr.tac = 'balanced'; if (!dr.lgHist) dr.lgHist = []; KFDream.lgInit(dr, KF_TEAMS); return dr; }
+function remapCareerNames() {
+  // existing career squad: original players (id team:index) follow the switch; players added later by transfer keep the name they were bought with
+  if (!career || !career.squad) return 0; var n = 0;
+  career.squad.forEach(function (p) { var mt = /^([a-z]+_\d+):(\d+)$/.exec(p.id || ''); if (!mt) return; var l = KFSquad.baseSquad(mt[1], Identity.players(mt[1]), (KF_TEAMS[mt[1]] || {}).strength); var q = l && l[+mt[2]]; if (q && q.name && q.name !== p.name) { p.name = q.name; n++; } });
+  if (n) saveCareer(); return n;
+}
 function toggleNames() {
-  Identity.setRealNames(!Identity.realNames()); KFDream.init(KFSquad, dreamPool());
-  var msg = Identity.realNames() ? 'اشتغلت الأسماء الحقيقية. المسيرة الجديدة والمباريات السريعة وفريق الأحلام هيستخدموها.' + (career ? ' (مسيرتك الحالية محتفظة بتشكيلتها)' : '') : 'رجعت الأسماء الافتراضية.';
+  Identity.setRealNames(!Identity.realNames()); KFDream.init(KFSquad, dreamPool()); remapCareerNames();
+  var msg = Identity.realNames() ? 'اشتغلت الأسماء الحقيقية. المسيرة الجديدة والمباريات السريعة وفريق الأحلام هيستخدموها.' + (function () { var cv = Identity.coverage(Object.keys(KF_TEAMS)); return ' (' + cv.players + ' من ' + cv.total + ' فريق بأسماء حقيقية، الباقي بأسماء افتراضية لحد ما تتضاف)'; })() : 'رجعت الأسماء الافتراضية.';
   toast(msg); render();
 }
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.classList.add('out'); }, 3200); setTimeout(function () { d.remove(); }, 3700); }
