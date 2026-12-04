@@ -195,7 +195,8 @@ function playMatchday(sim) {
 }
 function runAdvance(mine) {
   var r = KFCareer.advance(career, mine, KF_TEAMS, KF_COMPS); career.lastMsg = null;
-  if (r.cup && r.mine) { var w = r.mine.winner === career.team; career.lastMsg = 'كأس مصر ' + r.cupRound + ': ' + T(r.mine.home).short + ' ' + r.mine.hg + ' - ' + r.mine.ag + ' ' + T(r.mine.away).short + (r.mine.how === 'et' ? ' (بعد وقت إضافي)' : r.mine.how === 'pens' ? ' (ركلات ترجيح ' + r.mine.pens.join('-') + ')' : '') + (w ? ' · عديت للدور اللي بعده' : ' · خرجت من الكأس'); }
+  if (r.super && r.mine) { var ws = r.mine.winner === career.team; career.lastMsg = 'كأس السوبر المصري: ' + T(r.mine.home).short + ' ' + r.mine.hg + ' - ' + r.mine.ag + ' ' + T(r.mine.away).short + (r.mine.how === 'et' ? ' (بعد وقت إضافي)' : r.mine.how === 'pens' ? ' (ركلات ترجيح ' + r.mine.pens.join('-') + ')' : '') + (ws ? ' · كسبت السوبر 🏆' : ' · خسرت السوبر'); }
+  else if (r.cup && r.mine) { var w = r.mine.winner === career.team; career.lastMsg = 'كأس مصر ' + r.cupRound + ': ' + T(r.mine.home).short + ' ' + r.mine.hg + ' - ' + r.mine.ag + ' ' + T(r.mine.away).short + (r.mine.how === 'et' ? ' (بعد وقت إضافي)' : r.mine.how === 'pens' ? ' (ركلات ترجيح ' + r.mine.pens.join('-') + ')' : '') + (w ? ' · عديت للدور اللي بعده' : ' · خرجت من الكأس'); }
   else if (r.caf && r.mine) { var wc = r.mine; career.lastMsg = 'دوري أبطال أفريقيا ' + r.cafRound + ': ' + T(wc.home).short + ' ' + wc.hg + ' - ' + wc.ag + ' ' + T(wc.away).short + (career.caf.out && career.caf.alive.indexOf(career.team) < 0 ? ' · خرجت من البطولة' : ''); }
   else if (r.cup) career.lastMsg = 'اتلعب دور ' + r.cupRound + ' من كأس مصر';
   saveCareer();
@@ -221,6 +222,8 @@ function renderCareer(L, R) {
   var head = '<div class="card"><h3>' + crest(career.team) + T(career.team).name + ' · الموسم ' + career.season + ' · ' + cname(d, dd) + '</h3><div class="muted">الجولة ' + (career.round + 1) + ' من ' + KFCareer.totalRounds(career) + '</div>';
   if (career.lastEnd) { var le = career.lastEnd; head += '<div style="margin:8px 0;padding:8px;border-radius:8px;background:#1b2a1f;color:#9ff0b8">نهاية الموسم ' + le.season + ': المركز ' + le.pos + ' برصيد ' + le.pts + ' نقطة' + (le.moved === 'up' ? ' · صعدت' : le.moved === 'down' ? ' · هبطت' : '') + ' · البطل ' + T(le.champion).name + '</div>'; }
   if (career.lastMsg) head += '<div style="margin:8px 0;padding:8px;border-radius:8px;background:#1f2536;color:#ffcf66">' + career.lastMsg + '</div>';
+  if (f && f.sup) head += '<div style="margin:6px 0;color:#ffd24d;font-weight:800">كأس السوبر المصري · بطل الدوري ضد بطل الكأس</div>';
+  var sp = KFCareer.superInfo(career); if (sp && sp.done && !(f && f.sup)) head += '<div class="muted" style="margin:6px 0">السوبر المصري موسم ' + sp.season + ': ' + T(sp.res.home).short + ' ' + sp.res.hg + ' - ' + sp.res.ag + ' ' + T(sp.res.away).short + ' · البطل ' + T(sp.winner).name + '</div>';
   if (f && f.caf) head += '<div style="margin:6px 0;color:#7fd0ff;font-weight:800">دوري أبطال أفريقيا · ' + f.name + '</div>';
   if (f && f.cup) head += '<div style="margin:6px 0;color:#ffcf66;font-weight:800">كأس مصر · ' + f.name + (f.none ? ' (مش في الدور ده)' : '') + '</div>';
   head += '<div style="margin-top:8px">' + (f && f.none ? '<button id="csim">محاكاة دور الكأس</button>' : f ? '<div class="fx"><span class="h">' + T(f.home).name + crest(f.home) + '</span><span class="sc">ضد</span><span class="a">' + crest(f.away) + T(f.away).name + '</span></div><button id="cplay">العب المباراة</button> <button id="csim">محاكاة الجولة</button> <button id="cskip">محاكاة لنهاية الموسم</button>' : '') + '</div>';

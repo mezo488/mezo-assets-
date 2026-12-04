@@ -131,7 +131,24 @@
     c.results[divId].forEach(function (m) { C().applyResult(T, m, comp.pointsWin || 3, comp.pointsDraw || 1); });
     return C().sortTable(T, c.results[divId], comp.tiebreakers);
   }
+
+  // Egyptian Super Cup: one match at the start of a season, league champion v cup winner (runner-up of the league if the same club)
+  function supInit(c, champ, runnerUp, cupChamp) {
+    var b = cupChamp && cupChamp !== champ ? cupChamp : runnerUp;
+    c.sup = champ && b ? { season: c.season, a: champ, b: b, done: false, winner: null, res: null } : null;
+  }
+  function supDue(c) { return !!(c.sup && !c.sup.done && c.round === 0); }
+  function supUser(c) { return supDue(c) && (c.sup.a === c.team || c.sup.b === c.team); }
+  function supPlay(c, mine, teams, comps) {
+    var s = c.sup, r = rngOf(c.seed * 41 + c.season * 7 + 3), res = { home: s.a, away: s.b };
+    if (mine) { res.hg = mine.hg; res.ag = mine.ag; } else { var m = C().simMatch(teams, s.a, s.b, r); res.hg = m.hg; res.ag = m.ag; }
+    var d = C().decide(res, r, comps.egypt_cup, teams); res.winner = d.winner; res.how = d.how; s.done = true; s.winner = d.winner; s.res = res;
+    return { super: true, mine: (s.a === c.team || s.b === c.team) ? res : null, superRes: res };
+  }
+  function supSettle(c, teams, comps) { if (supDue(c) && !supUser(c)) supPlay(c, null, teams, comps); }
   function nextFixture(c) {
+    supSettle(c, KFTEAMS(), KFCOMPS());
+    if (supUser(c)) return { sup: true, name: 'كأس السوبر المصري', home: c.sup.a, away: c.sup.b, div: 'egypt_cup' };
     if (cupDue(c)) {
       var mp = cupPairs(c).filter(function (x) { return x.home === c.team || x.away === c.team; })[0];
       return mp ? { cup: true, name: cupName(c), home: mp.home, away: mp.away, div: 'egypt_cup' } : { cup: true, none: true, name: cupName(c), div: 'egypt_cup' };
@@ -144,6 +161,7 @@
   }
   // plays the current matchday everywhere. mine = {hg, ag} for the user's match (else simulated).
   function advance(c, mine, teams, comps) {
+    supSettle(c, teams, comps); if (supUser(c)) return supPlay(c, mine, teams, comps);
     if (cupDue(c)) return playCupRound(c, mine, teams, comps);
     cafSettle(c);
     if (cafDue(c) && cafUserMatch(c)) return cafPlay(c, mine, teams, comps);
@@ -182,7 +200,7 @@
     var d1 = tabs[names[0]].map(function (x) { return x.id; }), q = d1.slice(0, 2); if (c.cup && c.cup.champion && q.indexOf(c.cup.champion) < 0) q.push(c.cup.champion);
     d1.forEach(function (t) { if (q.length < 4 && q.indexOf(t) < 0) q.push(t); });
     rec.caf = c.caf ? (c.caf.champion === c.team ? 'بطل' : c.caf.user ? (c.caf.out || (c.caf.alive.indexOf(c.team) >= 0 ? 'لسه' : 'خرج')) : null) : null; rec.cafChampion = c.caf && c.caf.champion;
-    c.history.push(rec); c.divs = nd; c.season++; c.round = 0;
+    c.history.push(rec); c.divs = nd; c.season++; c.round = 0; supInit(c, tabs[names[0]][0].id, tabs[names[0]][1].id, c.cup && c.cup.champion);
     names.forEach(function (d) { c.results[d] = []; }); schedule(c, comps); cupInit(c, comps, KFTEAMS()); cafInit(c, q);
     return rec;
   }
@@ -191,5 +209,5 @@
   function clear() { try { localStorage.removeItem(KEY); } catch (e) {} }
   function exportText(c) { return JSON.stringify(c); }
   function importText(t) { var c = JSON.parse(t); if (!c || c.v !== 1 || !c.divs || !c.sched) throw new Error('bad save'); return c; }
-  return { create: create, nextFixture: nextFixture, advance: advance, table: table, divOf: divOf, totalRounds: totalRounds, save: save, load: load, clear: clear, exportText: exportText, importText: importText };
+  return { superInfo: function (c) { return c.sup || null; }, create: create, nextFixture: nextFixture, advance: advance, table: table, divOf: divOf, totalRounds: totalRounds, save: save, load: load, clear: clear, exportText: exportText, importText: importText };
 });
