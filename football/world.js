@@ -1,6 +1,8 @@
 /* World clubs (England, Spain, Italy, Germany, France, Saudi, Portugal, Netherlands).
    The data file is big, so it loads only when asked. Clubs are added to KF_TEAMS only for the moment a match uses them. */
 var KFWorld = (function () {
+  // السطر اللي تحت هو المفتاح: للداتا الحقيقية 'data/world_clubs.js'، وللخيالية 'data/fiction_clubs.js'
+  var SRC = 'data/world_clubs.js';
   var loading = null, byId = null;
   function index() {
     if (byId || typeof KF_WORLD === 'undefined') return;
@@ -10,7 +12,7 @@ var KFWorld = (function () {
     if (typeof KF_WORLD !== 'undefined') { index(); cb(true); return; }
     if (loading) { loading.push(cb); return; }
     loading = [cb];
-    var s = document.createElement('script'); s.src = 'data/world_clubs.js';
+    var s = document.createElement('script'); s.src = SRC;
     s.onload = function () { index(); var l = loading; loading = null; l.forEach(function (f) { f(true); }); };
     s.onerror = function () { var l = loading; loading = null; l.forEach(function (f) { f(false); }); };
     document.head.appendChild(s);
