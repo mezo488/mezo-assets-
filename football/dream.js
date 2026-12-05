@@ -144,6 +144,41 @@
     { id: 's5', ar: 'كارت خاص واحد في التشكيلة', t: 1, pack: 'gold' },
     { id: 's6', ar: 'كل الـ11 بتقييم 76 أو أكتر', t: 76, coins: 2500 }
   ];
+  // إنجازات: بتتحسب من الإحصائيات الموجودة أصلا، مفيش عداد جديد
+  var ACH = [
+    { id: 'a1', ar: 'أول فوز', t: 1, f: function (st) { return st.wins; } },
+    { id: 'a2', ar: '10 انتصارات', t: 10, f: function (st) { return st.wins; } },
+    { id: 'a3', ar: '50 انتصار', t: 50, f: function (st) { return st.wins; } },
+    { id: 'a4', ar: '25 هدف', t: 25, f: function (st) { return st.gf; } },
+    { id: 'a5', ar: '100 هدف', t: 100, f: function (st) { return st.gf; } },
+    { id: 'a6', ar: '10 باكدجات', t: 10, f: function (st) { return st.packsOpened; } },
+    { id: 'a7', ar: '50 باكدج', t: 50, f: function (st) { return st.packsOpened; } },
+    { id: 'a8', ar: 'خلصت الـ10 درجات', t: 10, f: function (st) { return Object.keys(st.cleared || {}).length; } },
+    { id: 'a9', ar: 'كارت خاص', t: 1, f: function (st) { return Object.keys(st.cards || {}).filter(function (k) { return !!st.cards[k].c.sp; }).length; } },
+    { id: 'a10', ar: '5 كروت خاصة', t: 5, f: function (st) { return Object.keys(st.cards || {}).filter(function (k) { return !!st.cards[k].c.sp; }).length; } },
+    { id: 'a11', ar: '3 تحديات تشكيل', t: 3, f: function (st) { return Object.keys(st.sbc || {}).length; } },
+    { id: 'a12', ar: 'تقييم الفريق 80', t: 80, f: function (st) { return teamRating(st); } }
+  ];
+  function achList(st) {
+    return ACH.map(function (a) { var v = a.f(st) || 0; return { id: a.id, ar: a.ar, have: Math.min(v, a.t), t: a.t, done: v >= a.t }; });
+  }
+  // تشكيلات محفوظة: بتحفظ الـ11 والخطة، وبترجعهم لو الكروت لسه معاك
+  function lineupSave(st, name) {
+    if (!st.xi.length) return null;
+    st.ln = st.ln || [];
+    var nm = name || ('تشكيلة ' + (st.ln.length + 1));
+    st.ln.push({ n: nm, f: st.form, x: st.xi.slice() });
+    if (st.ln.length > 8) st.ln.shift();
+    return nm;
+  }
+  function lineupLoad(st, i) {
+    var l = (st.ln || [])[i]; if (!l) return null;
+    var have = l.x.filter(function (id) { return !!st.cards[id]; }).length;
+    if (have < 11) return { ok: false, have: have };
+    st.form = l.f; st.xi = l.x.slice();
+    return { ok: true, n: l.n };
+  }
+  function lineupDel(st, i) { if (st.ln && st.ln[i]) st.ln.splice(i, 1); }
   function sbcCtx(st) {
     var cs = st.xi.map(function (id) { return st.cards[id] ? boost(st.cards[id]) : null; }).filter(Boolean), by = {};
     cs.forEach(function (c) { var k = c.ctry || c.team.slice(0, 2); by[k] = (by[k] || 0) + 1; });
@@ -224,5 +259,5 @@
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.cards) return s; } catch (e) {} return null; }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  return { SBC: SBC, sbcInfo: sbcInfo, sbcClaim: sbcClaim, SPECIAL: SPECIAL, MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
+  return { ACH: ACH, achList: achList, lineupSave: lineupSave, lineupLoad: lineupLoad, lineupDel: lineupDel, SBC: SBC, sbcInfo: sbcInfo, sbcClaim: sbcClaim, SPECIAL: SPECIAL, MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
 });
