@@ -29,7 +29,7 @@ var KFWorld = (function () {
   // Dream Team cards for every world player (team id is the club, ctry is the league country)
   function dreamCards() {
     index(); var out = []; if (typeof KF_WORLD === 'undefined') return out;
-    KF_WORLD.leagues.forEach(function (l) { l.clubs.forEach(function (c) { c.players.forEach(function (p, i) { out.push({ id: c.id + ':' + p.number + ':' + i, team: c.id, number: p.number, name: p.name, pos: p.pos, rating: p.rating, ctry: l.country, club: c.en }); }); }); });
+    KF_WORLD.leagues.forEach(function (l) { if (l.code === 'NAT') return; l.clubs.forEach(function (c) { c.players.forEach(function (p, i) { out.push({ id: c.id + ':' + p.number + ':' + i, team: c.id, number: p.number, name: p.name, pos: p.pos, rating: p.rating, ctry: l.country, club: c.en }); }); }); });
     return out;
   }
   return { load: load, isWorld: isWorld, club: club, install: install, uninstall: uninstall, uninstallAll: uninstallAll, players: players, dreamCards: dreamCards, leagues: function () { return (typeof KF_WORLD !== 'undefined') ? KF_WORLD.leagues : []; } };
