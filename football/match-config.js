@@ -5,6 +5,7 @@
   var home = Q.get('home'), away = Q.get('away'), comp = Q.get('comp');
   if (!home || !away || typeof KF_TEAMS === 'undefined') return;
   if (home === 'dream') { try { var dm = JSON.parse(localStorage.getItem('kf_dream_match')); KF_TEAMS.dream = { id: 'dream', name: dm.name, short: dm.name, country: 'EG', strength: Math.max(.3, Math.min(1, dm.strength)), kit: dm.kit }; } catch (e) { KF_TEAMS.dream = { id: 'dream', name: 'فريق الأحلام', short: 'فريق الأحلام', strength: .75, kit: { shirt: '#6a2ad8', shorts: '#ffffff', socks: '#6a2ad8' } }; } }
+  [home, away].forEach(function (x) { if (x && x.indexOf('w_') === 0 && !KF_TEAMS[x]) { try { if (window.parent.KF_TEAMS[x]) KF_TEAMS[x] = window.parent.KF_TEAMS[x]; } catch (e) {} } });
   var Id = Identity; try { if (window.parent !== window && window.parent.Identity) Id = window.parent.Identity; } catch (e) {}
   var T = function (id) { return Id.team(id, KF_TEAMS[id]); };
   var h = T(home), a = T(away);

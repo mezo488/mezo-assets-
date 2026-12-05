@@ -1,0 +1,23 @@
+{
+ "note": "Teams with no verified squad on Transfermarkt (under 11 players or no goalkeeper, or no page). They keep game-made names. Not invented.",
+ "ids": [
+  "eg_032",
+  "eg_037",
+  "eg_038",
+  "eg_039",
+  "eg_040",
+  "eg_041",
+  "eg_042",
+  "eg_043",
+  "eg_044",
+  "eg_045",
+  "eg_047",
+  "eg_048",
+  "eg_049",
+  "eg_050",
+  "eg_051",
+  "eg_052",
+  "eg_053",
+  "eg_054"
+ ]
+}

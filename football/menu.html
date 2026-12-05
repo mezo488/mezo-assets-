@@ -140,11 +140,11 @@ button.big{font-size:18px;padding:12px 20px;margin-top:10px;width:100%}button:di
 <main><section id="left"></section><section id="right"></section></main>
 <div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="matchOv"><div id="rot"><div style="font-size:54px">📱</div>لف الموبايل بالعرض عشان تلعب</div><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
-<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="dream.js"></script><script src="data/real_names.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script>
+<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="dream.js"></script><script src="data/real_names.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script><script src="world.js"></script>
 <script>
 var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'home', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
 var $ = function (id) { return document.getElementById(id); };
-function T(id) { return Identity.team(id, KF_TEAMS[id]); }
+function T(id) { if (!KF_TEAMS[id] && KFWorld.isWorld(id) && KFWorld.club(id)) { var wc = KFWorld.club(id); return { id: id, name: wc.ar, short: wc.ar, kit: wc.kit, strength: wc.strength }; } return Identity.team(id, KF_TEAMS[id]); }
 function initials(n) { var w = String(n || '').replace(/^ال/, '').split(/\s+/).filter(Boolean); return w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2); }
 function crest(id) {
   var t = T(id); if (t.crest) return '<span class="crest" style="background-image:url(' + t.crest + ')"></span>';
@@ -153,10 +153,10 @@ function crest(id) {
 }
 function cname(id, d) { return Identity.competition(id, d).name; }
 function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed); render(); }
-function play(h, a, comp, lenOv, diffOv, atac) { var df = diffOv || $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&atac=' + (atac || 'balanced') + '&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
+function play(h, a, comp, lenOv, diffOv, atac) { KFWorld.install([h, a]); var df = diffOv || $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&atac=' + (atac || 'balanced') + '&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
 addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-open-squad') { $('closeMatch').click(); if (mode === 'dream') { tab = 'dsquad'; render(); } else $('squadBtn').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
-$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; pendingDream = null; if (window.__dreamShow) { var ds = window.__dreamShow; window.__dreamShow = null; showDreamReward(ds); return; } if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
+$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; KFWorld.uninstallAll(); $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; pendingDream = null; if (window.__dreamShow) { var ds = window.__dreamShow; window.__dreamShow = null; showDreamReward(ds); return; } if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
 
 $('gear').onclick = function () { $('tools').classList.toggle('open'); };
 try { $('diffSel').value = localStorage.getItem('kf_diff') || '0.5'; $('lenSel').value = localStorage.getItem('kf_len') || '120'; } catch (e) {}
@@ -273,7 +273,8 @@ function fm(x) { return Number(x).toLocaleString('en'); }
 /* ---------- mode + names switch ---------- */
 var mode = (function () { try { return localStorage.getItem('kf_mode') === 'dream' ? 'dream' : 'career'; } catch (e) { return 'career'; } })();
 function setMode(m) { mode = m; try { localStorage.setItem('kf_mode', m); } catch (e) {} tab = 'home'; render(); }
-function dreamPool() { return KFDream.buildPool(KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad); }
+function worldOn() { try { return localStorage.getItem('kf_dream_world') === '1'; } catch (e) { return false; } }
+function dreamPool() { var p = KFDream.buildPool(KF_TEAMS, function (t) { return Identity.players(t); }, KFSquad); if (worldOn() && typeof KF_WORLD !== 'undefined') p = p.concat(KFWorld.dreamCards()); return p; }
 KFDream.init(KFSquad, dreamPool());
 var dr = null, dSel = -1, dFilter = 'all', dView = null;
 function ensureDream() { if (!dr) { dr = KFDream.load(); if (!dr) { dr = KFDream.fresh(); KFDream.save(dr); } } if (!dr.tac) dr.tac = 'balanced'; if (!dr.lgHist) dr.lgHist = []; KFDream.lgInit(dr, KF_TEAMS); return dr; }
@@ -293,7 +294,7 @@ function toast(t) { var d = document.createElement('div'); d.className = 'toast'
 function cName(c) { var l = Identity.players(c.team), p = null; for (var i = 0; i < l.length; i++) if (l[i].number === c.number) { p = l[i]; break; } return (p && p.name) || c.name; }
 function cardHTML(c, o) {
   o = o || {}; var r = KFDream.rarOf(c.rating), ph = Identity.photo(c.team, c.number), nm = cName(c), parts = nm.split(' '), short = parts.length > 1 ? parts[parts.length - 1] : nm;
-  var pw = Identity.team(c.team, KF_TEAMS[c.team] || {});
+  var wc = KFWorld.isWorld(c.team) && KFWorld.club(c.team), pw = wc ? { name: wc.ar, short: wc.ar, kit: wc.kit } : Identity.team(c.team, KF_TEAMS[c.team] || {});
   return '<div class="pc r' + r + (o.sel ? ' sel' : '') + (o.small ? ' sm' : '') + (o.xs ? ' xs' : '') + '" ' + (o.attr || '') + '><div class="pr">' + c.rating + '</div><div class="pp">' + c.pos + '</div>' + (o.chem != null ? '<div class="ch c' + o.chem + '">' + '●'.repeat(o.chem) + '</div>' : '') +
     '<div class="pi">' + (ph ? '<img src="' + ph + '" alt="">' : '<b>' + c.number + '</b>') + '</div><div class="pn">' + short + '</div><div class="pt">' + crest(c.team) + '</div>' + (o.n > 1 ? '<div class="px">×' + o.n + '</div>' : '') + (c.lv ? '<div class="lvs">+' + c.lv + '</div>' : '') + '</div>';
 }
@@ -399,7 +400,7 @@ function showDreamReward(d) {
 /* ---------- names / images import (advanced) ---------- */
 function renderIdent(L, R) {
   var s = Identity.stats(), real = Identity.realNames();
-  L.innerHTML = '<div class="card"><h3>الأسماء الحقيقية</h3><div class="muted">الأسماء متضمنة في اللعبة. زر واحد يشغلها أو يقفلها في كل مكان (أندية، لاعبين، شريط الاسم، الكروت).</div><button class="primary big" data-names="1">' + (real ? '● شغالة · دوس للإيقاف' : 'تشغيل الأسماء الحقيقية') + '</button><div class="muted" style="margin-top:6px">اللاعبين متاحين لـ ' + Object.keys((typeof KF_REAL_NAMES !== 'undefined' && KF_REAL_NAMES.players) || {}).length + ' ناد. الباقي بيفضل بأسماء اللعبة. الأسماء بالإنجليزي زي المصدر. بدون شعارات أو صور.</div></div>' +
+  L.innerHTML = '<div class="card"><h3>الأسماء الحقيقية</h3><div class="muted">الأسماء متضمنة في اللعبة. زر واحد يشغلها أو يقفلها في كل مكان (أندية، لاعبين، شريط الاسم، الكروت).</div><button class="big" data-world="1" style="margin-bottom:8px">' + (worldOn() ? '● نجوم العالم في الكروت شغالة · دوس للإيقاف' : 'إضافة نجوم الدوريات العالمية لكروت Dream Team') + '</button><button class="primary big" data-names="1">' + (real ? '● شغالة · دوس للإيقاف' : 'تشغيل الأسماء الحقيقية') + '</button><div class="muted" style="margin-top:6px">اللاعبين متاحين لـ ' + Object.keys((typeof KF_REAL_NAMES !== 'undefined' && KF_REAL_NAMES.players) || {}).length + ' ناد. الباقي بيفضل بأسماء اللعبة. الأسماء بالإنجليزي زي المصدر. بدون شعارات أو صور.</div></div>' +
     '<div class="card"><h3>صور وشعارات من عندك (اختياري)</h3><div class="muted">لو عندك شعارات أو صور لاعبين، تقدر تحطها بنفسك. بتتحفظ على موبايلك بس. ' + (s.images ? '<br>محفوظ دلوقتي: ' + s.crests + ' شعار · ' + s.photos + ' صورة لاعب' + (s.teams ? ' · ملف أسماء (' + s.teams + ' ناد)' : '') : 'مفيش حاجة محفوظة.') + '</div>' +
     '<input id="idAny" type="file" accept=".json,.zip,image/*" multiple hidden><button id="idPick" class="primary">اختار ملف zip أو صور أو ملف أسماء</button> <button data-tpl="1">نزّل ملف القالب</button> <button data-idreset="1">مسح الصور والملفات</button><div id="idMsg" class="muted" style="margin-top:8px"></div></div>';
   R.innerHTML = '<div class="card"><h3>تسمية الملفات</h3><div class="muted" style="line-height:1.9">الصور png أو jpg أو webp، جوه zip واحد أو كذا صورة:<br>• شعار نادي: <b dir="ltr">eg_001.png</b> (رقم النادي من ملف القالب)<br>• صورة لاعب: <b dir="ltr">eg_001_10.jpg</b> (رقم النادي + _ + رقم قميص اللاعب)<br>• شعار بطولة: <b dir="ltr">egypt_league.png</b> · <b dir="ltr">egypt_cup.png</b> · <b dir="ltr">caf_cl.png</b><br>ملف الأسماء (.json) بنفس شكل القالب. الاسم مش لازم يبقى فيه مسافات ولا حروف كبيرة. أي ملف اسمه غلط بيتجاهل ومش بيكسر اللعبة.</div></div>';
@@ -413,6 +414,7 @@ function templateJSON() {
 document.addEventListener('click', function (e) {
   var t = e.target, g = function (s) { return t.closest(s); }, st, el;
   if ((el = g('[data-mode]'))) { setMode(el.dataset.mode); return; }
+  if (g('[data-world]')) { var on = !worldOn(); try { localStorage.setItem('kf_dream_world', on ? '1' : '0'); } catch (e) {} KFWorld.load(function () { KFDream.init(KFSquad, dreamPool()); render(); toast(on ? 'اتضافت كروت لاعبين من الدوريات العالمية للباكات الجديدة' : 'اتشالت كروت العالم من الباكات الجديدة'); }); return; }
   if (g('[data-names]')) { toggleNames(); return; }
   if (g('[data-tpl]')) { var b = new Blob([JSON.stringify(templateJSON(), null, 1)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'kira_names_template.json'; a.click(); return; }
   if (g('[data-idreset]')) { if (confirm('مسح الصور وملفات الأسماء المحفوظة؟')) Identity.reset().then(function () { KFDream.init(KFSquad, dreamPool()); render(); }); return; }
@@ -479,13 +481,14 @@ function render() {
   if (tab === 'career') { renderCareer(L, R); return; }
   if (tab === 'transfers') { renderTransfers(L, R); return; }
   if (tab === 'quick') {
-    var ids = Object.keys(KF_TEAMS), op = ids.map(function (id) { return '<option value="' + id + '">' + T(id).name + '</option>'; }).join('');
+    if (typeof KF_WORLD === 'undefined') { L.innerHTML = '<div class="card"><h3>مباراة سريعة</h3><p class="muted">جاري تحميل أندية العالم...</p></div>'; KFWorld.load(function () { if (tab === 'quick') render(); }); return; }
+    var ids = Object.keys(KF_TEAMS), op = '<optgroup label="مصر وأفريقيا">' + ids.map(function (id) { return '<option value="' + id + '">' + T(id).name + '</option>'; }).join('') + '</optgroup>' + KFWorld.leagues().map(function (lg) { return '<optgroup label="' + lg.country + ' · ' + lg.ar + '">' + lg.clubs.map(function (c) { return '<option value="' + c.id + '">' + c.ar + '</option>'; }).join('') + '</optgroup>'; }).join('');
     L.innerHTML = '<div class="card"><h3>مباراة سريعة</h3><p class="muted">أنت بتلعب بالفريق الأول (يمين الشاشة). اللاعبين من تشكيلته المحفوظة.</p><div class="fx"><span>فريقك</span><select id="qh">' + op + '</select></div><div class="fx"><span>الخصم</span><select id="qa">' + op + '</select></div><button class="primary" id="qgo" style="margin-top:10px;width:100%">يلا نلعب</button><button id="qch" style="margin-top:8px;width:100%">تحدي 90 ثانية: سجل أكتر من الخصم</button></div>';
     R.innerHTML = '<div class="card"><h3>التحكم</h3><div class="muted" style="line-height:1.9">الموبايل: عصا الحركة على الشمال، «تمرير» و«تسديد» (اضغط مطولاً لقوة أكبر) و«بينية» و«جري» و«مهارة» على اليمين. اضغط على «تمرير» للأرضية واسحب لفوق للكورة العالية، ونفس الحاجة في «بينية». الجري بيستهلك طاقة (الشريط الأخضر).<br>الكيبورد: الأسهم أو WASD للحركة، مسافة للتمرير، K للتسديد، Shift للجري، Q كورة عالية، V بينية أرضية، E بينية عالية، F مهارة، C لتغيير اللاعب.</div></div><div class="card"><h3>التشكيلة</h3><button id="qsq">فتح شاشة التشكيلة</button></div>';
     $('qh').value = window.myTeam || 'eg_001'; $('qa').value = 'eg_003';
     $('qgo').onclick = function () { if ($('qh').value === $('qa').value) { alert('اختار فريقين مختلفين'); return; } pendingMine = null; play($('qh').value, $('qa').value, 'friendly'); };
     $('qch').onclick = function () { if ($('qh').value === $('qa').value) { alert('اختار فريقين مختلفين'); return; } pendingMine = null; play($('qh').value, $('qa').value, 'friendly', 45); };
-    $('qsq').onclick = function () { window.myTeam = $('qh').value; $('squadBtn').click(); };
+    $('qsq').onclick = function () { if (KFWorld.isWorld($('qh').value)) { alert('تعديل تشكيلة أندية العالم لسه مش متاح. بتلعب بأفضل تشكيلة.'); return; } window.myTeam = $('qh').value; $('squadBtn').click(); };
     return;
   }
   if (tab === 'league') {
@@ -530,7 +533,7 @@ $('idDir').onchange = function (e) {
 };
 $('idLoadFile').onclick = function () { $('idFile').click(); };
 $('idFile').onchange = $('idDir').onchange;
-Identity.restore().then(function () { KFDream.init(KFSquad, dreamPool()); newSeason(); });
+Identity.restore().then(function () { if (worldOn()) { KFWorld.load(function () { KFDream.init(KFSquad, dreamPool()); }); } KFDream.init(KFSquad, dreamPool()); newSeason(); });
 
 // ملاحظاتي: private notepad, opened by tapping the logo 7 times. Text and photos are chosen by the user and stay in this device's storage only (localStorage + IndexedDB). Nothing is uploaded.
 (function () {

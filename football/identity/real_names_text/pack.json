@@ -631,6 +631,16 @@
     "shorts": "#ffffff",
     "socks": "#d62d20"
    }
+  },
+  "eg_046": {
+   "name": "تيم إف سي",
+   "short": "تيم",
+   "en": "Team FC",
+   "kit": {
+    "shirt": "#444444",
+    "shorts": "#ffffff",
+    "socks": "#444444"
+   }
   }
  },
  "competitions": {
@@ -6422,6 +6432,98 @@
     "pos": "RB",
     "rating": 52
    }
+  ],
+  "eg_046": [
+   {
+    "number": 40,
+    "name": "Hassan El Hattab",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 41,
+    "name": "Koto",
+    "pos": "GK",
+    "rating": 52
+   },
+   {
+    "number": 3,
+    "name": "Ibrahim Abuimeir",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 42,
+    "name": "Hesham Nouh",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 43,
+    "name": "Mahmoud El Sayed",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 44,
+    "name": "Mohamed Morsy",
+    "pos": "CB",
+    "rating": 52
+   },
+   {
+    "number": 45,
+    "name": "Abdallah El Roueini",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 46,
+    "name": "Shehta El Afriki",
+    "pos": "DM",
+    "rating": 52
+   },
+   {
+    "number": 47,
+    "name": "Ali Sobhy",
+    "pos": "CM",
+    "rating": 52
+   },
+   {
+    "number": 48,
+    "name": "Youssef Faheed",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 49,
+    "name": "Khairy Abdellatif",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 50,
+    "name": "Raafat El Malky",
+    "pos": "LW",
+    "rating": 52
+   },
+   {
+    "number": 51,
+    "name": "Naser El Bouhy",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 52,
+    "name": "Hosni Azzouz",
+    "pos": "LB",
+    "rating": 52
+   },
+   {
+    "number": 53,
+    "name": "Youssef Mabrouk",
+    "pos": "LB",
+    "rating": 52
+   }
   ]
  },
  "sources": [
@@ -6430,7 +6532,8 @@
   "https://en.wikipedia.org/wiki/2025%E2%80%9326_CAF_Champions_League",
   "https://www.transfermarkt.com squad pages 26/27 (African clubs)",
   "https://www.transfermarkt.com/second-division-a/startseite/wettbewerb/EGY2",
-  "https://en.wikipedia.org/wiki/2025%E2%80%9326_Egyptian_Second_Division_A"
+  "https://en.wikipedia.org/wiki/2025%E2%80%9326_Egyptian_Second_Division_A",
+  "https://www.transfermarkt.com/team-football-club/kader/verein/51214/plus/1"
  ],
  "note": "Names in Latin script as listed by the source. No crests, faces or likenesses. Add your own images."
 }

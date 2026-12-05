@@ -50,8 +50,8 @@
   // chemistry per player 0..3: +1 per clubmate in the XI (max 2), +1 when 6 or more of the XI are from the same country
   function chem(st) {
     var cs = st.xi.map(function (id) { return st.cards[id] && st.cards[id].c; }), cn = {};
-    cs.forEach(function (c) { if (c) { var k = c.team.slice(0, 2); cn[k] = (cn[k] || 0) + 1; } });
-    return cs.map(function (c, i) { if (!c) return 0; var l = 0; cs.forEach(function (d, j) { if (j !== i && d && d.team === c.team) l++; }); return Math.min(3, Math.min(2, l) + (cn[c.team.slice(0, 2)] >= 6 ? 1 : 0)); });
+    cs.forEach(function (c) { if (c) { var k = c.ctry || c.team.slice(0, 2); cn[k] = (cn[k] || 0) + 1; } });
+    return cs.map(function (c, i) { if (!c) return 0; var l = 0; cs.forEach(function (d, j) { if (j !== i && d && d.team === c.team) l++; }); return Math.min(3, Math.min(2, l) + (cn[c.ctry || c.team.slice(0, 2)] >= 6 ? 1 : 0)); });
   }
 
   // managers: fictional first names only. Each one fixes the team style and adds line bonuses. One active at a time. Prices are estimates.

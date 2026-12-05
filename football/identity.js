@@ -155,7 +155,7 @@
     reset: function () {
       return idb('readwrite', function (os, done) { os.clear(); done(1); }).then(function () { store = { pack: null, imgs: {} }; files = null; imgs = null; urls = {}; applyBuiltin(); return true; });
     },
-    players: function (teamId) { var l = pack && pack.players[teamId]; return Array.isArray(l) ? l : []; }
+    players: function (teamId) { if (window.KFWorld && KFWorld.isWorld(teamId)) return KFWorld.players(teamId); var l = pack && pack.players[teamId]; return Array.isArray(l) ? l : []; }
   };
   return api;
 });
