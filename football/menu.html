@@ -140,7 +140,7 @@ button.big{font-size:18px;padding:12px 20px;margin-top:10px;width:100%}button:di
 <main><section id="left"></section><section id="right"></section></main>
 <div id="squadOv" style="position:fixed;inset:0;background:#000;display:none;z-index:55"><iframe id="sf" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="matchOv"><div id="rot"><div style="font-size:54px">📱</div>لف الموبايل بالعرض عشان تلعب</div><button id="closeMatch">رجوع للقائمة</button><iframe id="mf" allow="autoplay"></iframe></div>
-<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="dream.js"></script><script src="data/real_names.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script><script src="world.js"></script>
+<script src="data/teams.js"></script><script src="competitions.js"></script><script src="squad.js"></script><script src="dream.js"></script><script src="data/real_names.js"></script><script src="career.js"></script><script src="transfers.js"></script><script src="identity.js"></script><script src="world.js"></script><script src="wtour.js"></script>
 <script>
 var Qm = new URLSearchParams(location.search); var season, seed = 2026, tab = Qm.get('tab') || 'home', div = +(Qm.get('div') || 0), cafView = +(Qm.get('g') || 0);
 var $ = function (id) { return document.getElementById(id); };
@@ -156,7 +156,7 @@ function newSeason() { season = Competitions.playSeason(KF_COMPS, KF_TEAMS, seed
 function play(h, a, comp, lenOv, diffOv, atac) { KFWorld.install([h, a]); var df = diffOv || $('diffSel').value, ln = lenOv || $('lenSel').value; $('mf').src = 'play.html?style=cinematic&atac=' + (atac || 'balanced') + '&home=' + h + '&away=' + a + '&comp=' + comp + '&diff=' + df + '&len=' + ln; $('matchOv').style.display = 'block'; $('matchOv').classList.add('show'); }
 $('squadBtn').onclick = function () { $('sf').src = 'squad.html?team=' + (window.myTeam || 'eg_001'); $('squadOv').style.display = 'block'; };
 addEventListener('message', function (e) { if (e.data === 'kf-match-close') { $('closeMatch').click(); return; } if (e.data === 'kf-open-squad') { $('closeMatch').click(); if (mode === 'dream') { tab = 'dsquad'; render(); } else $('squadBtn').click(); return; } if (e.data === 'kf-close-squad') { $('sf').src = 'about:blank'; $('squadOv').style.display = 'none'; } });
-$('closeMatch').onclick = function () { $('mf').src = 'about:blank'; KFWorld.uninstallAll(); $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; pendingDream = null; if (window.__dreamShow) { var ds = window.__dreamShow; window.__dreamShow = null; showDreamReward(ds); return; } if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
+$('closeMatch').onclick = function () { if (window.__wtDone) { window.__wtDone = false; setTimeout(function () { if (tab === 'wtour') render(); }, 50); } $('mf').src = 'about:blank'; KFWorld.uninstallAll(); $('matchOv').style.display = 'none'; $('matchOv').classList.remove('show'); $('closeMatch').textContent = 'رجوع للقائمة'; pendingMine = null; pendingDream = null; if (window.__dreamShow) { var ds = window.__dreamShow; window.__dreamShow = null; showDreamReward(ds); return; } if (window.__pendingResult) { var pr = window.__pendingResult; window.__pendingResult = null; runAdvance(pr); } };
 
 $('gear').onclick = function () { $('tools').classList.toggle('open'); };
 try { $('diffSel').value = localStorage.getItem('kf_diff') || '0.5'; $('lenSel').value = localStorage.getItem('kf_len') || '120'; } catch (e) {}
@@ -397,6 +397,62 @@ function showDreamReward(d) {
   document.body.appendChild(ov);
   ov.querySelector('#rwOk').onclick = function () { ov.remove(); if (o.pack) { var st = ensureDream(), res = KFDream.openPack(st, o.pack, true); KFDream.save(st); revealPack(res, 'باكدج هدية'); } else render(); };
 }
+/* ---------- world tournaments ---------- */
+var wt = null, pendingW = null;
+try { wt = JSON.parse(localStorage.getItem('kf_wtour')); } catch (e) { wt = null; }
+function saveWT() { try { localStorage.setItem('kf_wtour', wt ? JSON.stringify(wt) : ''); } catch (e) {} }
+function wName(id) { var c = KFWorld.club(id); return c ? c.ar : id; }
+function wtStart(kind, lgId, myId) {
+  var lg = KFWorld.leagues().filter(function (l) { return l.id === lgId; })[0]; if (!lg) return;
+  var ids = lg.clubs.map(function (c) { return c.id; }), str = {}; lg.clubs.forEach(function (c) { str[c.id] = c.strength; });
+  if (kind === 'wc') { lg = KFWorld.leagues().filter(function (l) { return l.id === 'nat'; })[0]; ids = lg.clubs.map(function (c) { return c.id; }); str = {}; lg.clubs.forEach(function (c) { str[c.id] = c.strength; }); }
+  wt = KFWTour.create(kind, ids, str, myId, Date.now() % 1e9, (kind === 'wc' ? 'كأس العالم 2026' : (kind === 'cup' ? 'كأس ' : '') + lg.ar));
+  saveWT();
+}
+function wtResult(x) { return wName(x.home) + ' ' + x.hg + ' - ' + x.ag + ' ' + wName(x.away) + (x.how === 'et' ? ' (وقت إضافي)' : x.how === 'pens' ? ' (ترجيح ' + x.pens.join('-') + ')' : ''); }
+function wtTable(rows, my) { return '<table class="tb"><tr><th>#</th><th>الفريق</th><th>لعب</th><th>+/-</th><th>نقاط</th></tr>' + rows.map(function (r, i) { return '<tr' + (r.id === my ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + wName(r.id) + '</td><td>' + r.p + '</td><td>' + (r.gf - r.ga) + '</td><td><b>' + r.pts + '</b></td></tr>'; }).join('') + '</table>'; }
+function renderWT(L, R) {
+  if (typeof KF_WORLD === 'undefined') { L.innerHTML = '<div class="card"><h3>بطولات العالم</h3><p class="muted">جاري تحميل الأندية...</p></div>'; KFWorld.load(function () { if (tab === 'wtour') render(); }); return; }
+  R.innerHTML = '<div class="card"><h3>إزاي بتشتغل</h3><div class="muted" style="line-height:1.9">بتلعب مبارياتك أنت، وباقي المباريات بتتحسب تلقائي حسب قوة الفرق. الدوري: ذهاب وإياب. الكأس: خروج المغلوب من مباراة واحدة (ووقت إضافي وترجيح). كأس العالم: 12 مجموعة وأفضل 8 تالتين وبعدها خروج المغلوب. الدرجات والصعود والهبوط لسه مش متوصلة هنا.</div></div>';
+  if (!wt) {
+    var lgs = KFWorld.leagues().filter(function (l) { return l.id !== 'nat'; }), nat = KFWorld.leagues().filter(function (l) { return l.id === 'nat'; })[0];
+    L.innerHTML = '<div class="card"><h3>بطولات العالم</h3><div class="fx"><span>النوع</span><select id="wk"><option value="league">دوري</option><option value="cup">كأس (خروج المغلوب)</option><option value="wc">كأس العالم (منتخبات)</option></select></div><div class="fx"><span>الدوري</span><select id="wl">' + lgs.map(function (l) { return '<option value="' + l.id + '">' + l.country + ' · ' + l.ar + '</option>'; }).join('') + '</select></div><div class="fx"><span>فريقك</span><select id="wm"></select></div><button class="primary" id="wgo" style="margin-top:10px;width:100%">ابدأ البطولة</button></div>';
+    var fill = function () { var k = $('wk').value, lg = k === 'wc' ? nat : lgs.filter(function (l) { return l.id === $('wl').value; })[0]; $('wl').disabled = k === 'wc'; $('wm').innerHTML = lg.clubs.map(function (c) { return '<option value="' + c.id + '">' + c.ar + '</option>'; }).join(''); };
+    $('wk').onchange = fill; $('wl').onchange = fill; fill();
+    $('wgo').onclick = function () { wtStart($('wk').value, $('wl').value, $('wm').value); render(); };
+    return;
+  }
+  var h = '<div class="card"><h3>' + wt.name + ' · ' + wName(wt.my) + '</h3>';
+  if (wt.stage === 'done') {
+    h += '<div class="big">البطل: ' + wName(wt.champion) + (wt.champion === wt.my ? ' 🏆 مبروك!' : '') + '</div><button id="wnew" style="margin-top:8px;width:100%">بطولة جديدة</button></div>';
+  } else {
+    var f = KFWTour.nextFixture(wt);
+    h += '<div class="muted">' + KFWTour.label(wt) + '</div>';
+    if (f) h += '<div class="big" style="margin:8px 0">' + wName(f.home) + ' ضد ' + wName(f.away) + '</div><button class="primary" id="wplay" style="width:100%">العب مباراتك</button><button id="wsim" style="margin-top:8px;width:100%">حاكي المباراة</button>';
+    else h += '<div class="muted" style="margin:8px 0">مفيش مباراة ليك في الجولة دي (' + (wt.stage === 'ko' ? 'طلعت من البطولة' : 'راحة') + ').</div><button class="primary" id="wsim" style="width:100%">كمّل الجولة</button>';
+    h += '<button id="wend" style="margin-top:8px;width:100%">كمّل لحد آخر البطولة</button><button id="wnew" style="margin-top:8px;width:100%">إنهاء وبدء بطولة جديدة</button></div>';
+  }
+  if (wt.lastMsg) h += '<div class="card"><div>' + wt.lastMsg + '</div></div>';
+  if (wt.k === 'league') h += '<div class="card"><h3>الترتيب</h3>' + wtTable(KFWTour.leagueTable(wt), wt.my) + '</div>';
+  else if (wt.groups) {
+    var gm = wt.groups.filter(function (g) { return g.ids.indexOf(wt.my) >= 0; })[0];
+    if (gm && wt.stage === 'groups') h += '<div class="card"><h3>' + gm.name + '</h3>' + wtTable(KFWTour.groupTable(gm), wt.my) + '</div>';
+  }
+  if (wt.ko && wt.ko.last) h += '<div class="card"><h3>نتايج الدور اللي فات</h3>' + wt.ko.last.map(function (x) { return '<div class="muted">' + wtResult(x) + '</div>'; }).join('') + '</div>';
+  L.innerHTML = h;
+  var on = function (id, fn) { var b = $(id); if (b) b.onclick = fn; };
+  on('wnew', function () { if (wt.stage === 'done' || confirm('تنهي البطولة الحالية؟')) { wt = null; saveWT(); render(); } });
+  on('wsim', function () { var r = KFWTour.advance(wt, null); wt.lastMsg = r.mine ? wtResult(r.mine) : null; saveWT(); render(); });
+  on('wend', function () { KFWTour.simToEnd(wt); wt.lastMsg = null; saveWT(); render(); });
+  on('wplay', function () { var f = KFWTour.nextFixture(wt); pendingW = { f: f }; play(wt.my, f.home === wt.my ? f.away : f.home, 'friendly'); });
+}
+addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'kf_result' || !pendingW || !wt) return;
+  var s = e.data.result.score, f = pendingW.f; pendingW = null;
+  var mine = f.home === wt.my ? { hg: s[0], ag: s[1] } : { hg: s[1], ag: s[0] };
+  var r = KFWTour.advance(wt, mine); wt.lastMsg = r.mine ? wtResult(r.mine) : null; saveWT();
+  window.__wtDone = true; $('closeMatch').textContent = 'رجوع للبطولة';
+});
 /* ---------- names / images import (advanced) ---------- */
 function renderIdent(L, R) {
   var s = Identity.stats(), real = Identity.realNames();
@@ -475,11 +531,12 @@ function render() {
   if (tab === 'home') { document.body.classList.add('home'); renderHome(); return; } document.body.classList.remove('home');
   if (mode === 'dream' || /^d/.test(tab) && tab !== 'ident') { if (/^d/.test(tab)) { $('tabs').innerHTML = dreamTabs(); var DL = $('left'), DR = $('right'); ({ dsquad: renderDSquad, dpacks: renderDPacks, dcol: renderDCol, dplay: renderDPlay, dleague: renderDLeague, dmis: renderDMis, dmgr: renderDMgr })[tab](DL, DR); return; } }
   if (tab === 'ident') { $('tabs').innerHTML = (mode === 'dream' ? dreamTabs() : ''); renderIdent($('left'), $('right')); if (mode !== 'dream') $('tabs').innerHTML = '<button data-t="home">الرئيسية</button><button class="on">الأسماء والصور</button>'; return; }
-  var tabs = [['home', 'الرئيسية'], ['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
+  var tabs = [['home', 'الرئيسية'], ['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['wtour', 'بطولات العالم'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   var L = $('left'), R = $('right'), s = season;
   if (tab === 'career') { renderCareer(L, R); return; }
   if (tab === 'transfers') { renderTransfers(L, R); return; }
+  if (tab === 'wtour') { renderWT(L, R); return; }
   if (tab === 'quick') {
     if (typeof KF_WORLD === 'undefined') { L.innerHTML = '<div class="card"><h3>مباراة سريعة</h3><p class="muted">جاري تحميل أندية العالم...</p></div>'; KFWorld.load(function () { if (tab === 'quick') render(); }); return; }
     var ids = Object.keys(KF_TEAMS), op = '<optgroup label="مصر وأفريقيا">' + ids.map(function (id) { return '<option value="' + id + '">' + T(id).name + '</option>'; }).join('') + '</optgroup>' + KFWorld.leagues().map(function (lg) { return '<optgroup label="' + lg.country + ' · ' + lg.ar + '">' + lg.clubs.map(function (c) { return '<option value="' + c.id + '">' + c.ar + '</option>'; }).join('') + '</optgroup>'; }).join('');
