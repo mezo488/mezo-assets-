@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كيرا فوتبول</title>
 <style>
 @font-face{font-family:'Cairo';src:url('fonts/cairo-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;font-weight:400 900}
@@ -402,7 +402,23 @@ var wt = null, pendingW = null;
 try { wt = JSON.parse(localStorage.getItem('kf_wtour')); } catch (e) { wt = null; }
 function saveWT() { try { localStorage.setItem('kf_wtour', wt ? JSON.stringify(wt) : ''); } catch (e) {} }
 function wName(id) { var c = KFWorld.club(id); return c ? c.ar : id; }
+var WT_PRESETS = [
+  { id: 'uefa', name: 'دوري أبطال أوروبا (32 فريق)', q: { eng1: 5, esp1: 4, ita1: 4, ger1: 4, fra1: 3, por1: 3, ned1: 3, bel1: 2, sco1: 1, aut1: 1, sui1: 1, gre1: 1 }, groups: 8, dbl: true },
+  { id: 'lib', name: 'كوبا ليبرتادوريس (24 فريق)', q: { bra1: 6, arg1: 6, col1: 3, ecu1: 3, uru1: 2, chi1: 2, per1: 2 }, groups: 6, dbl: true },
+  { id: 'afc', name: 'دوري أبطال آسيا (12 فريق من الدوريات المتاحة)', q: { jpn1: 4, kor1: 4, ksa1: 4 }, groups: 3, dbl: true },
+  { id: 'euro', name: 'أمم أوروبا (16 منتخب)', n: ['England', 'Spain', 'France', 'Portugal', 'Germany', 'Netherlands', 'Norway', 'Belgium', 'Croatia', 'Turkiye', 'Sweden', 'Switzerland', 'Austria', 'Scotland', 'Bosnia-Herzegovina', 'Czechia'], groups: 4 },
+  { id: 'afcon', name: 'كأس الأمم الأفريقية (10 منتخبات)', n: ['Egypt', 'Morocco', 'Senegal', 'Algeria', 'Ivory Coast', 'Ghana', 'Democratic Republic of the Congo', 'South Africa', 'Cape Verde', 'Tunisia'], groups: 2 },
+  { id: 'copa', name: 'كوبا أمريكا (10 منتخبات)', n: ['Argentina', 'Brazil', 'Uruguay', 'Ecuador', 'Colombia', 'Paraguay', 'Mexico', 'United States', 'Canada', 'Panama'], groups: 2 },
+  { id: 'asiacup', name: 'كأس آسيا (9 منتخبات)', n: ['Japan', 'South Korea', 'Iran', 'Saudi Arabia', 'Australia', 'Uzbekistan', 'Qatar', 'Jordan', 'Iraq'], groups: 3 }
+];
+function wtPreset(id) {
+  var p = WT_PRESETS.filter(function (x) { return x.id === id; })[0], all = KFWorld.leagues(), clubs = [];
+  if (p.q) Object.keys(p.q).forEach(function (lid) { var lg = all.filter(function (l) { return l.id === lid; })[0]; if (lg) lg.clubs.slice().sort(function (a, b) { return b.strength - a.strength; }).slice(0, p.q[lid]).forEach(function (c) { clubs.push(c); }); });
+  else { var nat = all.filter(function (l) { return l.id === 'nat'; })[0]; p.n.forEach(function (en) { var c = nat.clubs.filter(function (x) { return x.en === en; })[0]; if (c) clubs.push(c); }); }
+  return { p: p, clubs: clubs };
+}
 function wtStart(kind, lgId, myId) {
+  if (kind === 'comp') { var pr = wtPreset(lgId); if (!pr.clubs.length) return; var st0 = {}; pr.clubs.forEach(function (c) { st0[c.id] = c.strength; }); wt = KFWTour.create('wc', pr.clubs.map(function (c) { return c.id; }), st0, myId, Date.now() % 1e9, pr.p.name, { groups: pr.p.groups, double: !!pr.p.dbl }); saveWT(); return; }
   var lg = KFWorld.leagues().filter(function (l) { return l.id === lgId; })[0]; if (!lg) return;
   var ids = lg.clubs.map(function (c) { return c.id; }), str = {}; lg.clubs.forEach(function (c) { str[c.id] = c.strength; });
   if (kind === 'wc') { lg = KFWorld.leagues().filter(function (l) { return l.id === 'nat'; })[0]; ids = lg.clubs.map(function (c) { return c.id; }); str = {}; lg.clubs.forEach(function (c) { str[c.id] = c.strength; }); }
@@ -416,8 +432,9 @@ function renderWT(L, R) {
   R.innerHTML = '<div class="card"><h3>إزاي بتشتغل</h3><div class="muted" style="line-height:1.9">بتلعب مبارياتك أنت، وباقي المباريات بتتحسب تلقائي حسب قوة الفرق. الدوري: ذهاب وإياب. الكأس: خروج المغلوب من مباراة واحدة (ووقت إضافي وترجيح). كأس العالم: 12 مجموعة وأفضل 8 تالتين وبعدها خروج المغلوب. الدرجات والصعود والهبوط لسه مش متوصلة هنا.</div></div>';
   if (!wt) {
     var lgs = KFWorld.leagues().filter(function (l) { return l.id !== 'nat'; }), nat = KFWorld.leagues().filter(function (l) { return l.id === 'nat'; })[0];
-    L.innerHTML = '<div class="card"><h3>بطولات العالم</h3><div class="fx"><span>النوع</span><select id="wk"><option value="league">دوري</option><option value="cup">كأس (خروج المغلوب)</option><option value="wc">كأس العالم (منتخبات)</option></select></div><div class="fx"><span>الدوري</span><select id="wl">' + lgs.map(function (l) { return '<option value="' + l.id + '">' + l.country + ' · ' + l.ar + '</option>'; }).join('') + '</select></div><div class="fx"><span>فريقك</span><select id="wm"></select></div><button class="primary" id="wgo" style="margin-top:10px;width:100%">ابدأ البطولة</button></div>';
-    var fill = function () { var k = $('wk').value, lg = k === 'wc' ? nat : lgs.filter(function (l) { return l.id === $('wl').value; })[0]; $('wl').disabled = k === 'wc'; $('wm').innerHTML = lg.clubs.map(function (c) { return '<option value="' + c.id + '">' + c.ar + '</option>'; }).join(''); };
+    L.innerHTML = '<div class="card"><h3>بطولات العالم</h3><div class="fx"><span>النوع</span><select id="wk"><option value="league">دوري</option><option value="cup">كأس (خروج المغلوب)</option><option value="wc">كأس العالم (منتخبات)</option><option value="comp">بطولة قارية / أمم</option></select></div><div class="fx"><span id="wll">الدوري</span><select id="wl">' + lgs.map(function (l) { return '<option value="' + l.id + '">' + l.country + ' · ' + l.ar + '</option>'; }).join('') + '</select></div><div class="fx"><span>فريقك</span><select id="wm"></select></div><button class="primary" id="wgo" style="margin-top:10px;width:100%">ابدأ البطولة</button></div>';
+    var fillL = function () { var k = $('wk').value; if (k === $('wl').dataset.k && $('wl').options.length) return; $('wl').innerHTML = k === 'comp' ? WT_PRESETS.map(function (p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join('') : lgs.map(function (l) { return '<option value="' + l.id + '">' + l.country + ' · ' + l.ar + '</option>'; }).join(''); $('wl').dataset.k = k; };
+    var fill = function () { fillL(); var k = $('wk').value, tl = k === 'comp' ? 'البطولة' : (k === 'cup' ? 'الدوري' : 'الدوري'); if ($('wll')) $('wll').textContent = tl; L = k === 'comp' ? null : (k === 'wc' ? nat : lgs.filter(function (l) { return l.id === $('wl').value; })[0]), cl = k === 'comp' ? wtPreset($('wl').value).clubs : (L ? L.clubs : []); $('wl').disabled = k === 'wc'; $('wm').innerHTML = cl.map(function (c) { return '<option value="' + c.id + '">' + c.ar + '</option>'; }).join(''); };
     $('wk').onchange = fill; $('wl').onchange = fill; fill();
     $('wgo').onclick = function () { wtStart($('wk').value, $('wl').value, $('wm').value); render(); };
     return;

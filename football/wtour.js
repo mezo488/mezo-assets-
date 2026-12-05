@@ -9,16 +9,18 @@
   function pow2(n) { var s = 1; while (s < n) s *= 2; return s; }
 
   // kind: 'league' | 'cup' | 'wc'. ids: team ids. str: {id: strength}. name: label
-  function create(kind, ids, str, my, seed, name) {
-    var st = { k: kind, name: name || '', ids: ids.slice(), str: str, my: my, seed: seed || 1, n: 0, round: 0, results: [], stage: kind === 'league' ? 'league' : kind === 'cup' ? 'ko' : 'groups', champion: null, log: [] };
+  function create(kind, ids, str, my, seed, name, opts) {
+    opts = opts || {};
+    var st = { k: kind, name: name || '', ids: ids.slice(), str: str, my: my, seed: seed || 1, n: 0, round: 0, results: [], stage: kind === 'league' ? 'league' : kind === 'cup' ? 'ko' : 'groups', dbl: !!opts.double, champion: null, log: [] };
     var r = rnd(st);
     if (kind === 'league') st.sched = C.roundRobin(shuffle(ids, r), true);
     else if (kind === 'cup') startKO(st, ids);
     else {
-      var order = byStr(st, ids), G = Math.floor(ids.length / 4), pots = [], g = [];
+      var order = byStr(st, ids), G = opts.groups || Math.floor(ids.length / 4), pots = [], g = [];
       for (var i = 0; i < G; i++) g.push([]);
-      for (var p = 0; p < 4; p++) { var pot = shuffle(order.slice(p * G, (p + 1) * G), r); pot.forEach(function (t, gi) { g[gi].push(t); }); }
-      st.groups = g.map(function (m, gi) { return { name: 'المجموعة ' + String.fromCharCode(65 + gi), ids: m, sched: C.roundRobin(m, false), res: [] }; });
+      for (var p = 0; p * G < order.length; p++) { var pot = shuffle(order.slice(p * G, (p + 1) * G), r); pot.forEach(function (t, gi) { g[gi].push(t); }); }
+      st.groups = g.map(function (m, gi) { return { name: 'المجموعة ' + String.fromCharCode(65 + gi), ids: m, sched: C.roundRobin(m, st.dbl), res: [] }; });
+      st.gr = Math.max.apply(null, st.groups.map(function (x) { return x.sched.length; }));
     }
     return st;
   }
@@ -45,7 +47,7 @@
   }
   function label(st) {
     if (st.stage === 'league') return 'الجولة ' + (st.round + 1) + ' من ' + st.sched.length;
-    if (st.stage === 'groups') return 'دور المجموعات · الجولة ' + (st.round + 1) + ' من 3';
+    if (st.stage === 'groups') return 'دور المجموعات · الجولة ' + (st.round + 1) + ' من ' + st.gr;
     if (st.stage === 'ko') return koName(st);
     return 'انتهت البطولة';
   }
@@ -63,7 +65,7 @@
     if (st.stage === 'league') { res.forEach(function (x) { st.results.push({ home: x.home, away: x.away, hg: x.hg, ag: x.ag }); }); st.round++; if (st.round >= st.sched.length) { st.stage = 'done'; st.champion = leagueTable(st)[0].id; } }
     else if (st.stage === 'groups') {
       res.forEach(function (x) { st.groups[x.gi].res.push({ home: x.home, away: x.away, hg: x.hg, ag: x.ag }); }); st.round++;
-      if (st.round >= 3) {
+      if (st.round >= st.gr) {
         var firsts = [], thirds = [];
         st.groups.forEach(function (g) { var t = groupTable(g); firsts.push(t[0].id, t[1].id); thirds.push(t[2]); });
         thirds.sort(function (a, b) { return b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf; });
