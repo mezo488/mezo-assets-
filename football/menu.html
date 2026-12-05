@@ -337,6 +337,18 @@ function renderDCol(L, R) {
   if (dView && st.cards[dView]) { var e = st.cards[dView], inx = st.xi.indexOf(dView) >= 0; h += '<div class="card dsel">' + cardHTML(e.c, { n: e.n }) + '<div><b>' + cName(e.c) + '</b><div class="muted">' + Identity.team(e.c.team, KF_TEAMS[e.c.team] || {}).name + ' · ' + KFDream.RAR[KFDream.rarOf(e.c.rating)].ar + (e.c.sp ? ' · ' + (e.c.spAr || 'بطاقة خاصة') + ' ★' : '') + '</div><button data-sell="' + dView + '"' + (inx && e.n <= 1 ? ' disabled' : '') + '>' + (inx && e.n <= 1 ? 'في التشكيلة' : 'بيع بـ 🪙 ' + fm(KFDream.sellValue(e.c))) + '</button> ' + ((st.cards[dView].lv || 0) < 5 ? '<button class="primary" data-upg="' + dView + '">ترقية +' + ((st.cards[dView].lv || 0) + 1) + ' · 🪙 ' + fm(KFDream.upgCost(st.cards[dView])) + (st.cards[dView].n > 1 ? ' (خصم للمكرر)' : '') + '</button>' : '<span class="muted">أعلى مستوى</span>') + '</div></div>'; }
   R.innerHTML = h;
 }
+/* ---------- stadium and academy ---------- */
+function renderDCamp(L, R) {
+  var st = ensureDream(), sl = KFDream.stadLv(st), al = KFDream.acadLv(st), ai = KFDream.acadInfo(st), bonus = Math.round(KFDream.STAD.bonus * sl * 100);
+  var h = dreamTop();
+  h += '<div class="card"><h3>الملعب · المستوى ' + sl + ' من 3</h3><div class="muted">كل مستوى بيزود كوينز الماتشات 5%. عندك دلوقتي +' + bonus + '%</div>' + (sl < 3 ? '<button class="primary" id="campStad" style="margin-top:8px;width:100%">طوّر بـ 🪙 ' + fm(KFDream.STAD.costs[sl]) + '</button>' : '<div class="muted" style="margin-top:8px">أعلى مستوى</div>') + '</div>';
+  h += '<div class="card"><h3>الأكاديمية · المستوى ' + al + ' من 3</h3><div class="muted">بتطلع لك لاعب كل 6 ساعات، وتقييمه بين ' + ai.band[0] + ' و' + ai.band[1] + '</div>' + (ai.ready ? '<button class="primary" id="campTake" style="margin-top:8px;width:100%">استلم اللاعب</button>' : '<div class="muted" style="margin-top:8px">اللاعب الجاي بعد ' + Math.ceil(ai.wait / 60000) + ' دقيقة</div>') + (al < 3 ? '<button id="campAcad" style="margin-top:8px;width:100%">طوّر بـ 🪙 ' + fm(KFDream.ACAD.costs[al]) + '</button>' : '<div class="muted" style="margin-top:8px">أعلى مستوى</div>') + '</div>';
+  L.innerHTML = h;
+  R.innerHTML = '<div class="card"><h3>إزاي بتشتغل</h3><div class="muted" style="line-height:1.9">الملعب بيكسب فلوس أكتر من كل ماتش تلعبه، وده بيفضل معاك على طول. الأكاديمية بتطلع لاعب جديد كل 6 ساعات، وكل مستوى بيرفع تقييم اللاعبين اللي بتطلعهم. الاتنين بيتطوروا بالكوينز.</div></div>';
+  var b1 = $('campStad'); if (b1) b1.onclick = function () { var s2 = ensureDream(); if (KFDream.stadUp(s2)) { KFDream.save(s2); toast('الملعب بقى مستوى ' + s2.stad); render(); } else toast('مش معاك كوينز كفاية'); };
+  var b2 = $('campAcad'); if (b2) b2.onclick = function () { var s2 = ensureDream(); if (KFDream.acadUp(s2)) { KFDream.save(s2); toast('الأكاديمية بقت مستوى ' + s2.acad); render(); } else toast('مش معاك كوينز كفاية'); };
+  var b3 = $('campTake'); if (b3) b3.onclick = function () { var s2 = ensureDream(), c = KFDream.acadTake(s2); if (c) { KFDream.save(s2); revealPack([{ card: c, dup: false }], 'لاعب الأكاديمية'); } else toast('لسه اللاعب مش جاهز'); };
+}
 /* ---------- dream cup ---------- */
 function dName(id) { if (id === 'dream') return 'فريق الأحلام'; var t = KF_TEAMS[id]; return (t && t.name) || id; }
 function cupStart() {
@@ -577,7 +589,7 @@ document.addEventListener('click', function (e) {
   else if (g('[data-dreset]')) { if (confirm('تمسح فريق الأحلام الحالي وتبدأ من الأول؟')) { KFDream.wipe(); dr = null; render(); } }
 });
 
-function dreamTabs() { return [['home', 'الرئيسية'], ['dsquad', 'فريقي'], ['dpacks', 'الباكدجات'], ['dcol', 'المجموعة'], ['dplay', 'التحديات'], ['dleague', 'الدوري'], ['dmis', 'المهام'], ['dsbc', 'تحديات التشكيل'], ['dach', 'الإنجازات'], ['dcup', 'كأس الحلم'], ['dmgr', 'المدربين']].map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }
+function dreamTabs() { return [['home', 'الرئيسية'], ['dsquad', 'فريقي'], ['dpacks', 'الباكدجات'], ['dcol', 'المجموعة'], ['dplay', 'التحديات'], ['dleague', 'الدوري'], ['dmis', 'المهام'], ['dsbc', 'تحديات التشكيل'], ['dach', 'الإنجازات'], ['dcup', 'كأس الحلم'], ['dcamp', 'الملعب والأكاديمية'], ['dmgr', 'المدربين']].map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join(''); }
 function renderHome() {
   var c = career, feat = '';
   function row(a, b) { return '<div class="row"><span>' + a + '</span><b>' + b + '</b></div>'; }
@@ -597,7 +609,7 @@ function renderHome() {
     var st = ensureDream(), lad = KFDream.ladder(KF_TEAMS), lvl = Math.min(st.level, KFDream.LEVELS), opp = T(lad[lvl - 1]);
     feat = '<div class="fcard"><h4>فريق الأحلام</h4><div class="big">🪙 ' + fm(st.coins) + '</div>' + row('تقييم الفريق', KFDream.teamRating(st)) + row('الكروت', KFDream.owned(st).length) + row('فوز / تعادل / خسارة', st.wins + ' / ' + st.draws + ' / ' + st.losses) + '</div>' +
       '<div class="fcard"><h4>التحدي الجاي</h4><div class="vs"><span>تحدي ' + lvl + '</span><span class="s">' + opp.name + '</span></div><button class="cta" data-go="dplay">العب التحدي</button></div>';
-    tiles = [['dsquad', 'p1', '🧩', 'فريقي', 'رتب الـ 11'], ['dpacks', 'p3', '🎴', 'الباكدجات', 'افتح كروت'], ['dcol', 'p2', '🗂', 'المجموعة', 'كروتك وبيع'], ['dplay', 'p4', '⚔', 'التحديات', 'العب واكسب'], ['dleague', 'p1', '🥇', 'الدوري', '5 درجات'], ['dmis', 'p3', '🎯', 'المهام', 'يومي وأسبوعي'], ['dsbc', 'p2', '🧱', 'تحديات التشكيل', 'رتّب واكسب'], ['dach', 'p4', '🏅', 'الإنجازات', 'اللي عملته'], ['dcup', 'p1', '🏆', 'كأس الحلم', '8 فرق'], namesT, ['ident', '', '🖼', 'الأسماء والصور', 'اختياري'], ['settings', '', '⚙', 'الإعدادات', 'الصعوبة والوقت'], ['mode:career', '', '🏟', 'وضع المسيرة', 'الدوري والمسيرة']];
+    tiles = [['dsquad', 'p1', '🧩', 'فريقي', 'رتب الـ 11'], ['dpacks', 'p3', '🎴', 'الباكدجات', 'افتح كروت'], ['dcol', 'p2', '🗂', 'المجموعة', 'كروتك وبيع'], ['dplay', 'p4', '⚔', 'التحديات', 'العب واكسب'], ['dleague', 'p1', '🥇', 'الدوري', '5 درجات'], ['dmis', 'p3', '🎯', 'المهام', 'يومي وأسبوعي'], ['dsbc', 'p2', '🧱', 'تحديات التشكيل', 'رتّب واكسب'], ['dach', 'p4', '🏅', 'الإنجازات', 'اللي عملته'], ['dcup', 'p1', '🏆', 'كأس الحلم', '8 فرق'], ['dcamp', 'p3', '🏟', 'الملعب والأكاديمية', 'طوّر واكسب'], namesT, ['ident', '', '🖼', 'الأسماء والصور', 'اختياري'], ['settings', '', '⚙', 'الإعدادات', 'الصعوبة والوقت'], ['mode:career', '', '🏟', 'وضع المسيرة', 'الدوري والمسيرة']];
   }
   var sw = '<div class="modes"><button class="' + (mode === 'career' ? 'on' : '') + '" data-mode="career">🏟 وضع المسيرة</button><button class="' + (mode === 'dream' ? 'on' : '') + '" data-mode="dream">⭐ فريق الأحلام</button></div>';
   $('home').innerHTML = '<div class="logo"><div class="ball">⚽</div><div><b>كيرا فوتبول</b><small>' + (mode === 'dream' ? 'فريق الأحلام · كروت وباكدجات' : 'الدوري المصري · مسيرة كاملة') + '</small></div></div>' + sw + '<div class="feat">' + feat + '</div><div class="tiles t' + tiles.length + '">' + tiles.map(function (t) { return '<button class="tile ' + t[1] + '" data-go="' + t[0] + '"><i>' + t[2] + '</i>' + t[3] + '<small>' + t[4] + '</small></button>'; }).join('') + '</div>';
@@ -612,10 +624,11 @@ document.addEventListener('click', function (e) {
 });
 function render() {
   if (tab === 'home') { document.body.classList.add('home'); renderHome(); return; } document.body.classList.remove('home');
-  if (mode === 'dream' || /^d/.test(tab) && tab !== 'ident') { if (/^d/.test(tab)) { $('tabs').innerHTML = dreamTabs(); var DL = $('left'), DR = $('right'); ({ dsquad: renderDSquad, dpacks: renderDPacks, dcol: renderDCol, dplay: renderDPlay, dleague: renderDLeague, dmis: renderDMis, dsbc: renderDSBC, dach: renderDAch, dcup: renderDCup, dmgr: renderDMgr })[tab](DL, DR); return; } }
+  if (mode === 'dream' || /^d/.test(tab) && tab !== 'ident') { if (/^d/.test(tab)) { $('tabs').innerHTML = dreamTabs(); (function(){var a=$('tabs').querySelector('.on'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});})(); var DL = $('left'), DR = $('right'); ({ dsquad: renderDSquad, dpacks: renderDPacks, dcol: renderDCol, dplay: renderDPlay, dleague: renderDLeague, dmis: renderDMis, dsbc: renderDSBC, dach: renderDAch, dcup: renderDCup, dcamp: renderDCamp, dmgr: renderDMgr })[tab](DL, DR); return; } }
   if (tab === 'ident') { $('tabs').innerHTML = (mode === 'dream' ? dreamTabs() : ''); renderIdent($('left'), $('right')); if (mode !== 'dream') $('tabs').innerHTML = '<button data-t="home">الرئيسية</button><button class="on">الأسماء والصور</button>'; return; }
   var tabs = [['home', 'الرئيسية'], ['career', 'المسيرة'], ['quick', 'مباراة سريعة'], ['wtour', 'بطولات العالم'], ['transfers', 'سوق الانتقالات'], ['league', cname('egypt_league', KF_COMPS.egypt_league)], ['cup', cname('egypt_cup', KF_COMPS.egypt_cup)], ['caf', cname('caf_cl', KF_COMPS.caf_cl)]];
   $('tabs').innerHTML = tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  (function(){var a=$('tabs').querySelector('.on'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});})();
   var L = $('left'), R = $('right'), s = season;
   if (tab === 'career') { renderCareer(L, R); return; }
   if (tab === 'transfers') { renderTransfers(L, R); return; }

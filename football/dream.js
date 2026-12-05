@@ -109,7 +109,7 @@
   function levelInfo(l) { return { level: l, diff: Math.min(0.9, 0.18 + l * 0.075), win: 500 + l * 250, draw: 200 + l * 60, loss: 100 + l * 20, bonus: l >= 8 ? 'elite' : l >= 5 ? 'gold' : l >= 3 ? 'silver' : 'bronze' }; }
   function result(st, level, gf, ga) {
     var li = levelInfo(level), out = { coins: 0, pack: null, res: gf > ga ? 'W' : gf === ga ? 'D' : 'L' };
-    out.coins = (out.res === 'W' ? li.win : out.res === 'D' ? li.draw : li.loss) + gf * 50 + (ga === 0 ? 150 : 0);
+    out.coins = Math.round(((out.res === 'W' ? li.win : out.res === 'D' ? li.draw : li.loss) + gf * 50 + (ga === 0 ? 150 : 0)) * (1 + STAD.bonus * stadLv(st)));
     if (out.res === 'W') { st.wins++; st.streak++; if (st.streak >= 3) out.coins += 100 * Math.min(5, st.streak - 2); if (!st.cleared[level]) { st.cleared[level] = 1; out.pack = li.bonus; if (level === st.level && st.level < LEVELS) st.level++; } }
     else { if (out.res === 'D') st.draws++; else st.losses++; st.streak = 0; }
     track(st, 'matches', 1); track(st, 'goals', gf); if (ga === 0) track(st, 'cs', 1); if (out.res === 'W') track(st, 'wins', 1);
@@ -144,6 +144,36 @@
     { id: 's5', ar: 'كارت خاص واحد في التشكيلة', t: 1, pack: 'gold' },
     { id: 's6', ar: 'كل الـ11 بتقييم 76 أو أكتر', t: 76, coins: 2500 }
   ];
+  // الملعب والأكاديمية
+  var STAD = { costs: [1500, 4000, 9000], bonus: 0.05 };
+  var ACAD = { costs: [2000, 5000, 12000], every: 6 * 3600 * 1000, band: [[60, 72], [65, 76], [70, 80], [75, 84]] };
+  function stadLv(st) { return st.stad || 0; }
+  function acadLv(st) { return st.acad || 0; }
+  function stadUp(st) {
+    var lv = stadLv(st); if (lv >= 3) return null;
+    var c = STAD.costs[lv]; if (st.coins < c) return null;
+    st.coins -= c; st.stad = lv + 1; return st.stad;
+  }
+  function acadUp(st) {
+    var lv = acadLv(st); if (lv >= 3) return null;
+    var c = ACAD.costs[lv]; if (st.coins < c) return null;
+    st.coins -= c; st.acad = lv + 1; return st.acad;
+  }
+  function acadInfo(st) {
+    var lv = acadLv(st), last = st.acadAt || 0, wait = Math.max(0, last + ACAD.every - Date.now());
+    return { lv: lv, ready: wait <= 0, wait: wait, band: ACAD.band[lv], nextCost: lv < 3 ? ACAD.costs[lv] : 0 };
+  }
+  function acadTake(st) {
+    var i = acadInfo(st); if (!i.ready) return null;
+    var b = i.band, all = pool || [], cand = all.filter(function (c) { return c.rating >= b[0] && c.rating <= b[1]; });
+    if (!cand.length) cand = all.slice();
+    if (!cand.length) return null;
+    var pick = cand[Math.floor(Math.random() * cand.length)], c = {};
+    Object.keys(pick).forEach(function (k) { c[k] = pick[k]; });
+    c.id = pick.id + ':acad' + Date.now(); c.rating = Math.min(88, pick.rating + 2);
+    st.cards[c.id] = { c: c, n: 1 }; st.acadAt = Date.now();
+    return c;
+  }
   // إنجازات: بتتحسب من الإحصائيات الموجودة أصلا، مفيش عداد جديد
   var ACH = [
     { id: 'a1', ar: 'أول فوز', t: 1, f: function (st) { return st.wins; } },
@@ -245,7 +275,7 @@
     L.pts += res === 'W' ? 3 : res === 'D' ? 1 : 0; L.gf += gf; L.ga += ga; L.i++; L.res.push([gf, ga]);
     track(st, 'matches', 1); track(st, 'goals', gf); if (res === 'W') track(st, 'wins', 1); if (ga === 0) track(st, 'cs', 1);
     st.gf += gf; st.ga += ga; if (res === 'W') st.wins++; else if (res === 'D') st.draws++; else st.losses++;
-    var out = { coins: coins, res: res, pack: null, note: null };
+    var out = { coins: Math.round(coins * (1 + STAD.bonus * stadLv(st))), res: res, pack: null, note: null };
     if (L.i >= 10) {
       var rows = lgTable(st), pos = 1 + rows.filter(function (x) { return !x.you && x.pts > L.pts; }).length;
       var move = pos <= 3 && L.tier > 1 ? 'up' : pos >= 9 && L.tier < 5 ? 'down' : 'stay', nt = move === 'up' ? L.tier - 1 : move === 'down' ? L.tier + 1 : L.tier;
@@ -259,5 +289,5 @@
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.cards) return s; } catch (e) {} return null; }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  return { ACH: ACH, achList: achList, lineupSave: lineupSave, lineupLoad: lineupLoad, lineupDel: lineupDel, SBC: SBC, sbcInfo: sbcInfo, sbcClaim: sbcClaim, SPECIAL: SPECIAL, MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
+  return { STAD: STAD, ACAD: ACAD, stadLv: stadLv, acadLv: acadLv, stadUp: stadUp, acadUp: acadUp, acadInfo: acadInfo, acadTake: acadTake, ACH: ACH, achList: achList, lineupSave: lineupSave, lineupLoad: lineupLoad, lineupDel: lineupDel, SBC: SBC, sbcInfo: sbcInfo, sbcClaim: sbcClaim, SPECIAL: SPECIAL, MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
 });
