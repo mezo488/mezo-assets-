@@ -383,7 +383,9 @@ function renderDSBC(L, R) {
 function renderDAch(L, R) {
   var st = ensureDream(), xs = KFDream.achList(st), got = xs.filter(function (x) { return x.done; }).length;
   function b(x) { return '<div class="lv ' + (x.done ? 'done' : '') + '"><span class="lt">' + (x.done ? '🏅 ' : '🔒 ') + x.ar + '<small>' + x.have + ' / ' + x.t + '</small></span><span class="lr">' + (x.done ? '<b>خلص</b>' : '') + '</span></div>'; }
-  L.innerHTML = dreamTop() + '<div class="card"><h3>الإنجازات</h3><div class="muted">' + got + ' من ' + xs.length + ' إنجاز</div></div>' + xs.map(b).join('');
+  var pl = (st.wins || 0) + (st.draws || 0) + (st.losses || 0), pct = pl ? Math.round(st.wins / pl * 100) : 0;
+  var stats = '<div class="card"><h3>إحصائياتك</h3><table class="tb"><tr><th>لعبت</th><th>فوز</th><th>تعادل</th><th>خسارة</th></tr><tr><td>' + pl + '</td><td>' + (st.wins || 0) + '</td><td>' + (st.draws || 0) + '</td><td>' + (st.losses || 0) + '</td></tr></table><div class="muted" style="margin-top:6px">نسبة الفوز ' + pct + '% · أهداف معاك ' + (st.gf || 0) + ' · عليك ' + (st.ga || 0) + ' · أطول سلسلة فوز ' + (st.best || 0) + '</div></div>';
+  L.innerHTML = dreamTop() + stats + '<div class="card"><h3>الإنجازات</h3><div class="muted">' + got + ' من ' + xs.length + ' إنجاز</div></div>' + xs.map(b).join('');
   R.innerHTML = '<div class="card"><h3>إزاي بتتحسب</h3><div class="muted" style="line-height:1.9">الإنجازات بتتقاس على حاجات بتعملها فعلا: الانتصارات والأهداف والباكدجات اللي فتحتها، الدرجات اللي خلصتها، الكروت الخاصة اللي معاك، تحديات التشكيل، وتقييم فريقك. مفيش حاجة بتتوقف ولا بتتصفر، بتزيد لوحدها.</div></div>';
 }
 function playLeague() {
