@@ -11,6 +11,11 @@
     { id: 'gold', ar: 'باكدج ذهبي', price: 5000, cards: 5, w: [0, 22, 56, 19, 3], min: 2, note: 'كارت ذهبي على الأقل وفرصة للنادر' },
     { id: 'elite', ar: 'باكدج النجوم', price: 14000, cards: 5, w: [0, 0, 40, 48, 12], min: 3, note: 'كارت نادر على الأقل وفرصة للأسطورة' }
   ];
+  // بطاقة خاصة: نسخة أقوى من نفس اللاعب بإطار مختلف، وممكن تمتلكها مع النسخة العادية
+  var SPECIAL = [
+    { id: 'gold', ar: 'خاصة', min: 74, boost: 3, ch: { bronze: 0.03, silver: 0.05, gold: 0.09, elite: 0.14 } },
+    { id: 'icon', ar: 'أيقونة', min: 84, boost: 4, ch: { bronze: 0.0, silver: 0.01, gold: 0.03, elite: 0.07 } }
+  ];
   var FORMS = ['4-4-2', '4-3-3', '3-5-2'];
   var LEVELS = 10;
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -77,10 +82,18 @@
     var pk = PACKS.filter(function (p) { return p.id === packId; })[0]; if (!pk) return null; if (!free && st.coins < pk.price) return null;
     if (!free) st.coins -= pk.price; st.packsOpened++; track(st, 'packs', 1);
     var r = rng(hash(st.seed + ':' + st.packsOpened + ':' + packId)), got = [];
-    for (var i = 0; i < pk.cards; i++) { var rar = roll(r, pk.w, i === pk.cards - 1 ? pk.min : 0); got.push(pick(r, rar)); }
+    for (var i = 0; i < pk.cards; i++) { var rar = roll(r, pk.w, i === pk.cards - 1 ? pk.min : 0); got.push(specialise(r, pick(r, rar), pk.id)); }
     // order cheap to rare so the best card is revealed last
     got.sort(function (a, b) { return a.rating - b.rating; });
     return got.map(function (c) { var had = st.cards[c.id]; if (had) had.n++; else st.cards[c.id] = { c: c, n: 1 }; return { card: c, dup: !!had }; });
+  }
+  function specialise(r, c, packId) {
+    var t = null;
+    for (var i = SPECIAL.length - 1; i >= 0; i--) { var sp = SPECIAL[i]; if (c.rating >= sp.min && r() < (sp.ch[packId] || 0)) { t = sp; break; } }
+    if (!t) return c;
+    var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; });
+    o.rating = Math.min(95, c.rating + t.boost); o.base = c.rating; o.sp = t.id; o.spAr = t.ar; o.id = c.id + ':' + t.id;
+    return o;
   }
   function sell(st, id, all) {
     var e = st.cards[id]; if (!e) return 0; if (st.xi.indexOf(id) >= 0 && e.n <= 1) return -1;
@@ -178,5 +191,5 @@
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && s.cards) return s; } catch (e) {} return null; }
   function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  return { MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
+  return { SPECIAL: SPECIAL, MGR: MGR, mgrState: mgrState, mgrOf: mgrOf, effTac: effTac, buyMgr: buyMgr, setMgr: setMgr, TACS: TACS, aiTac: aiTac, upgCost: upgCost, upgrade: upgrade, MIS: MIS, missions: missions, claim: claim, track: track, TIER_AR: TIER_AR, lgInit: lgInit, lgInfo: lgInfo, lgTable: lgTable, lgResult: lgResult, cardOf: cardOf, RAR: RAR, PACKS: PACKS, FORMS: FORMS, LEVELS: LEVELS, init: init, buildPool: buildPool, fresh: fresh, rarOf: rarOf, sellValue: sellValue, owned: owned, autoXI: autoXI, chem: chem, roster: roster, teamRating: teamRating, valid: valid, openPack: openPack, sell: sell, sellDupes: sellDupes, ladder: ladder, levelInfo: levelInfo, result: result, load: load, save: save, wipe: wipe, pool: function () { return pool; } };
 });

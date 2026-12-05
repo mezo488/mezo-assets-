@@ -106,6 +106,10 @@ body.home{background:#07090d;overflow-x:hidden}
 .pc .ch{position:absolute;bottom:-2px;left:0;right:0;font-size:7px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px #000;display:none}.pc.sm .ch{display:block;top:-2px;bottom:auto;left:3px;right:auto;text-align:left;font-size:7px}.ch.c0{color:#aaa}.ch.c1{color:#ffb86b}.ch.c2{color:#ffe36b}.ch.c3{color:#7dffa0}
 .pc.r0{background:linear-gradient(160deg,#d89a67,#8a5326)}.pc.r1{background:linear-gradient(160deg,#eef2f7,#8d99a8)}.pc.r2{background:linear-gradient(160deg,#ffe58a,#c79a1a)}
 .pc.r3{background:linear-gradient(160deg,#7ae6ff,#2d6fe0);color:#06163a}.pc.r4{background:linear-gradient(160deg,#ff7fe6,#6a2ad8);color:#fff;box-shadow:0 0 18px rgba(255,100,230,.8),inset 0 0 0 2px rgba(255,255,255,.6)}
+.pc.sp{box-shadow:0 0 20px rgba(255,206,84,.85),inset 0 0 0 2px rgba(255,255,255,.75)}
+.pc.sp-gold{background:linear-gradient(160deg,#ffe9a8,#d3a02a 55%,#7a5406);color:#241800}
+.pc.sp-icon{background:linear-gradient(160deg,#fff3c4 0%,#c9a227 38%,#3a2a06 78%,#120c02);color:#fff}
+.pc .spb{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:9px;line-height:10px;color:#ffe07a;text-shadow:0 0 6px rgba(255,200,60,.95),0 1px 2px #000;z-index:3}.pc.xs .spb{display:none}
 .pill.rr0{background:#8a5326}.pill.rr1{background:#6d7886}.pill.rr2{background:#a8821a}.pill.rr3{background:#2d6fe0}.pill.rr4{background:#6a2ad8}
 .pc .lvs{position:absolute;top:50%;left:4px;background:#000b;color:#ffe36b;border-radius:6px;padding:0 4px;font-size:10px;font-weight:900}.dgrid{display:flex;flex-wrap:wrap;gap:8px}
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -295,7 +299,7 @@ function cName(c) { var l = Identity.players(c.team), p = null; for (var i = 0; 
 function cardHTML(c, o) {
   o = o || {}; var r = KFDream.rarOf(c.rating), ph = Identity.photo(c.team, c.number), nm = cName(c), parts = nm.split(' '), short = parts.length > 1 ? parts[parts.length - 1] : nm;
   var wc = KFWorld.isWorld(c.team) && KFWorld.club(c.team), pw = wc ? { name: wc.ar, short: wc.ar, kit: wc.kit } : Identity.team(c.team, KF_TEAMS[c.team] || {});
-  return '<div class="pc r' + r + (o.sel ? ' sel' : '') + (o.small ? ' sm' : '') + (o.xs ? ' xs' : '') + '" ' + (o.attr || '') + '><div class="pr">' + c.rating + '</div><div class="pp">' + c.pos + '</div>' + (o.chem != null ? '<div class="ch c' + o.chem + '">' + '●'.repeat(o.chem) + '</div>' : '') +
+  return '<div class="pc r' + r + (c.sp ? ' sp sp-' + c.sp : '') + (o.sel ? ' sel' : '') + (o.small ? ' sm' : '') + (o.xs ? ' xs' : '') + '" ' + (o.attr || '') + '>' + (c.sp ? '<div class="spb" title="' + (c.spAr || 'خاصة') + '">★</div>' : '') + '<div class="pr">' + c.rating + '</div><div class="pp">' + c.pos + '</div>' + (o.chem != null ? '<div class="ch c' + o.chem + '">' + '●'.repeat(o.chem) + '</div>' : '') +
     '<div class="pi">' + (ph ? '<img src="' + ph + '" alt="">' : '<b>' + c.number + '</b>') + '</div><div class="pn">' + short + '</div><div class="pt">' + crest(c.team) + '</div>' + (o.n > 1 ? '<div class="px">×' + o.n + '</div>' : '') + (c.lv ? '<div class="lvs">+' + c.lv + '</div>' : '') + '</div>';
 }
 function dreamTop() {
@@ -330,7 +334,7 @@ function renderDCol(L, R) {
   var nd = Object.keys(st.cards).filter(function (k) { return st.cards[k].n > 1; }).length;
   L.innerHTML = dreamTop() + '<div class="pillwrap">' + [['all', 'الكل'], ['GK', 'حراس'], ['D', 'دفاع'], ['M', 'وسط'], ['F', 'هجوم']].map(function (f) { return '<span class="pill ' + (dFilter === f[0] ? 'on' : '') + '" data-dfl="' + f[0] + '">' + f[1] + '</span>'; }).join('') + '</div><div class="dgrid">' + list.map(function (c) { return cardHTML(c, { small: 1, n: st.cards[c.id].n, sel: dView === c.id, attr: 'data-dv="' + c.id + '"' }); }).join('') + '</div>';
   var h = '<div class="card"><h3>المجموعة: ' + all.length + ' لاعب</h3>' + (nd ? '<button data-sdup="1">بيع كل المكرر</button>' : '<div class="muted">مفيش كروت مكررة</div>') + '</div>';
-  if (dView && st.cards[dView]) { var e = st.cards[dView], inx = st.xi.indexOf(dView) >= 0; h += '<div class="card dsel">' + cardHTML(e.c, { n: e.n }) + '<div><b>' + cName(e.c) + '</b><div class="muted">' + Identity.team(e.c.team, KF_TEAMS[e.c.team] || {}).name + ' · ' + KFDream.RAR[KFDream.rarOf(e.c.rating)].ar + '</div><button data-sell="' + dView + '"' + (inx && e.n <= 1 ? ' disabled' : '') + '>' + (inx && e.n <= 1 ? 'في التشكيلة' : 'بيع بـ 🪙 ' + fm(KFDream.sellValue(e.c))) + '</button> ' + ((st.cards[dView].lv || 0) < 5 ? '<button class="primary" data-upg="' + dView + '">ترقية +' + ((st.cards[dView].lv || 0) + 1) + ' · 🪙 ' + fm(KFDream.upgCost(st.cards[dView])) + (st.cards[dView].n > 1 ? ' (خصم للمكرر)' : '') + '</button>' : '<span class="muted">أعلى مستوى</span>') + '</div></div>'; }
+  if (dView && st.cards[dView]) { var e = st.cards[dView], inx = st.xi.indexOf(dView) >= 0; h += '<div class="card dsel">' + cardHTML(e.c, { n: e.n }) + '<div><b>' + cName(e.c) + '</b><div class="muted">' + Identity.team(e.c.team, KF_TEAMS[e.c.team] || {}).name + ' · ' + KFDream.RAR[KFDream.rarOf(e.c.rating)].ar + (e.c.sp ? ' · ' + (e.c.spAr || 'بطاقة خاصة') + ' ★' : '') + '</div><button data-sell="' + dView + '"' + (inx && e.n <= 1 ? ' disabled' : '') + '>' + (inx && e.n <= 1 ? 'في التشكيلة' : 'بيع بـ 🪙 ' + fm(KFDream.sellValue(e.c))) + '</button> ' + ((st.cards[dView].lv || 0) < 5 ? '<button class="primary" data-upg="' + dView + '">ترقية +' + ((st.cards[dView].lv || 0) + 1) + ' · 🪙 ' + fm(KFDream.upgCost(st.cards[dView])) + (st.cards[dView].n > 1 ? ' (خصم للمكرر)' : '') + '</button>' : '<span class="muted">أعلى مستوى</span>') + '</div></div>'; }
   R.innerHTML = h;
 }
 function renderDPlay(L, R) {
