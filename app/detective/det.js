@@ -30,16 +30,13 @@ window.DET = (function () {
     window: '<rect x="4" y="4" width="16" height="16" rx="1.2"/><path d="M12 4v16M4 12h16"/>',
     phone: '<rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.8 18.4h2.4"/>',
     clock: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2V12l3.4 2.2"/>',
-    folder: '<path d="M3.6 6.4h6l1.8 2.4h9v9.6H3.6z"/>'
+    folder: '<path d="M3.6 6.4h6l1.8 2.4h9v9.6H3.6z"/>',
+    money: '<rect x="2.8" y="6.6" width="18.4" height="11" rx="1.8"/><circle cx="12" cy="12" r="2.8"/><path d="M6.4 9.6v4.8M17.6 9.6v4.8"/>'
   };
   const ico = n => '<svg class="det-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || ICONS.search) + "</svg>";
 
   const B = () => window.MEZO || null;
-  const showScreen = id => {
-    const b = B();
-    if (b && b.show) return b.show(id);
-    document.querySelectorAll(".screen").forEach(e => e.classList.toggle("on", e.id === id));
-  };
+  const showScreen = id => { const b = B(); if (b && b.show) return b.show(id); document.querySelectorAll(".screen").forEach(e => e.classList.toggle("on", e.id === id)); };
   const toast = t => { const b = B(); if (b && b.toast) b.toast(t); };
   const snd = (f, d, ty, v, w) => { const b = B(); if (b && b.snd) b.snd(f, d, ty, v, w); };
   const click = () => snd(520, 0.05, "sine", 0.05);
@@ -52,233 +49,85 @@ window.DET = (function () {
   const DIFFS = [
     { id: "easy", label: "سهل", note: "تلميحات، والدافع مش مطلوب" },
     { id: "medium", label: "متوسط", note: "تلميح واحد، ولازم تحدد الدافع" },
-    { id: "hard", label: "صعب", note: "من غير تلميحات، ولازم تكسر كلام الفاعل بالأدلة" }
+    { id: "hard", label: "صعب", note: "من غير تلميحات، ولازم تكسر كلام الفاعل بتعارضين" }
   ];
   const diffId = () => { const d = localStorage.getItem(DIFF_KEY); return DIFFS.some(x => x.id === d) ? d : "easy"; };
   const diffObj = () => DIFFS.find(x => x.id === diffId());
   const hintBudget = () => (diffId() === "easy" ? 3 : diffId() === "medium" ? 1 : 0);
 
-  let G = null;
+  let G = { on: false, view: "menu" };
   let sheet = null;
   const caseOf = id => CASES.find(c => c.id === id);
-  const cur = () => (G ? caseOf(G.id) : null);
+  const cur = () => caseOf(G.id);
   const allStmts = c => Object.keys(c.stmts).reduce((a, k) => a.concat(c.stmts[k]), []);
   const totalContra = c => allStmts(c).filter(s => s.breakBy).length;
-  const foundContra = () => Object.keys(G.contra).length;
-  const contraFor = sid => (cur().stmts[sid] || []).filter(s => s.breakBy && G.contra[s.id]).length;
+  const foundContra = () => Object.keys(G.contra || {}).length;
+  const contraFor = sid => ((cur().stmts[sid] || []).filter(s => s.breakBy && G.contra[s.id])).length;
   const stmtById = id => allStmts(cur()).find(s => s.id === id);
   const evCount = () => Object.keys(G.ev).length;
+  const allPeople = c => c.suspects.concat(c.witnesses || []);
+  const ownerOf = sid => { const c = cur(); return allPeople(c).find(p => (c.stmts[p.id] || []).some(s => s.id === sid)); };
+  const whoSaid = sid => { const p = ownerOf(sid); return p ? p.name : ""; };
 
-  /* ---------------- views ---------------- */
-  function topbar(title, extra) {
-    return '<div class="det-topbar"><button class="back" data-act="back">‹ رجوع</button>' +
-      (title ? '<div style="font-weight:900;font-size:13.5px;color:#f0c75e">' + esc(title) + "</div>" : "") +
-      (extra || "") + "</div>";
-  }
-
-  function renderMenu() {
-    const sv = solvedMap();
-    const n = CASES.filter(c => sv[c.id]).length;
-    let h = '<div class="det-topbar"><button class="back" data-act="games">‹ رجوع</button>' +
-      '<div class="det-chips"><span class="det-chip">محلولة ' + n + "/" + CASES.length + "</span></div></div>";
-    h += '<div class="det-h">' + ico("search") + " خبير التحقيق</div>";
-    h += '<div class="det-sub">قضايا صغيرة، مشهد وأدلة وشهود.<br>الفاعل بيتحدد بالاستنتاج — مش بالحظ.</div>';
-    h += '<div class="det-diffrow">' + DIFFS.map(d =>
-      '<button class="det-diff' + (d.id === diffId() ? " on" : "") + '" data-diff="' + d.id + '">' + d.label + "</button>").join("") + "</div>";
-    h += '<div class="det-sub" style="margin-top:-8px">' + esc(diffObj().note) + "</div>";
-    CASES.forEach(c => {
-      h += '<button class="det-casecard" data-case="' + c.id + '">' +
-        '<div class="cc-ico">' + ico(c.ic) + "</div>" +
-        '<div><div class="cc-t">' + esc(c.title) + '</div><div class="cc-d">' + esc(c.place) + "</div></div>" +
-        '<div class="cc-badge' + (sv[c.id] ? "" : " todo") + '">' + (sv[c.id] ? "✓ محلولة" : "لم تُحل") + "</div>" +
-        "</button>";
-    });
-    h += '<div class="det-note">كل قضية حوالي ٥ دقايق. تقدر تغلط — وهنقولك ليه غلط، وتقدر تجرب تاني.</div>';
-    return h;
-  }
-
-  function renderCase() {
-    const c = cur();
-    let h = topbar("",
-      '<div class="det-chips"><span class="det-chip">' + esc(c.tag) + '</span><span class="det-chip">أدلة ' + evCount() + "/" + c.spots.length + "</span>" +
-      '<span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
-    h += '<div class="det-h">' + esc(c.title) + "</div>";
-    h += '<div class="det-sub">' + esc(c.place) + "</div>";
-    h += '<div class="det-hintbox" style="margin:0 0 10px">' + esc(c.brief) + "</div>";
-    h += '<div class="det-scene">' + ART[c.art]() + c.spots.map(s =>
-      '<button class="det-spot' + (G.ev[s.ev] ? " found" : "") + '" data-spot="' + s.ev + '" aria-label="' + esc(s.label) + '"' +
-      ' style="left:' + (s.x / 360 * 100).toFixed(2) + "%;top:" + (s.y / 250 * 100).toFixed(2) + '%"></button>').join("") + "</div>";
-    h += '<div class="det-scenecap">دوس على الدواير الدهبية تفتّش المكان</div>';
-    h += '<div class="det-nav">' +
-      '<button class="det-navbtn" data-go="ev">' + ico("search") + " الأدلة<small>" + evCount() + " دليل</small></button>" +
-      '<button class="det-navbtn" data-go="wit">' + ico("users") + " الشهود<small>" + c.suspects.length + " أشخاص</small></button>" +
-      '<button class="det-navbtn gold" data-go="acc">' + ico("target") + " الاستنتاج<small>مين الفاعل؟</small></button>" +
-      "</div>";
-    if (G.hintUsed < hintBudget()) {
-      h += '<button class="det-navbtn" data-act="hint" style="width:100%;margin-top:8px;font-size:13px">' + ico("bulb") + " تلميح (" + (hintBudget() - G.hintUsed) + ")</button>";
+  const artCache = {};
+  function artOf(name) {
+    if (!artCache[name]) {
+      const a = ART[name] ? ART[name]() : "";
+      artCache[name] = (typeof a === "string") ? { svg: a, marks: {} } : (a || { svg: "", marks: {} });
     }
-    if (G.hint) h += '<div class="det-hintbox">' + ico("bulb") + " " + esc(G.hint) + "</div>";
-    return h;
+    return artCache[name];
   }
+  const artSvg = name => artOf(name).svg;
+  const artMarks = c => artOf(c.art).marks || {};
 
-  function renderEvidence() {
-    const c = cur();
-    const got = c.spots.map(s => s.ev).filter(e => G.ev[e]);
-    let h = topbar("دفتر الأدلة", '<div class="det-chips"><span class="det-chip">' + got.length + "/" + c.spots.length + "</span></div>");
-    h += '<div class="det-h">' + ico("search") + " الأدلة اللي معاك</div>";
-    if (!got.length) h += '<div class="det-note" style="text-align:center">لسه مفيش أدلة. ارجع للمشهد وفتّش المكان.</div>';
-    got.forEach(id => {
-      const e = c.evidence[id];
-      h += '<div class="det-card ev"><div class="ev-ico">' + ico(e.ic) + '</div><div><div class="det-ev-name">' + esc(e.name) +
-        '</div><div class="det-ev-desc">' + esc(e.desc) + "</div></div></div>";
+  function heardList(c) {
+    const out = [];
+    allStmts(c).forEach(st => {
+      if (!G.heard[st.id]) return;
+      if (st.breakBy && G.contra[st.id]) return;
+      const owner = allPeople(c).find(p => (c.stmts[p.id] || []).some(s => s.id === st.id));
+      if (!owner || owner.id === G.sid) return;
+      out.push(st);
     });
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للمشهد</button></div>';
-    return h;
+    return out;
   }
 
-  function renderWit() {
-    const c = cur();
-    let h = topbar("الشهود", '<div class="det-chips"><span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
-    h += '<div class="det-h">' + ico("users") + " كلام الشهود</div>";
-    h += '<div class="det-sub">كل واحد بيحكي حكايته. لو معاك دليل بيكسر كلامه، واجهه بيه.</div>';
-    c.suspects.forEach(s => {
-      const n = contraFor(s.id);
-      h += '<button class="det-person" data-wit="' + s.id + '"><div class="pp">' + esc(s.ini) + '</div>' +
-        '<div><div class="pn">' + esc(s.name) + '</div><div class="pr">' + esc(s.role) + "</div></div>" +
-        (n ? '<div class="pn-badge">' + n + " تعارض</div>" : "") + "</button>";
-    });
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للمشهد</button></div>';
-    return h;
-  }
-
-  function renderWit1(sid) {
-    const c = cur();
-    const s = c.suspects.find(x => x.id === sid);
-    const list = c.stmts[sid] || [];
-    let h = topbar("كلام " + s.name, '<div class="det-chips"><span class="det-chip">' + contraFor(sid) + " تعارض</span></div>");
-    h += '<div class="det-person" style="cursor:default"><div class="pp">' + esc(s.ini) + '</div><div><div class="pn">' + esc(s.name) +
-      '</div><div class="pr">' + esc(s.role) + "</div></div></div>";
-    list.forEach(st => {
-      const broken = !!G.contra[st.id];
-      h += '<div class="det-stmt' + (broken ? " broken" : "") + '"><div class="txt">«' + esc(st.txt) + "»</div>";
-      if (broken) h += '<div class="det-reveal">' + ico("check") + " " + esc(st.reveal) + "</div>";
-      else h += '<button class="btnface" data-face="' + st.id + '">' + ico("search") + " واجهه بدليل</button>";
-      h += "</div>";
-    });
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للشهود</button></div>';
-    return h;
-  }
-
-  function renderAcc() {
-    const c = cur();
-    const needMotive = diffId() !== "easy";
-    const needContra = diffId() === "hard";
-    let h = topbar("الاستنتاج", '<div class="det-chips"><span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
-    h += '<div class="det-h">' + ico("target") + " مين الفاعل؟</div>";
-    h += '<div class="det-sub">اختار اللي الأدلة بتقول عليه — مش اللي شكله مريب.</div>';
-    c.suspects.forEach(s => {
-      h += '<button class="det-pick' + (G.suspect === s.id ? " det-sel" : "") + '" data-suspect="' + s.id + '">' +
-        '<div class="pk-n">' + esc(s.name) + '</div><div class="pk-d">' + esc(s.role) + "</div></button>";
-    });
-    if (needMotive) {
-      h += '<div class="det-h" style="font-size:17px;margin-top:14px">وبدافع إيه؟</div>';
-      c.motives.forEach(m => {
-        h += '<button class="det-pick' + (G.motive === m.id ? " det-sel" : "") + '" data-motive="' + m.id + '">' +
-          '<div class="pk-d" style="color:#e2e2ea;font-size:13px">' + esc(m.txt) + "</div></button>";
-      });
-    }
-    if (needContra) h += '<div class="det-note">في المستوى الصعب: لازم تكون كسرت كلام الفاعل بتعارضين على الأقل قبل ما تقفل القضية.</div>';
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="judge">اقفل القضية</button></div>';
-    h += '<div class="det-nav"><button class="det-navbtn" data-act="back">رجوع للمشهد</button></div>';
-    return h;
-  }
-
-  function renderRes() {
-    const c = cur(), r = G.result;
-    const acc = Math.max(10, 100 - G.wrongFace * 7 - G.wrongAcc * 20);
-    let h = "";
-    if (r.pass) {
-      h += '<div class="det-verdict"><div class="vbig">' + ico("check") + '</div><div class="vt">قفلت القضية</div>' +
-        '<div class="vs">الفاعل: ' + esc(c.suspects.find(s => s.id === c.solution.culprit).name) +
-        " — دقة استنتاجك " + acc + "%</div></div>";
-    } else {
-      h += '<div class="det-verdict bad"><div class="vbig">' + ico("x") + '</div><div class="vt">' +
-        (r.culpritOk ? "الفاعل صح، بس الدافع غلط" : "لأ… مش هو") + '</div><div class="vs">' +
-        (r.culpritOk ? "الأدلة بتقول دافع تاني خالص." : esc(c.solution.clears[G.suspect] || "")) + "</div></div>";
-      h += '<div class="det-card" style="border-color:rgba(240,199,94,.7)"><div class="det-ev-name">الفاعل الصح: ' +
-        esc(c.suspects.find(s => s.id === c.solution.culprit).name) + '</div><div class="det-ev-desc">' +
-        esc(c.suspects.find(s => s.id === c.solution.culprit).role) + "</div></div>";
-    }
-    h += '<div class="det-h" style="font-size:17px">الحل كامل</div>';
-    h += '<div class="det-chain">' + c.solution.chain.map((t, i) =>
-      '<div class="row"><div class="n">' + (i + 1) + "</div><div>" + esc(t) + "</div></div>").join("") + "</div>";
-    h += '<div class="det-h" style="font-size:15px;margin-top:6px">ليه مش التانيين؟</div>';
-    Object.keys(c.solution.clears).forEach(k => {
-      const s = c.suspects.find(x => x.id === k);
-      h += '<div class="det-card"><div class="det-ev-name">' + esc(s.name) + '</div><div class="det-ev-desc">' + esc(c.solution.clears[k]) + "</div></div>";
-    });
-    if (r.pass) {
-      h += '<div class="det-nav"><button class="det-navbtn gold" data-act="menu">قضايا تانية</button></div>';
-    } else {
-      h += '<div class="det-nav"><button class="det-navbtn gold" data-act="retry">جرّب القضية تاني</button>' +
-        '<button class="det-navbtn" data-act="menu">القايمة</button></div>';
-    }
-    return h;
-  }
-
-  function renderSheet() {
-    const c = cur();
-    const got = c.spots.map(s => s.ev).filter(e => G.ev[e]);
-    let h = '<div class="det-sheet" data-act="closesheet"><div class="sheet-in" data-stop="1">' +
-      '<div class="sheet-h">واجهه بأنهي دليل؟</div>';
-    if (!got.length) h += '<div class="det-note" style="text-align:center">مفيش أدلة في إيدك.</div>';
-    got.forEach(id => {
-      const e = c.evidence[id];
-      h += '<button class="det-pick" data-ev="' + id + '"><div class="pk-n">' + ico(e.ic) + " " + esc(e.name) + "</div></button>";
-    });
-    h += '<button class="det-pick" data-act="closesheet" style="text-align:center;border-color:rgba(224,96,96,.5)">إلغاء</button>';
-    h += "</div></div>";
-    return h;
-  }
-
-  function render() {
-    const body = $("detBody");
-    if (!body) return;
-    let h = '<div class="det-wrap">';
-    if (!G) h += renderMenu();
-    else if (G.view === "res") h += renderRes();
-    else if (G.view === "ev") h += renderEvidence();
-    else if (G.view === "wit") h += renderWit();
-    else if (G.view === "wit1") h += renderWit1(G.sid);
-    else if (G.view === "acc") h += renderAcc();
-    else h += renderCase();
-    h += "</div>";
-    if (sheet) h += renderSheet();
-    body.innerHTML = h;
-    body.scrollTop = 0;
-  }
+  const env = {
+    esc, ico, CASES, ART, DIFFS, solvedMap, diffId, diffObj, hintBudget,
+    get G() { return G; }, cur, evCount, foundContra, totalContra, contraFor,
+    art: artSvg, marks: artMarks, heardList, whoSaid,
+    sheetOpen: () => !!sheet
+  };
+  const UI = window.DET_MAKE_UI(env);
+  const render = () => UI.render();
 
   /* ---------------- actions ---------------- */
   function startCase(id) {
-    G = { id: id, ev: {}, contra: {}, wrongFace: 0, wrongAcc: 0, suspect: null, motive: null, view: "case", hintUsed: 0, hint: "", sid: null, result: null };
+    G = { on: true, id: id, ev: {}, contra: {}, heard: {}, wrongFace: 0, wrongAcc: 0, suspect: null, motive: null,
+      view: "case", hintUsed: 0, hint: "", sid: null, evSel: null, evdBack: null, result: null };
     sheet = null;
     snd(520, 0.06, "sine", 0.05);
     render();
   }
 
+  function openEv(id, back) {
+    G.evSel = id; G.view = "evd"; G.evdBack = back || "case"; sheet = null; click(); render();
+  }
+
   function spot(evId) {
     const c = cur();
-    if (G.ev[evId]) { toast("الدليل ده معاك: " + c.evidence[evId].name); return; }
+    if (G.ev[evId]) { openEv(evId, "case"); return; }
     G.ev[evId] = 1;
     good();
-    toast("دليل جديد: " + c.evidence[evId].name);
+    toast("دليل جديد: " + c.evidence[evId].name + " — دوس عليه تاني تقرا نصه");
+    G.evSel = evId; G.view = "evd"; G.evdBack = "case"; sheet = null;
     render();
   }
 
-  function tryBreak(stmtId, evId) {
+  function tryBreak(stmtId, ref) {
     const st = stmtById(stmtId);
     if (!st || G.contra[stmtId]) return;
-    if (st.breakBy === evId) {
+    if (st.breakBy === ref) {
       G.contra[stmtId] = 1;
       snd(523, 0.09, "sine", 0.07); snd(784, 0.12, "sine", 0.07, 0.1);
       toast("تعارض! كلامه اتكسر");
@@ -288,7 +137,7 @@ window.DET = (function () {
     } else {
       G.wrongFace++;
       bad();
-      toast("الدليل ده مش بيكسر كلامه");
+      toast("ده مش بيكسر كلامه");
     }
     sheet = null;
     render();
@@ -309,8 +158,7 @@ window.DET = (function () {
     if (diffId() !== "easy" && !G.motive) { toast("اختار الدافع كمان"); return; }
     if (diffId() === "hard" && contraFor(sol.culprit) < 2) {
       toast("لسه مش معاك اللي يثبت كلامك — واجه كلام المشتبهين بالأدلة الأول");
-      bad();
-      return;
+      bad(); return;
     }
     const culpritOk = G.suspect === sol.culprit;
     const motiveOk = G.motive === sol.motive;
@@ -325,41 +173,56 @@ window.DET = (function () {
 
   function act(a) {
     click();
-    if (a === "games") { G = null; showScreen("games"); return; }
+    if (a === "games") { G = { on: false, view: "menu" }; showScreen("games"); return; }
     if (a === "back") {
-      if (!G) { showScreen("games"); return; }
-      if (G.view === "wit1") { G.view = "wit"; render(); return; }
+      if (!G.on) { showScreen("games"); return; }
+      if (G.view === "evd") {
+        if (G.evdBack === "sheet" && G.sheetStmt) { G.view = "wit1"; G.evdBack = null; sheet = { stmtId: G.sheetStmt }; render(); return; }
+        G.view = G.evdBack || "case"; G.evdBack = null; render(); return;
+      }
+      if (G.view === "wit1") { G.view = "wit"; G.sid = null; render(); return; }
       if (G.view === "ev" || G.view === "wit" || G.view === "acc") { G.view = "case"; render(); return; }
-      G = null; render(); return;
+      G = { on: false, view: "menu" }; render(); return;
     }
-    if (a === "menu") { G = null; render(); return; }
+    if (a === "menu") { G = { on: false, view: "menu" }; sheet = null; render(); return; }
     if (a === "retry") { startCase(G.id); return; }
     if (a === "hint") { hint(); return; }
     if (a === "judge") { judge(); return; }
     if (a === "closesheet") { sheet = null; render(); return; }
   }
 
+  function openWit(sid) {
+    G.view = "wit1"; G.sid = sid;
+    (cur().stmts[sid] || []).forEach(s => { G.heard[s.id] = 1; });
+    click(); render();
+  }
+
   function onClick(ev) {
-    const t = ev.target.closest("[data-spot],[data-case],[data-diff],[data-go],[data-wit],[data-face],[data-ev],[data-suspect],[data-motive],[data-act]");
+    const t = ev.target.closest("[data-spot],[data-case],[data-diff],[data-go],[data-wit],[data-face],[data-ev],[data-evread],[data-evd],[data-suspect],[data-motive],[data-act]");
     if (!t) return;
     if (t.hasAttribute("data-stop")) return;
     if (t.hasAttribute("data-spot")) { spot(t.getAttribute("data-spot")); return; }
     if (t.hasAttribute("data-case")) { startCase(t.getAttribute("data-case")); return; }
     if (t.hasAttribute("data-diff")) { localStorage.setItem(DIFF_KEY, t.getAttribute("data-diff")); click(); render(); return; }
     if (t.hasAttribute("data-go")) { G.view = t.getAttribute("data-go"); click(); render(); return; }
-    if (t.hasAttribute("data-wit")) { G.view = "wit1"; G.sid = t.getAttribute("data-wit"); click(); render(); return; }
+    if (t.hasAttribute("data-wit")) { openWit(t.getAttribute("data-wit")); return; }
+    if (t.hasAttribute("data-evd")) { openEv(t.getAttribute("data-evd"), "ev"); return; }
     if (t.hasAttribute("data-face")) { sheet = { stmtId: t.getAttribute("data-face") }; click(); render(); return; }
-    if (t.hasAttribute("data-ev")) { const sid = sheet && sheet.stmtId; sheet = null; if (sid) tryBreak(sid, t.getAttribute("data-ev")); return; }
+    if (t.hasAttribute("data-evread")) {
+      G.sheetStmt = sheet && sheet.stmtId;
+      openEv(t.getAttribute("data-evread"), "sheet"); return;
+    }
+    if (t.hasAttribute("data-ev")) {
+      const sid = sheet && sheet.stmtId; sheet = null;
+      if (sid) tryBreak(sid, t.getAttribute("data-ev"));
+      return;
+    }
     if (t.hasAttribute("data-suspect")) { G.suspect = t.getAttribute("data-suspect"); click(); render(); return; }
     if (t.hasAttribute("data-motive")) { G.motive = t.getAttribute("data-motive"); click(); render(); return; }
     if (t.hasAttribute("data-act")) { act(t.getAttribute("data-act")); return; }
   }
 
-  function open() {
-    G = null; sheet = null;
-    render();
-    showScreen("det");
-  }
+  function open() { G = { on: false, view: "menu" }; sheet = null; render(); showScreen("det"); }
 
   function init() {
     const el = $("det");
@@ -369,6 +232,7 @@ window.DET = (function () {
   return {
     open: open, init: init,
     _start: startCase, _state: () => G, _cases: () => CASES, _spot: spot, _break: tryBreak,
-    _judge: judge, _act: act, _render: render
+    _judge: judge, _act: act, _render: render, _openWit: openWit, _openEv: openEv,
+    _sheet: () => sheet, _setSheet: s => { sheet = s; }
   };
 })();

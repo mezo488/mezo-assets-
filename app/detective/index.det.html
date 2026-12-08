@@ -1403,6 +1403,32 @@ h2.scr { font-family: "Changa", "Cairo", sans-serif; font-size: 26px; letter-spa
 .det-verdict .vbig .det-i { width: 48px; height: 48px; }
 .det-reveal .det-i { color: #96dc96; }
 
+/* ===== تفاصيل الأدلة والشهود ===== */
+.det-card.evbtn { text-align: start; font-family: inherit; color: var(--text); cursor: pointer; width: 100%; }
+.det-card.evbtn:active { transform: scale(.99); }
+.det-ev-more { margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #f0c75e; }
+.det-evd { width: 100%; border: 1.5px solid rgba(212,175,55,.55); border-radius: 12px; padding: 13px 13px 15px;
+  background: linear-gradient(165deg, #1d2749, #121a33); box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.det-evd-h { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 17px; color: #f0c75e; line-height: 1.5; }
+.det-evd-ico { display: inline-flex; width: 30px; height: 30px; flex: 0 0 30px; align-items: center; justify-content: center;
+  border-radius: 8px; background: rgba(212,175,55,.14); border: 1px solid rgba(212,175,55,.5); }
+.det-evd-ico .det-i { width: 18px; height: 18px; }
+.det-evd-sub { margin: 12px 0 4px; font-size: 11.5px; font-weight: 800; color: #b8a468; letter-spacing: .2px; }
+.det-evd-desc { font-size: 13.5px; line-height: 1.9; color: #e6e3ee; }
+.det-doc { margin-top: 12px; padding: 13px 14px 15px; border-radius: 8px; background: #efe9d6; color: #1b1a17;
+  border: 1px solid #c9bd97; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05), 0 3px 10px rgba(0,0,0,.35); }
+.det-doc-h { font-weight: 900; font-size: 13.5px; text-align: center; padding-bottom: 7px; margin-bottom: 8px;
+  border-bottom: 1px dashed #a89b6d; color: #2a2415; }
+.det-doc-l { font-size: 13px; line-height: 1.95; color: #2b2a24; border-bottom: 1px dotted rgba(0,0,0,.10); padding: 2px 0; }
+.det-doc-l:last-child { border-bottom: 0; }
+.det-say { width: 100%; margin: 0 0 12px; padding: 11px 12px; border-radius: 10px; font-size: 13px; line-height: 1.85;
+  color: #f4e9c8; background: rgba(212,175,55,.08); border: 1.5px dashed rgba(212,175,55,.4); }
+.sheet-sec { font-size: 11.5px; font-weight: 800; color: #b8a468; margin: 4px 0 6px; }
+.sheet-row { display: flex; gap: 8px; align-items: stretch; }
+.sheet-row .det-pick { flex: 1; }
+.readbtn { flex: 0 0 58px; border-radius: 9px; border: 1.5px solid rgba(212,175,55,.55); background: rgba(212,175,55,.12);
+  color: #f0c75e; font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer; margin-bottom: 8px; }
+
 </style>
 </head>
 <body>
@@ -3745,8 +3771,8 @@ try {
   window.onAdClosed = function () {};
   window.onAdFailed = function () {};
 
-  const APP_VER = { code: 43, name: "3.0.0" };
-  const WHATS_NEW = ["شخصيات جديدة بتيجي تاكل في فول وطعمية: أم سيد وأم متولي وأم حسين وأم فوزي وعلي", "اتحسّن تشغيل الصوت في دور عربيتك والراديو وكل الألعاب، ومبقاش بيتأثر بوضع الرنة", "زرار الصوت بقى ظاهر في الشاشة الرئيسية وفي دور عربيتك", "في دور عربيتك تقدر تختار الأغنية وتغيّرها وإنت سايق من زرار الأغاني فوق، من غير ما تخرج من السباق", "التحديثات الجاية هتنزل لوحدها في الخلفية وبحجم صغير، من غير ما تحمّل نسخة جديدة من التطبيق"];
+  const APP_VER = { code: 50, name: "3.1.0" };
+  const WHATS_NEW = ["«خبير التحقيق» بقى فيه ١٠ قضايا كاملة، كل قضية حوالي ٥ دقايق", "أي دليل أو أي شاهد تدوس عليه بيفتح نصه كامل — والورق والمستندات مكتوبين تقراهم", "كل تعارض في أي قضية بقى مبني على دليل أو شهادة سمعتها بنفسك، مفيش معلومة من عند اللعبة", "القضايا القديمة اتصلحت: القهوجي بقى شاهد في قضية الموتوسيكل، والكوبايات والتقارير بقت مقروءة", "شيلنا كارت كيرا السري من المزاد"];
   function showWhatsNew(force) {
     if (!WHATS_NEW || !WHATS_NEW.length) return false;
     if (!force && localStorage.getItem("mezo_wn_seen") === APP_VER.name) return false;
@@ -13039,10 +13065,7 @@ window.CONNECT = (() => {
 "أي حاجة تتكسر، في اللعبة أو في يومك، تعالى. أنا هنا.\n\n" +
 "— صاحبك";
 
-  /* ===== البطاقة السرية ===== */
-  var SECRET_PLAYER = { n: "كيرا", r: 99, pos: "FWD", t: "كيرا جيمز", lg: "KIRA", secret: true };
-
-  var K_NOTES = "mezo_room_notes", K_GIFT = "mezo_room_gift", K_CARD = "mezo_room_card";
+  var K_NOTES = "mezo_room_notes", K_GIFT = "mezo_room_gift";
   var DB_NAME = "kira_room_db", DB_STORE = "photos";
   var TAPS_NEEDED = 7, TAP_GAP = 2000;
 
@@ -13557,92 +13580,10 @@ window.CONNECT = (() => {
   /* ---------- الهدية + البطاقة ---------- */
   function giftTaken() { return ls(K_GIFT) === "1"; }
 
-  function cardAvatar() {
-    try { if (typeof window.MEZAVATAR === "function") return window.MEZAVATAR("كيرا"); } catch (e) {}
-    return "";
-  }
-
   function renderGift() {
     if (letterEl) letterEl.textContent = GIFT_LETTER;
-    var taken = giftTaken();
-    if (claimRow) claimRow.style.display = taken ? "none" : "";
-    if (!cardBox) return;
-    cardBox.innerHTML = "";
-    if (!taken) return;
-    var card = document.createElement("div"); card.className = "kr-card";
-    var ph = document.createElement("div"); ph.className = "kr-card-ph";
-    var av = cardAvatar();
-    if (av) { var im = document.createElement("img"); im.src = av; im.alt = ""; ph.appendChild(im); }
-    var mid = document.createElement("div"); mid.className = "kr-card-mid";
-    var nm = document.createElement("div"); nm.className = "kr-card-n"; nm.textContent = SECRET_PLAYER.n;
-    var sub = document.createElement("div"); sub.className = "kr-card-s"; sub.textContent = "مهاجم · كيرا جيمز";
-    mid.appendChild(nm); mid.appendChild(sub);
-    var rt = document.createElement("div"); rt.className = "kr-card-r"; rt.textContent = SECRET_PLAYER.r;
-    var sm = document.createElement("small"); sm.textContent = "أسطوري"; rt.appendChild(sm);
-    card.appendChild(ph); card.appendChild(mid); card.appendChild(rt);
-    cardBox.appendChild(card);
-  }
-
-  function claimGift() {
-    if (giftTaken()) return;
-    lsSet(K_GIFT, "1");
-    lsSet(K_CARD, "1");
-    injectCard();
-    renderGift();
-  }
-
-  /* اللاعب «كيرا»: قاعدة اللعيبة على الجهاز ده بس، وأول بطاقة في أي مزاد */
-  function injectCard() {
-    try {
-      if (ls(K_CARD) !== "1") return;
-      var P = (typeof PLAYERS !== "undefined") ? PLAYERS : null;
-      if (!P || !P.push) return;
-      var has = false;
-      for (var i = 0; i < P.length; i++) { if (P[i] && P[i].secret) { has = true; break; } }
-      if (!has) P.push(SECRET_PLAYER);
-
-      var E = window.ENGINE;
-      if (!E || E.__kiraCard) return;
-      E.__kiraCard = true;
-
-      var valueOf = E.valueOf;
-      if (typeof valueOf === "function") {
-        E.valueOf = function (p, mystery) {
-          if (p && p.secret) return 3;   /* هدية: سعر رمزي عشان يقدر ياخدها */
-          return valueOf.call(this, p, mystery);
-        };
-      }
-      var reserveOf = E.reserveOf;
-      if (typeof reserveOf === "function") {
-        E.reserveOf = function (p) { return (p && p.secret) ? 1 : reserveOf.call(this, p); };
-      }
-      var botMaxBid = E.botMaxBid;
-      if (typeof botMaxBid === "function") {
-        E.botMaxBid = function (bot, p) {
-          if (p && p.secret) return 0;   /* البوت مش بيزايد على بطاقته */
-          return botMaxBid.apply(this, arguments);
-        };
-      }
-      var auctionOrder = E.auctionOrder;
-      if (typeof auctionOrder === "function") {
-        E.auctionOrder = function (pool, visible, mult) {
-          var out = auctionOrder.call(this, pool, visible, mult);
-          try {
-            if (!pool || !pool.length) return out;
-            var allGk = true;
-            for (var i = 0; i < pool.length; i++) { if (!pool[i] || pool[i].pos !== "GK") { allGk = false; break; } }
-            if (allGk) return out;               /* مود الحراس: من غير الكارت */
-            var ix = -1;
-            for (var j = 0; j < pool.length; j++) { if (pool[j] && pool[j].secret) { ix = j; break; } }
-            if (ix < 0) { pool.push(SECRET_PLAYER); ix = pool.length - 1; }
-            var pos = out.order.indexOf(ix);
-            if (pos > 0) out.order.splice(pos, 1);
-            if (pos !== 0) out.order.unshift(ix);
-          } catch (e) {}
-          return out;
-        };
-      }
-    } catch (e) {}
+    if (claimRow) claimRow.style.display = "none";
+    if (cardBox) cardBox.innerHTML = "";
   }
 
   /* ---------- قفل بكود (اختياري، من جوه الغرفة بس) ---------- */
@@ -13893,7 +13834,6 @@ window.CONNECT = (() => {
 
   /* ---------- ربط ---------- */
   if ($("krClose")) $("krClose").onclick = closeRoom;
-  if ($("krClaim")) $("krClaim").onclick = claimGift;
   if ($("krForgot")) $("krForgot").onclick = showForgot;
   if ($("krPad")) $("krPad").addEventListener("click", function (e) {
     var b = e.target && e.target.closest ? e.target.closest("button[data-k]") : null;
@@ -13969,7 +13909,7 @@ window.CONNECT = (() => {
   window.addEventListener("pagehide",function(){if(isOpen)saveDraft();});
   var oldResume=window.onAppResume;
   window.onAppResume=function(){if(typeof oldResume==="function")oldResume();refreshRoom();};
-  function boot() { bindLogo(); injectCard(); dbAll().catch(function(){/* surfaced when room opens */}); }
+  function boot() { bindLogo(); dbAll().catch(function(){/* surfaced when room opens */}); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   setTimeout(boot, 1200);   /* احتياط لو الشعار اتبني بعد كده */
@@ -14314,233 +14254,1285 @@ window.CONNECT = (() => {
   </g>
 </svg>`;
 
-  /* ---------- القضايا ---------- */
-  const CASES = [
-    {
-      id: "watch", tag: "قضية ١", ic: "clock", art: "locker",
-      title: "ساعة الكابتن",
-      place: "غرفة ملابس نادي نجوم المطار — قبل النهائي",
-      brief: "الكابتن سيد ساب ساعته الذهبية في خزانته رقم ٩ الساعة ٧:٢٥ وطلع يسخّن. رجع ٧:٤٥ لقى الكالون مكسور والساعة اختفت. أربعة كانوا حوالين الغرفة في الوقت ده.",
-      spots: [
-        { ev: "lock", x: 70, y: 100, label: "خزانة ٩" },
-        { ev: "keys", x: 256, y: 144, label: "علبة المفاتيح" },
-        { ev: "cups", x: 210, y: 143, label: "الترابيزة" },
-        { ev: "board", x: 301, y: 72, label: "لوحة التكتيك" },
-        { ev: "jacket", x: 192, y: 62, label: "جاكيت على علاقة" },
-        { ev: "log", x: 253, y: 114, label: "دفتر الأمن" },
-        { ev: "mud", x: 196, y: 184, label: "أثر على الأرض" },
-        { ev: "cig", x: 150, y: 185, label: "حاجة على الأرض" },
-        { ev: "screw", x: 44, y: 214, label: "شنطة عدّة" }
-      ],
-      evidence: {
-        lock: { ic: "lock", name: "كالون مكسور", desc: "خزانة ٩ اتفتحت بالعافية. الكالون متكسر من بره، والخدوش على المعدن من أداة مدببة. اللي عملها مش معاه مفتاح." },
-        keys: { ic: "key", name: "علبة المفاتيح الاحتياطية", desc: "كل مفاتيح الخزائن موجودة، حتى مفتاح ٩. مفيش مفتاح ناقص ولا واحد مبلوع." },
-        cups: { ic: "cup", name: "كوبايتين شاي", desc: "كوبايتين شاي على الترابيزة: واحدة لسه سخنة والتانية مشروبة لنصها. يعني اللي كان هنا قعد أكتر من دقيقتين، وكان في حد معاه." },
-        board: { ic: "board", name: "لوحة التكتيك", desc: "اللوحة لسه معلّقة في مكانها ومغطاة تراب من فوق. محدش شالها من ساعة ما علّقوها." },
-        jacket: { ic: "paper", name: "إيصال في جيب الجاكيت", desc: "جاكيت الكابتن مدحت على العلاقة، وفي جيبه إيصال من معرض عربيات: ٣ أقساط متأخرة، ١١,٤٠٠ جنيه، آخر ميعاد النهاردة." },
-        log: { ic: "book", name: "دفتر الأمن", desc: "بصمات الدخول: حسن الشوباشي ٧:١٢ — رامي المصور ٧:١٨ — الكابتن مدحت ٧:٢٨." },
-        mud: { ic: "foot", name: "أثر طين أحمر", desc: "خط طين أحمر جاي من باب النجيلة، داخل الغرفة، وواقف قدام خزانة ٩ بالظبط. الطين الأحمر ده موجود بس في ملعب التدريب القديم." },
-        cig: { ic: "cig", name: "سيجارة في الحمام", desc: "سيجارة «كليوباترا» مدعوسة على أرضية الحمام، لسه طازة. التدخين في الغرفة ممنوع وعليه خصم." },
-        screw: { ic: "tool", name: "شنطة العدّة", desc: "شنطة عدّة النادي في الركن. المفك الكبير ناقص منها، والباقي عليه شحم." }
-      },
-      suspects: [
-        { id: "abdo", name: "عبده", role: "عامل غرفة الملابس — ٢٠ سنة في النادي", ini: "ع" },
-        { id: "hassan", name: "حسن الشوباشي", role: "جناح احتياطي — زعلان من التشكيلة", ini: "ح" },
-        { id: "medhat", name: "الكابتن مدحت", role: "المدرب المساعد", ini: "م" },
-        { id: "rami", name: "رامي", role: "المصور", ini: "ر" }
-      ],
-      stmts: {
-        abdo: [
-          { id: "ab1", txt: "أنا قفلت كل الخزائن الساعة ٧:١٥، ومفتاح ٩ حطيته في علبة المفاتيح زي كل يوم." },
-          { id: "ab2", txt: "من ٧:٢٠ لـ ٧:٥٠ كنت في غرفة الغسيل بغسل بدل الفريق. مشفتش حد." },
-          { id: "ab3", txt: "بس قبل ما أنزل، الكابتن مدحت طلب مني كوبايتين شاي وقالي هقعد في الغرفة أرتاح شوية." }
-        ],
-        hassan: [
-          { id: "hs1", txt: "أنا وصلت النادي ٧:٥٠، يعني بعد ما الساعة اتسرقت أصلاً.", breakBy: "log",
-            reveal: "حسن كذب. دفتر الأمن بيقول إنه بصم دخول ٧:١٢ — يعني كان في النادي وقت السرقة." },
-          { id: "hs2", txt: "وقعدت في المدرجات من ساعة ما وصلت لحد التسخين. عمري ما دخلت غرفة الملابس.", breakBy: "cig",
-            reveal: "حسن كان في غرفة الملابس فعلاً — بس في الحمام بيدخن مستخبي، والتدخين ممنوع وعليه خصم. عشان كده كذب على وقته. كذبه مش عن السرقة." }
-        ],
-        medhat: [
-          { id: "md1", txt: "دخلت الغرفة ٧:٣٠ دقيقتين بس، عشان آخد لوحة التكتيك للفريق.", breakBy: "board",
-            reveal: "لوحة التكتيك مكانها ما اتحركتش ومغطاة تراب. يعني مدحت ما دخلش عشان اللوحة — دخل عشان حاجة تانية، وقعد أكتر من دقيقتين (كوبايتين شاي على الترابيزة)." },
-          { id: "md2", txt: "أنا دخلت من البوابة الرئيسية زي كل يوم. عمري ما بستخدم باب النجيلة.", breakBy: "mud",
-            reveal: "أثر الطين الأحمر جاي من باب النجيلة وواقف قدام خزانة ٩. والطين الأحمر موجود بس في ملعب التدريب القديم — اللي مدحت كان فيه الصبح. يعني دخل من الباب اللي بيقول إنه ما بيستخدموش." },
-          { id: "md3", txt: "وأنا الحمد لله معنديش أي مشكلة فلوس. مرتبي ماشي تمام.", breakBy: "jacket",
-            reveal: "في جيب جاكيته إيصال: ١١,٤٠٠ جنيه أقساط عربية متأخرة، آخر ميعاد النهاردة. ده الدافع." }
-        ],
-        rami: [
-          { id: "rm1", txt: "صورت الكابتن سيد وهو بيحط الساعة في الخزانة ٧:٢٤، ومدحت كان واقف جنبي وبيقول «ساعة غالية يا سيد»." },
-          { id: "rm2", txt: "بعد كده طلعت المنصة أصور التسخين، ومشفتش حاجة تاني." }
-        ]
-      },
-      motives: [
-        { id: "m_debt_car", txt: "عليه أقساط عربية متأخرة ومحتاج فلوس النهاردة" },
-        { id: "m_old", txt: "خلاف قديم مع الكابتن سيد" },
-        { id: "m_groc", txt: "عليه دين لبقال الحارة" },
-        { id: "m_show", txt: "عايز يثبت إنه يقدر ياخد حاجة من غير ما حد ياخد باله" }
-      ],
-      solution: {
-        culprit: "medhat", motive: "m_debt_car",
-        chain: [
-          "الخزانة اتكسرت بمفك مش بمفتاح — والمفاتيح الاحتياطية كلها موجودة. يعني اللي عملها مش محتاج يفتحها بمفتاح، ولا هو صاحب المفاتيح.",
-          "أثر الطين الأحمر جاي من باب النجيلة لحد خزانة ٩. والطين الأحمر ده موجود بس في ملعب التدريب القديم، ومدحت هو الوحيد اللي كان هناك الصبح — وهو اللي أنكر إنه بيدخل من الباب ده.",
-          "دخل الغرفة ٧:٣٠ وقعد أكتر من دقيقتين (كوبايتين شاي)، وحجة «لوحة التكتيك» كذبة — اللوحة ما اتحركتش من مكانها.",
-          "والدافع في جيبه: إيصال ١١,٤٠٠ جنيه أقساط متأخرة، آخر ميعاد النهاردة."
-        ],
-        clears: {
-          abdo: "عبده معاه كل المفاتيح — لو هو اللي عملها كان فتح الخزانة عادي. والكالون اتكسر من بره، وعلبة المفاتيح كاملة.",
-          hassan: "حسن كذب فعلاً، بس كذبه عن التدخين في الحمام (السيجارة اللي لقيتها)، مش عن السرقة. والطين الأحمر ما لوش دعوة بيه.",
-          rami: "رامي كان على المنصة بيصور، وشهادته هي اللي حطّت مدحت جنب الكابتن بالظبط وقت ما حط الساعة."
-        }
-      },
-      hints: [
-        "ابدأ من الخزانة نفسها: إزاي اتفتحت؟ ده بيقولك الفاعل كان معاه مفتاح ولا لأ.",
-        "فيه حاجة على الأرض جاية من بره الغرفة — اتبعها لحد آخرها.",
-        "واجه مدحت بالأدلة اللي بتكسر كلامه: اللوحة، الطين، والإيصال اللي في جيبه."
-      ]
-    },
 
-    {
-      id: "bike", tag: "قضية ٢", ic: "wheel", art: "workshop",
-      title: "موتوسيكل الأسطى",
-      place: "ورشة أسطى سيد — الحارة، بعد نص الليل",
-      brief: "موتوسيكل كان بيتصلّح في الورشة اختفى بين ٢:٠٠ و٢:٣٠. السلسلة اللي كان مربوط بيها اتقطعت، والباب الخلفي للورشة مفتوح من جوه.",
-      spots: [
-        { ev: "chain", x: 145, y: 197, label: "سلسلة على الأرض" },
-        { ev: "door", x: 322, y: 104, label: "الباب الخلفي" },
-        { ev: "empty", x: 288, y: 205, label: "مكان الموتوسيكل" },
-        { ev: "glove", x: 258, y: 196, label: "حاجة على الأرض" },
-        { ev: "shirt", x: 196, y: 62, label: "تيشيرت على علاقة" },
-        { ev: "book", x: 237, y: 142, label: "دفتر الورشة" }
-      ],
-      evidence: {
-        chain: { ic: "chain", name: "سلسلة مقطوعة", desc: "السلسلة اتقطعت بقصافة حديد — والقصافة موجودة في الورشة نفسها، عليها بودرة معدن طازة. يعني اللي قطعها كان جوه الورشة." },
-        door: { ic: "door", name: "الباب الخلفي", desc: "مفتوح من جوه بالترباس، مفيش أي كسر. اللي طلع منه كان جوه ومعاه مفتاح." },
-        empty: { ic: "wheel", name: "مكان الموتوسيكل", desc: "أثر عجل الموتوسيكل في الطين لبره باب الورشة، بيتجه ناحية السوق." },
-        glove: { ic: "tool", name: "جوانتي شغل", desc: "جوانتي شغل مرمي جانب الباب الخلفي، مقاس صغير (مقاس ولد)، وعليه شحم." },
-        shirt: { ic: "paper", name: "ورقة في التيشيرت", desc: "في جيب التيشيرت المعلّق ورقة من محل قطع غيار: «عليك ٢٨٠٠ جنيه، آخر ميعاد بكرة». التيشيرت بتاع حمادة." },
-        book: { ic: "book", name: "دفتر الورشة", desc: "حمادة كاتب إنه خرج ١١:٥٥ بالليل. بس القهوجي اللي قاعد قصاد الورشة بيقول إنه شافه راجع الورشة تاني ٢:٠٥." }
-      },
-      suspects: [
-        { id: "hamada", name: "حمادة", role: "مساعد الورشة — ١٧ سنة", ini: "ح" },
-        { id: "rushdy", name: "عم رشدي", role: "جار الورشة — ٦٥ سنة", ini: "ر" },
-        { id: "sherif", name: "شريف", role: "صاحب الموتوسيكل", ini: "ش" }
-      ],
-      stmts: {
-        hamada: [
-          { id: "hm1", txt: "أنا قفلت الورشة الساعة ١٢ وروحت أنام. طول الليل مكنتش هنا.", breakBy: "book",
-            reveal: "حمادة كذب. القهوجي شافه راجع الورشة ٢:٠٥ — يعني كان هنا في وقت السرقة." },
-          { id: "hm2", txt: "وأنا عمري ما لمست قصافة الحديد، ومش عارف هي فين أصلاً.", breakBy: "glove",
-            reveal: "القصافة في الورشة وعليها أثر قطع طازة، والجوانتي المقاس الصغير اللي جانب الباب الخلفي عليه شحم — مقاس حمادة، ومحدش غيره في الورشة مقاسه صغير." }
-        ],
-        rushdy: [
-          { id: "rs1", txt: "أنا قاعد على القهوة من ١٢ لحد ٣ الفجر، والقهوجي شايفني." },
-          { id: "rs2", txt: "وسمعت صوت حديدة بتتكسر حوالي ٢:١٠، بس افتكرته صوت صفيحة زبالة." }
-        ],
-        sherif: [
-          { id: "sf1", txt: "أنا جبت الموتوسيكل الورشة الساعة ١٠ بالليل وروحت أنام." },
-          { id: "sf2", txt: "الموتوسيكل بتاعي مفيش حد بيركبه غيري، ومفتاحه معايا." }
-        ]
-      },
-      motives: [
-        { id: "m_parts", txt: "عليه ٢٨٠٠ جنيه لمحل قطع غيار ومحتاج فلوس بكرة" },
-        { id: "m_sell", txt: "عايز يبيع الموتوسيكل وياخد هو الفلوس" },
-        { id: "m_fight", txt: "خلاف مع الأسطى على الأجرة" }
-      ],
-      solution: {
-        culprit: "hamada", motive: "m_parts",
-        chain: [
-          "الباب الخلفي مفتوح من جوه من غير كسر: اللي عملها كان جوه الورشة ومعاه مفتاح — يعني من أهل الورشة.",
-          "السلسلة اتقطعت بقصافة الورشة نفسها، والجوانتي المقاس الصغير اللي عليه شحم جانب الباب بيخص حمادة.",
-          "حمادة قال إنه خرج ١٢ ونام، والقهوجي شافه راجع الورشة ٢:٠٥ — كلامه مكذوب.",
-          "والدافع: ورقة ٢٨٠٠ جنيه في جيب التيشيرت بتاعه، آخر ميعاد بكرة."
-        ],
-        clears: {
-          rushdy: "عم رشدي قاعد على القهوة من ١٢ لـ ٣ الفجر قدام القهوجي والناس، ومش من أهل الورشة.",
-          sherif: "شريف صاحب الموتوسيكل نفسه، ومفتاحه معاه، ومفيش ليه داعي يقطّع سلسلة في ورشة فيها ناس شغالة."
-        }
-      },
-      hints: [
-        "بص على الباب الخلفي: مكسور ولا متفتح من جوه؟ ده يحدد الفاعل من جوه الورشة ولا من بره.",
-        "فيه حاجة على الأرض جانب الباب بتقولك مين كان واقف هناك.",
-        "حمادة قال إنه مشي ١٢ — مين يقدر يقول غير كده؟"
-      ]
-    },
-
-    {
-      id: "exam", tag: "قضية ٣", ic: "paper", art: "school",
-      title: "ورقة الامتحان",
-      place: "غرفة المدرسين — مدرسة، فسحة الظهر",
-      brief: "ورقة امتحان العلوم للصف الثالث كانت في درج مقفول في غرفة المدرسين. بين ١٢:٤٠ و١:١٠ الدرج اتفتح والورقة اختفت.",
-      spots: [
-        { ev: "drawer", x: 160, y: 134, label: "الدرج" },
-        { ev: "copier", x: 235, y: 145, label: "ماكينة التصوير" },
-        { ev: "window", x: 63, y: 70, label: "الشباك" },
-        { ev: "cup", x: 54, y: 170, label: "كوباية على الترابيزة" },
-        { ev: "keyboard", x: 314, y: 72, label: "لوحة المفاتيح" },
-        { ev: "phone", x: 116, y: 170, label: "موبايل على الترابيزة" }
-      ],
-      evidence: {
-        drawer: { ic: "drawer", name: "الدرج", desc: "الدرج اتفتح بمفتاحه، مفيش أي كسر ولا خدوش على القفل. يعني اللي فتحه معاه مفتاح." },
-        copier: { ic: "printer", name: "ماكينة التصوير", desc: "عداد الماكينة بيقول: نسخة واحدة اتطبع عليها الساعة ١٢:٥٥." },
-        window: { ic: "window", name: "الشباك", desc: "الشباك مقفول من جوه والستارة مسحوبة. محدش دخل من بره." },
-        cup: { ic: "cup", name: "كوباية شاي", desc: "كوباية شاي بتاعت أ. هدى على الترابيزة، لسه سخنة الساعة ١:١٥." },
-        keyboard: { ic: "key", name: "لوحة المفاتيح", desc: "مفاتيح غرفة المدرسين: نسخة عند أ. سمير ونسخة عند أ. هدى — هي اللي بتقفل وتفتح الغرفة." },
-        phone: { ic: "phone", name: "رسالة على الموبايل", desc: "موبايل أ. هدى على الترابيزة، وآخر رسالة من ابنها: «ماما لو مجبتيش الأسئلة مش هعرف أنجح»." }
-      },
-      suspects: [
-        { id: "hoda", name: "أ. هدى", role: "مدرسة في المدرسة — ابنها في نفس الصف", ini: "ه" },
-        { id: "karim", name: "كريم", role: "طالب في الصف الثالث", ini: "ك" },
-        { id: "ragab", name: "عم رجب", role: "عامل المدرسة", ini: "ر" }
-      ],
-      stmts: {
-        hoda: [
-          { id: "hd1", txt: "أنا قعدت في الفصل اللي جنب من ١٢:٣٠ لـ ١:٢٠، ومش دخلت غرفة المدرسين خالص.", breakBy: "cup",
-            reveal: "كوباية شايها على ترابيزة غرفة المدرسين ولسه سخنة ١:١٥ — يعني كانت قاعدة في الغرفة في نفس وقت السرقة." },
-          { id: "hd2", txt: "وأنا مش عارفة الدرج بيتقفل إزاي أصلاً. المفاتيح كلها مع أ. سمير.", breakBy: "keyboard",
-            reveal: "لوحة المفاتيح فيها نسخة معاها هي كمان — وأ. هدى هي اللي بتفتح وتقفل الغرفة. الدرج اتفتح بمفتاح، مش بكسر." }
-        ],
-        karim: [
-          { id: "kr1", txt: "أنا كنت في الحوش مع أصحابي طول الفسحة، ومحدش شافني طلعت." },
-          { id: "kr2", txt: "وأنا أصلاً مبعرفش غرفة المدرسين فين." }
-        ],
-        ragab: [
-          { id: "rg1", txt: "أنا كنت بغسل سلم الدور الأرضي من ١٢:٣٠ لـ ١:٣٠، والناس شايفاني." },
-          { id: "rg2", txt: "ومفاتيح غرفة المدرسين مش معايا خالص." }
-        ]
-      },
-      motives: [
-        { id: "m_son", txt: "ابنها في نفس الصف ومحتاج الأسئلة" },
-        { id: "m_sell", txt: "عايزة تبيع الورقة" },
-        { id: "m_grudge", txt: "خلاف مع أ. سمير" }
-      ],
-      solution: {
-        culprit: "hoda", motive: "m_son",
-        chain: [
-          "الدرج اتفتح بمفتاح من غير كسر، والشباك مقفول من جوه: الفاعل معاه مفتاح ومكانش جاي من بره.",
-          "لوحة المفاتيح: النسخة التانية مع أ. هدى، وهي اللي بتقفل وتفتح الغرفة.",
-          "ماكينة التصوير طلعت نسخة ١٢:٥٥ — وكوباية شايّها لسه سخنة في الغرفة ١:١٥، يعني كانت هناك في الوقت ده بالظبط.",
-          "والرسالة على موبايلها من ابنها هي الدافع."
-        ],
-        clears: {
-          karim: "كريم كان في الحوش مع أصحابه طول الفسحة، ومش معاه مفتاح ولا دخل الغرفة.",
-          ragab: "عم رجب كان بيغسل سلم الدور الأرضي والناس شايفاه، ومفاتيح الغرفة مش معاه."
-        }
-      },
-      hints: [
-        "الدرج مفتوح من غير كسر — يعني مين معاه مفتاح؟",
-        "ماكينة التصوير سجلت وقت. قارن الوقت بالكوباية اللي على الترابيزة.",
-        "الموبايل اللي على الترابيزة فيه رسالة بتقول الدافع."
-      ]
-    }
-  ];
-
-  window.DET_DATA = { CASES, ART: A };
+  window.DET_ART_OLD = A;
 })();
 
+/* ================= خبير التحقيق — مشاهد جديدة ================= */
+(function () {
+  const A = {};
+
+  const DEFS = `<defs>
+    <linearGradient id="aW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17214b"/><stop offset="1" stop-color="#0c1226"/></linearGradient>
+    <linearGradient id="aF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2138"/><stop offset="1" stop-color="#10152a"/></linearGradient>
+    <linearGradient id="aM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3663"/><stop offset="1" stop-color="#182144"/></linearGradient>
+    <linearGradient id="aG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4a80"/><stop offset="1" stop-color="#202a52"/></linearGradient>
+    <radialGradient id="aL" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f0c75e" stop-opacity=".30"/><stop offset="1" stop-color="#f0c75e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="aR" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e06060" stop-opacity=".22"/><stop offset="1" stop-color="#e06060" stop-opacity="0"/></radialGradient>
+  </defs>`;
+
+  const S = inner => `<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="250" fill="#0b1122"/>${DEFS}${inner}</svg>`;
+
+  /* ---------- قطع أساسية ---------- */
+  const wall = (h) => `<rect width="360" height="${h}" fill="url(#aW)"/><path d="M0 ${h * 0.55} H360" stroke="#1e2848" stroke-width="1"/>`;
+  const floor = (y) => `<rect y="${y}" width="360" height="${250 - y}" fill="url(#aF)"/><path d="M0 ${y} H360" stroke="#b8932c" stroke-width="1.3" opacity=".45"/>
+    <path d="M0 ${y + 26} H360 M0 ${y + 54} H360" stroke="#1b2340" stroke-width="1"/>`;
+  const lamp = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r || 78}" fill="url(#aL)"/>
+    <path d="M${x} 0 v${y - 9}" stroke="#8a8fa8" stroke-width="1.2"/><path d="M${x - 8} ${y - 9} h16 l-3 7 h-10 z" fill="#33406f" stroke="#8a6a1c"/>
+    <ellipse cx="${x}" cy="${y}" rx="6" ry="2.6" fill="#ffe9a8" opacity=".95"/>`;
+  const shadow = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry || 4}" fill="#05080f" opacity=".55"/>`;
+  const box = (x, y, w, h, fill, st) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill || "url(#aM)"}" stroke="${st || "#b8932c"}" stroke-width="1.1"/>`;
+  const shelf = (x, y, w, h, n, cols) => {
+    let o = box(x, y, w, h, "#141c34", "#7d6522");
+    for (let i = 1; i < n; i++) o += `<path d="M${x} ${y + (h / n) * i} H${x + w}" stroke="#b8932c" stroke-width=".9" opacity=".6"/>`;
+    for (let i = 0; i < n; i++) for (let c = 0; c < (cols || 4); c++) {
+      const cw = w / (cols || 4);
+      o += `<rect x="${x + c * cw + 3}" y="${y + (h / n) * i + 4}" width="${cw - 6}" height="${h / n - 8}" rx="1.5" fill="${["#2c3a68", "#3a3160", "#24405c", "#4a3a26"][(i + c) % 4]}" opacity=".95"/>`;
+    }
+    return o;
+  };
+  const table = (x, y, w) => `${shadow(x + w / 2, y + 20, w / 2 + 4, 5)}<rect x="${x}" y="${y}" width="${w}" height="7" rx="2" fill="#2d3a63" stroke="#b8932c" stroke-width="1"/>
+    <path d="M${x + 6} ${y + 7} v18 M${x + w - 6} ${y + 7} v18" stroke="#1b2440" stroke-width="3"/>`;
+  const door = (x, y, w, h, open) => `${open ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#05080f"/>
+      <path d="M${x} ${y} l${w * 0.55} ${h * 0.08} v${h * 0.9} l-${w * 0.55} ${h * 0.06} z" fill="#1a2547" stroke="#b8932c" stroke-width="1"/>
+      <rect x="${x + w - 6}" y="${y + 4}" width="6" height="${h - 8}" fill="#0a0f1e"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="url(#aM)" stroke="#b8932c" stroke-width="1.2"/>
+      <path d="M${x + w * 0.18} ${y + h * 0.1} h${w * 0.64} v${h * 0.36} h-${w * 0.64} z" fill="#1b2544" stroke="#7d6522" stroke-width=".8"/>
+      <circle cx="${x + w * 0.82}" cy="${y + h * 0.55}" r="2.2" fill="#f0c75e"/>`}`;
+  const win = (x, y, w, h, lit) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${lit ? "#243a5e" : "#0a1226"}" stroke="#b8932c" stroke-width="1.2"/>
+    <path d="M${x + w / 2} ${y} v${h} M${x} ${y + h / 2} h${w}" stroke="#8a6a1c" stroke-width="1"/>
+    ${lit ? `<path d="M${x + 4} ${y + h - 4} l${w * 0.3} -${h * 0.5} l${w * 0.24} ${h * 0.3} l${w * 0.2} -${h * 0.2}" stroke="#2f4d78" stroke-width="2" fill="none"/>` : ""}`;
+  const crate = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1.5" fill="#3a2f22" stroke="#8a6a1c" stroke-width="1.1"/>
+    <path d="M${x} ${y + s / 2} h${s} M${x + s / 2} ${y} v${s}" stroke="#6d5218" stroke-width="1"/>`;
+  const papers = (x, y) => `<rect x="${x}" y="${y}" width="26" height="18" rx="1" fill="#c9c2ae" opacity=".9" transform="rotate(-6 ${x} ${y})"/>
+    <rect x="${x + 5}" y="${y + 3}" width="26" height="18" rx="1" fill="#e6e0cd" opacity=".95"/>`;
+  const figure = (x, y, s) => `<g opacity=".9"><circle cx="${x}" cy="${y}" r="${5 * s}" fill="#1d2745" stroke="#8a6a1c" stroke-width=".8"/>
+    <path d="M${x - 6 * s} ${y + 26 * s} q${6 * s} -${20 * s} ${12 * s} 0 z" fill="#1d2745" stroke="#8a6a1c" stroke-width=".8"/></g>`;
+
+  /* ---------- ١) غرفة الجمعية ورا البقالة ---------- */
+  A.shop = () => ({
+    svg: S(`${wall(170)}${floor(170)}${lamp(178, 26, 86)}
+      ${shelf(6, 40, 74, 118, 4, 3)}
+      ${shelf(284, 40, 70, 96, 3, 3)}
+      ${table(140, 150, 96)}
+      ${box(152, 126, 52, 26, "url(#aG)", "#d4af37")}
+      <path d="M152 132 h52" stroke="#0a0f1e" stroke-width="2"/>
+      <circle cx="178" cy="139" r="2.4" fill="#f0c75e"/>
+      ${box(112, 128, 26, 22, "#232d54")}
+      <path d="M114 138 h22" stroke="#b8932c" stroke-width="1"/>
+      ${papers(60, 152)}
+      ${door(296, 96, 46, 74, true)}
+      <path d="M0 170 h360" stroke="#b8932c" stroke-width="1.2" opacity=".4"/>
+      ${shadow(178, 176, 46, 5)}`),
+    marks: { safe: [178, 138], drawer: [125, 139], soap: [96, 141], key: [66, 158], ledger: [246, 152], backdoor: [318, 130], trash: [40, 150], lock2: [200, 132] }
+  });
+
+  /* ---------- ٢) مخزن محل الأدوات بعد الحريقة ---------- */
+  A.store = () => ({
+    svg: S(`${wall(172)}${floor(172)}
+      <rect width="360" height="172" fill="url(#aR)"/>
+      ${crate(16, 118, 40)}${crate(24, 78, 34)}${crate(58, 132, 32)}
+      ${crate(276, 124, 44)}${crate(284, 82, 34)}
+      ${shelf(150, 34, 92, 58, 2, 4)}
+      <path d="M124 40 q14 26 4 52 q-6 16 2 26" stroke="#3b3050" stroke-width="1.6" fill="none" opacity=".9"/>
+      <path d="M124 60 l10 -6 M124 84 l9 5" stroke="#3b3050" stroke-width="1.4"/>
+      ${win(292, 26, 40, 34, false)}
+      <path d="M292 26 h40 v34 h-40 z" fill="#0a1226" opacity=".5"/>
+      <path d="M300 20 q10 -14 22 -6 q10 8 2 16" stroke="#e06060" stroke-width="1.4" fill="none" opacity=".5"/>
+      ${table(96, 154, 70)}
+      <rect x="100" y="146" width="22" height="9" rx="1.5" fill="#c9c2ae" opacity=".85"/>
+      <ellipse cx="196" cy="196" rx="26" ry="7" fill="#1d2a1f" opacity=".9"/>
+      <ellipse cx="196" cy="196" rx="14" ry="4" fill="#2f4429" opacity=".9"/>
+      <path d="M236 200 h20 l-3 12 h-14 z" fill="#2b3550" stroke="#b8932c" stroke-width="1"/>
+      ${shadow(196, 204, 34, 5)}`),
+    marks: { wire: [124, 66], oil: [196, 196], match: [110, 148], crate1: [34, 96], can: [246, 206], window: [312, 44], shelf: [196, 60], door: [64, 128] }
+  });
+
+  /* ---------- ٣) صيدلية الحارة ---------- */
+  A.pharmacy = () => ({
+    svg: S(`${wall(168)}${floor(168)}${lamp(150, 24, 74)}
+      ${shelf(6, 36, 86, 120, 4, 3)}
+      ${shelf(268, 36, 86, 120, 4, 3)}
+      ${table(120, 150, 116)}
+      <rect x="126" y="140" width="34" height="10" rx="1" fill="#e6e0cd"/>
+      <rect x="170" y="138" width="26" height="12" rx="1" fill="#c9c2ae"/>
+      <circle cx="222" cy="146" r="6" fill="#3a2f22" stroke="#b8932c" stroke-width="1"/>
+      ${box(128, 108, 44, 30, "url(#aG)", "#d4af37")}
+      <path d="M128 116 h44 M128 126 h44" stroke="#0a0f1e" stroke-width="1.6"/>
+      ${door(302, 96, 44, 72, false)}
+      <path d="M0 168 h360" stroke="#b8932c" stroke-width="1.2" opacity=".4"/>
+      ${shadow(178, 178, 50, 5)}`),
+    marks: { rx: [143, 145], stamp: [222, 146], oldrx: [183, 144], cash: [150, 123], shelf: [48, 90], drawer: [196, 123], door: [324, 132], bin: [262, 196] }
+  });
+
+  /* ---------- ٤) جراج العمارة ---------- */
+  A.garage = () => ({
+    svg: S(`${wall(168)}${floor(168)}${lamp(86, 22, 70)}
+      <path d="M0 168 h360" stroke="#b8932c" stroke-width="1.2" opacity=".4"/>
+      ${shadow(196, 178, 92, 7)}
+      <path d="M112 168 q0 -18 14 -18 h140 q16 0 20 18 z" fill="#26314f" stroke="#b8932c" stroke-width="1.2"/>
+      <path d="M132 150 q6 -22 34 -22 h56 q30 0 36 22 z" fill="#2f3d61" stroke="#8a6a1c" stroke-width="1.1"/>
+      <path d="M146 128 q8 -14 26 -14 h48 q18 0 24 14 z" fill="#16203c" stroke="#8a6a1c" stroke-width=".9"/>
+      <circle cx="150" cy="168" r="14" fill="#0d1424" stroke="#8a6a1c" stroke-width="1.4"/>
+      <circle cx="150" cy="168" r="5" fill="#2b3550"/>
+      <circle cx="258" cy="168" r="14" fill="#0d1424" stroke="#8a6a1c" stroke-width="1.4"/>
+      <circle cx="258" cy="168" r="5" fill="#2b3550"/>
+      <rect x="150" y="140" width="18" height="7" rx="2" fill="#0a0f1e" stroke="#f0c75e" stroke-width=".9"/>
+      <path d="M60 42 h44 v66 h-44 z" fill="#141c34" stroke="#7d6522" stroke-width="1"/>
+      <path d="M64 50 h36 M64 62 h36 M64 74 h36" stroke="#2c3a68" stroke-width="3"/>
+      <path d="M296 168 v-46 q0 -10 10 -10 h20" stroke="#8a6a1c" stroke-width="1.2" fill="none"/>
+      <circle cx="326" cy="112" r="7" fill="#2b3550" stroke="#b8932c" stroke-width="1"/>
+      <rect x="24" y="132" width="40" height="34" rx="1.5" fill="#3a2f22" stroke="#8a6a1c" stroke-width="1"/>
+      <path d="M44 132 v34" stroke="#6d5218"/>`),
+    marks: { odo: [160, 143], tank: [326, 112], ticket: [40, 148], hood: [186, 138], bag: [214, 160], canister: [300, 150], wheel: [258, 168], board: [82, 74] }
+  });
+
+  /* ---------- ٥) استوديو التسجيل ---------- */
+  A.studio = () => ({
+    svg: S(`${wall(170)}${floor(170)}
+      <rect width="360" height="170" fill="#0e1428" opacity=".5"/>
+      <rect x="238" y="26" width="96" height="70" rx="2" fill="#101a30" stroke="#b8932c" stroke-width="1.2"/>
+      <path d="M286 26 v70 M238 61 h96" stroke="#5c4a1c" stroke-width="1"/>
+      <rect x="248" y="36" width="76" height="50" fill="#0a1226" opacity=".8"/>
+      <path d="M256 86 v-16 h10 v-10 h8 v26" stroke="#2f4d78" stroke-width="2" fill="none" opacity=".8"/>
+      <path d="M300 86 v-30 h8 v30" fill="#22304f" opacity=".7"/>
+      <path d="M312 20 q-6 -12 4 -18" stroke="#8a8fa8" stroke-width="1.2" fill="none" opacity=".7"/>
+      ${lamp(120, 22, 62)}
+      ${table(96, 150, 150)}
+      <rect x="110" y="128" width="52" height="22" rx="2" fill="#1b2440" stroke="#b8932c" stroke-width="1.1"/>
+      <path d="M116 134 h40 M116 140 h40 M116 146 h26" stroke="#3a4a80" stroke-width="1.6"/>
+      <circle cx="196" cy="140" r="9" fill="#2b3550" stroke="#d4af37" stroke-width="1.1"/>
+      <path d="M196 132 v-16" stroke="#8a8fa8" stroke-width="2"/>
+      <ellipse cx="196" cy="112" rx="7" ry="9" fill="#3a4a80" stroke="#b8932c" stroke-width="1"/>
+      <path d="M212 152 h34 v16 h-34 z" fill="#232d54" stroke="#7d6522" stroke-width="1"/>
+      <circle cx="222" cy="160" r="4" fill="#0a0f1e" stroke="#8a6a1c"/>
+      <circle cx="238" cy="160" r="4" fill="#0a0f1e" stroke="#8a6a1c"/>
+      <path d="M296 168 v-40 h30 v40" stroke="#8a6a1c" stroke-width="1.2" fill="none"/>
+      <rect x="24" y="140" width="46" height="26" rx="2" fill="#2b3550" stroke="#b8932c" stroke-width="1"/>
+      <path d="M32 148 h30 M32 156 h18" stroke="#3a4a80" stroke-width="1.4"/>
+      ${shadow(170, 178, 60, 5)}`),
+    marks: { desk: [136, 138], mic: [196, 118], mixer: [229, 160], window: [286, 61], cable: [296, 148], paper: [46, 152], headset: [206, 138], door: [340, 150] }
+  });
+
+  /* ---------- ٦) محل أدوات مكتبية ---------- */
+  A.office = () => ({
+    svg: S(`${wall(168)}${floor(168)}${lamp(200, 24, 80)}
+      ${shelf(6, 34, 92, 122, 4, 3)}
+      ${shelf(262, 34, 92, 122, 4, 3)}
+      ${table(112, 148, 130)}
+      <rect x="122" y="128" width="58" height="20" rx="2" fill="#1b2440" stroke="#b8932c" stroke-width="1.1"/>
+      <path d="M128 134 h44 M128 141 h30" stroke="#3a4a80" stroke-width="1.6"/>
+      <rect x="196" y="126" width="34" height="22" rx="1.5" fill="#e6e0cd"/>
+      <path d="M200 132 h26 M200 137 h26 M200 142 h18" stroke="#8a8574" stroke-width="1"/>
+      <rect x="244" y="132" width="22" height="16" rx="1.5" fill="#c9c2ae"/>
+      <path d="M112 168 h130" stroke="#1b2440" stroke-width="2"/>
+      <rect x="86" y="118" width="18" height="50" rx="2" fill="#2a3663" stroke="#8a6a1c"/>
+      ${door(316, 92, 40, 76, false)}
+      ${shadow(178, 176, 62, 5)}`),
+    marks: { book: [151, 137], cash: [255, 140], slip: [213, 137], drawer: [96, 143], shelf: [52, 92], till: [206, 156], door: [336, 130], floor: [140, 196] }
+  });
+
+  /* ---------- ٧) مكتب البريد / الشقة ---------- */
+  A.post = () => ({
+    svg: S(`${wall(170)}${floor(170)}${lamp(258, 26, 66)}
+      <rect x="18" y="40" width="88" height="120" rx="2" fill="#141c34" stroke="#7d6522" stroke-width="1"/>
+      <path d="M18 70 h88 M18 100 h88 M18 130 h88" stroke="#b8932c" stroke-width=".9" opacity=".6"/>
+      <rect x="24" y="46" width="16" height="18" fill="#2c3a68"/><rect x="46" y="46" width="16" height="18" fill="#3a3160"/>
+      <rect x="24" y="76" width="16" height="18" fill="#24405c"/><rect x="46" y="76" width="16" height="18" fill="#2c3a68"/>
+      ${table(130, 150, 116)}
+      <rect x="142" y="134" width="40" height="16" rx="1" fill="#e6e0cd" transform="rotate(-4 142 134)"/>
+      <path d="M142 138 l20 8 l20 -8" stroke="#8a8574" stroke-width="1" fill="none"/>
+      <rect x="196" y="132" width="30" height="18" rx="1" fill="#c9c2ae"/>
+      <path d="M200 138 h22 M200 143 h14" stroke="#8a8574" stroke-width="1"/>
+      <rect x="252" y="128" width="24" height="24" rx="3" fill="#2b3550" stroke="#b8932c" stroke-width="1.1"/>
+      <path d="M276 134 q10 6 0 12" stroke="#8a6a1c" stroke-width="1.4" fill="none"/>
+      <path d="M264 128 v-6" stroke="#8a8fa8" stroke-width="1.2"/>
+      <rect x="300" y="120" width="30" height="34" rx="2" fill="#1b2440" stroke="#8a6a1c"/>
+      <path d="M306 130 h18 M306 138 h18" stroke="#3a4a80" stroke-width="1.4"/>
+      ${door(96, 96, 40, 72, false)}
+      ${shadow(186, 176, 56, 5)}`),
+    marks: { env: [162, 142], glue: [211, 141], kettle: [264, 140], postbox: [315, 137], papers: [200, 160], door: [116, 130], shelf: [60, 110], stamp: [246, 152] }
+  });
+
+  window.DET_ART_NEW = A;
+})();
+
+/* ================= خبير التحقيق — القضايا ١–٥ ================= */
+(function () {
+  const C = [];
+
+  /* ---------- ١) ساعة الكابتن ---------- */
+  C.push({
+    id: "watch", tag: "قضية ١", ic: "clock", art: "locker",
+    title: "ساعة الكابتن",
+    place: "غرفة ملابس نادي نجوم المطار — قبل النهائي",
+    brief: "الكابتن سيد ساب ساعته الذهبية في خزانته رقم ٩ الساعة ٧:٢٥ وطلع يسخّن. رجع ٧:٤٥ لقى الكالون مكسور والساعة اختفت. أربعة كانوا حوالين الغرفة في الوقت ده.",
+    spots: [
+      { ev: "lock", x: 70, y: 100, label: "خزانة ٩" },
+      { ev: "keys", x: 256, y: 144, label: "علبة المفاتيح" },
+      { ev: "cups", x: 210, y: 143, label: "الترابيزة" },
+      { ev: "board", x: 301, y: 72, label: "لوحة التكتيك" },
+      { ev: "jacket", x: 192, y: 62, label: "جاكيت على علاقة" },
+      { ev: "log", x: 253, y: 114, label: "دفتر الأمن" },
+      { ev: "mud", x: 196, y: 184, label: "أثر على الأرض" },
+      { ev: "cig", x: 150, y: 185, label: "حاجة على الأرض" },
+      { ev: "screw", x: 44, y: 214, label: "شنطة عدّة" }
+    ],
+    evidence: {
+      lock: { ic: "lock", name: "كالون مكسور", desc: "خزانة ٩ اتفتحت بالعافية. الكالون متكسر من بره، والخدوش على المعدن من أداة مدببة. اللي عملها مش معاه مفتاح." },
+      keys: { ic: "key", name: "علبة المفاتيح الاحتياطية", desc: "كل مفاتيح الخزائن موجودة، حتى مفتاح ٩. مفيش مفتاح ناقص ولا واحد مبلوع." },
+      cups: { ic: "cup", name: "كوبايتين شاي", desc: "كوبايتين شاي على الترابيزة: واحدة لسه سخنة والتانية مشروبة لنصها. يعني اللي كان هنا قعد أكتر من دقيقتين، وكان في حد معاه." },
+      board: { ic: "board", name: "لوحة التكتيك", desc: "اللوحة لسه معلّقة في مكانها ومغطاة تراب من فوق. محدش شالها من ساعة ما علّقوها." },
+      jacket: { ic: "paper", name: "إيصال في جيب الجاكيت", desc: "جاكيت الكابتن مدحت على العلاقة، وفي جيبه إيصال من معرض عربيات. اقرا الورقة نفسها تحت.", doc: { title: "معرض النيل للسيارات", lines: ["إيصال أقساط — العميل: مدحت عبد الرحمن", "العربية: تويوتا كورولا ٢٠١٩", "قسط ٣ متأخر: ٣,٨٠٠ جنيه", "قسط ٤ مستحق: ٣,٨٠٠ جنيه", "قسط ٥ مستحق: ٣,٨٠٠ جنيه", "الإجمالي المطلوب: ١١,٤٠٠ جنيه", "آخر ميعاد للسداد: النهاردة", "ختم المعرض + توقيع المحصل"] } },
+      log: { ic: "book", name: "دفتر الأمن", desc: "دفتر بصمات الدخول على بوابة النادي. اقرا السطور نفسها.", doc: { title: "بوابة نادي نجوم المطار — ١٤ / ٣", lines: ["٦:٥٨ — عبده (عامل غرفة الملابس)", "٧:١٢ — حسن الشوباشي", "٧:١٨ — رامي (المصور)", "٧:٢٨ — الكابتن مدحت", "٧:٤٦ — الكابتن سيد (خروج للتسخين)"] } },
+      mud: { ic: "foot", name: "أثر طين أحمر", desc: "خط طين أحمر جاي من باب النجيلة، داخل الغرفة، وواقف قدام خزانة ٩ بالظبط. الطين الأحمر ده موجود بس في ملعب التدريب القديم." },
+      cig: { ic: "cig", name: "سيجارة في الحمام", desc: "سيجارة «كليوباترا» مدعوسة على أرضية الحمام، لسه طازة. التدخين في الغرفة ممنوع وعليه خصم." },
+      screw: { ic: "tool", name: "شنطة العدّة", desc: "شنطة عدّة النادي في الركن. المفك الكبير ناقص منها، والباقي عليه شحم." }
+    },
+    suspects: [
+      { id: "abdo", name: "عبده", role: "عامل غرفة الملابس — ٢٠ سنة في النادي", ini: "ع" },
+      { id: "hassan", name: "حسن الشوباشي", role: "جناح احتياطي — زعلان من التشكيلة", ini: "ح" },
+      { id: "medhat", name: "الكابتن مدحت", role: "المدرب المساعد", ini: "م" },
+      { id: "rami", name: "رامي", role: "المصور", ini: "ر" }
+    ],
+    witSay: {
+      abdo: "أنا اللي فاتح الغرفة الصبح، ومحدش بيدخلها غير الفريق. لو حاجة ضاعت، أنا أول واحد هيتهم.",
+      hassan: "أنا مش عايز أتكلم كتير. أنا لاعب، والكلام ده مش شغلي.",
+      medhat: "الغرفة دي شغل كل يوم. أسألني أي حاجة عن التكتيك، بس متجيبش سيرتي في حاجة أنا مش عملتها.",
+      rami: "أنا معايا الكاميرا وبشوف كل حاجة من العدسة. اسأل وأنا هقولك اللي شفته بالظبط."
+    },
+    stmts: {
+      abdo: [
+        { id: "ab1", txt: "أنا قفلت كل الخزائن الساعة ٧:١٥، ومفتاح ٩ حطيته في علبة المفاتيح زي كل يوم." },
+        { id: "ab2", txt: "من ٧:٢٠ لـ ٧:٥٠ كنت في غرفة الغسيل بغسل بدل الفريق. مشفتش حد." },
+        { id: "ab3", txt: "بس قبل ما أنزل، الكابتن مدحت طلب مني كوبايتين شاي وقالي هقعد في الغرفة أرتاح شوية." }
+      ],
+      hassan: [
+        { id: "hs1", txt: "أنا وصلت النادي ٧:٥٠، يعني بعد ما الساعة اتسرقت أصلاً.", breakBy: "log",
+          reveal: "حسن كذب. دفتر الأمن بيقول إنه بصم دخول ٧:١٢ — يعني كان في النادي وقت السرقة." },
+        { id: "hs2", txt: "وقعدت في المدرجات من ساعة ما وصلت لحد التسخين. عمري ما دخلت غرفة الملابس.", breakBy: "cig",
+          reveal: "حسن كان في غرفة الملابس فعلاً — بس في الحمام بيدخن مستخبي، والتدخين ممنوع وعليه خصم. عشان كده كذب على وقته. كذبه مش عن السرقة." }
+      ],
+      medhat: [
+        { id: "md1", txt: "دخلت الغرفة ٧:٣٠ دقيقتين بس، عشان آخد لوحة التكتيك للفريق.", breakBy: "board",
+          reveal: "لوحة التكتيك مكانها ما اتحركتش ومغطاة تراب. يعني مدحت ما دخلش عشان اللوحة — دخل عشان حاجة تانية." },
+        { id: "md2", txt: "أنا دخلت من البوابة الرئيسية زي كل يوم. عمري ما بستخدم باب النجيلة.", breakBy: "mud",
+          reveal: "أثر الطين الأحمر جاي من باب النجيلة وواقف قدام خزانة ٩. والطين الأحمر موجود بس في ملعب التدريب القديم — يعني دخل من الباب اللي بيقول إنه ما بيستخدموش." },
+        { id: "md3", txt: "وأنا الحمد لله معنديش أي مشكلة فلوس. مرتبي ماشي تمام.", breakBy: "jacket",
+          reveal: "في جيب جاكيته إيصال: ١١,٤٠٠ جنيه أقساط عربية متأخرة، آخر ميعاد النهاردة. ده الدافع." }
+      ],
+      rami: [
+        { id: "rm1", txt: "صورت الكابتن سيد وهو بيحط الساعة في الخزانة ٧:٢٤، ومدحت كان واقف جنبي وبيقول «ساعة غالية يا سيد»." },
+        { id: "rm2", txt: "وقبل ما أدخل النادي الصبح، قابلت مدحت خارج من ملعب التدريب القديم وجزمته مليانة طين أحمر. قالي كان بيراجع النجيلة." },
+        { id: "rm3", txt: "بعد كده طلعت المنصة أصور التسخين، ومشفتش حاجة تاني." }
+      ]
+    },
+    motives: [
+      { id: "m_debt_car", txt: "عليه أقساط عربية متأخرة ومحتاج فلوس النهاردة" },
+      { id: "m_old", txt: "خلاف قديم مع الكابتن سيد" },
+      { id: "m_groc", txt: "عليه دين لبقال الحارة" },
+      { id: "m_show", txt: "عايز يثبت إنه يقدر ياخد حاجة من غير ما حد ياخد باله" }
+    ],
+    solution: {
+      culprit: "medhat", motive: "m_debt_car",
+      chain: [
+        "الخزانة اتكسرت بمفك مش بمفتاح — والمفاتيح الاحتياطية كلها موجودة. يعني اللي عملها مش محتاج يفتحها بمفتاح، ولا هو صاحب المفاتيح.",
+        "أثر الطين الأحمر جاي من باب النجيلة لحد خزانة ٩. والطين الأحمر ده موجود بس في ملعب التدريب القديم، ورامي شاف مدحت خارج من الملعب ده الصبح وجزمته مليانة نفس الطين.",
+        "مدحت قال إنه دخل ياخد لوحة التكتيك، واللوحة ما اتحركتش من مكانها ولا اتشالت.",
+        "والدافع في جيبه: إيصال ١١,٤٠٠ جنيه أقساط متأخرة، آخر ميعاد النهاردة."
+      ],
+      clears: {
+        abdo: "عبده معاه كل المفاتيح — لو هو اللي عملها كان فتح الخزانة عادي. والكالون اتكسر من بره، وعلبة المفاتيح كاملة.",
+        hassan: "حسن كذب فعلاً، بس كذبه عن التدخين في الحمام (السيجارة اللي لقيتها)، مش عن السرقة. والطين الأحمر ما لوش دعوة بيه.",
+        rami: "رامي كان على المنصة بيصور، وشهادته هي اللي حطّت مدحت جنب الكابتن بالظبط وقت ما حط الساعة."
+      }
+    },
+    hints: [
+      "ابدأ من الخزانة نفسها: إزاي اتفتحت؟ ده بيقولك الفاعل كان معاه مفتاح ولا لأ.",
+      "فيه حاجة على الأرض جاية من بره الغرفة — اتبعها لحد آخرها.",
+      "واجه مدحت بالأدلة اللي بتكسر كلامه: اللوحة، الطين، والإيصال اللي في جيبه."
+    ]
+  });
+
+  /* ---------- ٢) موتوسيكل الأسطى ---------- */
+  C.push({
+    id: "bike", tag: "قضية ٢", ic: "wheel", art: "workshop",
+    title: "موتوسيكل الأسطى",
+    place: "ورشة أسطى سيد — الحارة، بعد نص الليل",
+    brief: "موتوسيكل كان بيتصلّح في الورشة اختفى بين ٢:٠٠ و٢:٣٠. السلسلة اللي كان مربوط بيها اتقطعت، والباب الخلفي للورشة مفتوح من جوه. القهوجي اللي قاعد قصاد الورشة لسه صاحي، وسألناه.",
+    spots: [
+      { ev: "chain", x: 145, y: 197, label: "سلسلة على الأرض" },
+      { ev: "door", x: 322, y: 104, label: "الباب الخلفي" },
+      { ev: "empty", x: 288, y: 205, label: "مكان الموتوسيكل" },
+      { ev: "glove", x: 258, y: 196, label: "حاجة على الأرض" },
+      { ev: "shirt", x: 196, y: 62, label: "تيشيرت على علاقة" },
+      { ev: "book", x: 237, y: 142, label: "دفتر الورشة" }
+    ],
+    evidence: {
+      chain: { ic: "chain", name: "سلسلة مقطوعة", desc: "السلسلة اتقطعت بقصافة حديد — والقصافة موجودة في الورشة نفسها، عليها بودرة معدن طازة. يعني اللي قطعها كان جوه الورشة." },
+      door: { ic: "door", name: "الباب الخلفي", desc: "مفتوح من جوه بالترباس، مفيش أي كسر. اللي طلع منه كان جوه ومعاه مفتاح." },
+      empty: { ic: "wheel", name: "مكان الموتوسيكل", desc: "أثر عجل الموتوسيكل في الطين لبره باب الورشة، بيتجه ناحية السوق." },
+      glove: { ic: "tool", name: "جوانتي شغل", desc: "جوانتي شغل مرمي جانب الباب الخلفي، مقاس صغير (مقاس ولد)، وعليه شحم." },
+      shirt: { ic: "paper", name: "ورقة في التيشيرت", desc: "في جيب التيشيرت المعلّق ورقة من محل قطع غيار. التيشيرت بتاع حمادة. اقرا الورقة.", doc: { title: "محل الحاج فتحي لقطع الغيار", lines: ["حساب: حمادة — مساعد ورشة الأسطى سيد", "بضاعة مستلمة: طقم بوجيهات + سير", "المطلوب: ٢٨٠٠ جنيه", "آخر ميعاد للسداد: بكرة", "ملاحظة بخط اليد: «لو مفيش فلوس بكرة هروح للأسطى»"] } },
+      book: { ic: "book", name: "دفتر الورشة", desc: "دفتر مواعيد الشغل. اقرا السطور الأخيرة.", doc: { title: "دفتر ورشة الأسطى سيد", lines: ["٩:٣٠ — موتوسيكل شريف: تغيير سير", "١١:٤٠ — قفلت الشغل مع حمادة", "١١:٥٥ — حمادة خرج (بخط حمادة)", "٢:٣٠ — اكتشفت إن الموتوسيكل مش موجود (بخط الأسطى)"] } }
+    },
+    suspects: [
+      { id: "hamada", name: "حمادة", role: "مساعد الورشة — ١٧ سنة", ini: "ح" },
+      { id: "rushdy", name: "عم رشدي", role: "جار الورشة — ٦٥ سنة", ini: "ر" },
+      { id: "sherif", name: "شريف", role: "صاحب الموتوسيكل", ini: "ش" }
+    ],
+    witnesses: [
+      { id: "qahwa", name: "عم عبده القهوجي", role: "قهوة قصاد الورشة — قاعد لحد الفجر", ini: "ق" }
+    ],
+    witSay: {
+      hamada: "أنا آخر واحد قفل الورشة. أنا مش عارف حاجة، وبعدين أنا لسه صغير على الكلام ده.",
+      rushdy: "أنا قاعد هنا كل ليلة. اللي بيعدي قدامي بعرف وقته.",
+      sherif: "الموتوسيكل ده كل فلوسي. أنا مش هضيع وقتي في الكلام، عايز أعرف مين خده.",
+      qahwa: "أنا قاعد على القهوة من بعد التراويح لحد الفجر. مفيش حاجة بتعدي قدامي وأنا مش شايفها."
+    },
+    stmts: {
+      hamada: [
+        { id: "hm1", txt: "أنا قفلت الورشة الساعة ١٢ وروحت أنام. طول الليل مكنتش هنا.", breakBy: "st:qh1",
+          reveal: "حمادة كذب. القهوجي شافه بعينه راجع الورشة تاني ٢:٠٥ — يعني كان هنا في وقت السرقة." },
+        { id: "hm2", txt: "وأنا عمري ما لمست قصافة الحديد، ومش عارف هي فين أصلاً.", breakBy: "glove",
+          reveal: "القصافة في الورشة وعليها أثر قطع طازة، والجوانتي المقاس الصغير اللي جانب الباب الخلفي عليه شحم — مقاس حمادة، ومحدش غيره في الورشة مقاسه صغير." }
+      ],
+      rushdy: [
+        { id: "rs1", txt: "أنا قاعد على القهوة من ١٢ لحد ٣ الفجر، والقهوجي شايفني." },
+        { id: "rs2", txt: "وسمعت صوت حديدة بتتكسر حوالي ٢:١٠، بس افتكرته صوت صفيحة زبالة." }
+      ],
+      sherif: [
+        { id: "sf1", txt: "أنا جبت الموتوسيكل الورشة الساعة ١٠ بالليل وروحت أنام." },
+        { id: "sf2", txt: "الموتوسيكل بتاعي مفيش حد بيركبه غيري، ومفتاحه معايا." }
+      ],
+      qahwa: [
+        { id: "qh1", txt: "حمادة خرج من الورشة ١١:٥٥ وأنا شربتله شاي وهو ماشي. بس رجع تاني ٢:٠٥ ودخل من الباب الجانبي." },
+        { id: "qh2", txt: "وبعدها بربع ساعة سمعت صوت موتوسيكل بيدور من ناحية السوق، وراجل شايل حاجة تقيلة على كتفه كان بيمشي بسرعة." }
+      ]
+    },
+    motives: [
+      { id: "m_parts", txt: "عليه ٢٨٠٠ جنيه لمحل قطع غيار ومحتاج فلوس بكرة" },
+      { id: "m_sell", txt: "عايز يبيع الموتوسيكل وياخد هو الفلوس" },
+      { id: "m_fight", txt: "خلاف مع الأسطى على الأجرة" }
+    ],
+    solution: {
+      culprit: "hamada", motive: "m_parts",
+      chain: [
+        "الباب الخلفي مفتوح من جوه من غير كسر: اللي عملها كان جوه الورشة ومعاه مفتاح — يعني من أهل الورشة.",
+        "السلسلة اتقطعت بقصافة الورشة نفسها، والجوانتي المقاس الصغير اللي عليه شحم جانب الباب بيخص حمادة.",
+        "حمادة قال إنه خرج ١٢ ونام، والقهوجي شافه بعينه راجع الورشة ٢:٠٥ — كلامه مكذوب.",
+        "والدافع: ورقة ٢٨٠٠ جنيه في جيب التيشيرت بتاعه، آخر ميعاد بكرة."
+      ],
+      clears: {
+        rushdy: "عم رشدي قاعد على القهوة من ١٢ لـ ٣ الفجر قدام القهوجي والناس، ومش من أهل الورشة.",
+        sherif: "شريف صاحب الموتوسيكل نفسه، ومفتاحه معاه، ومفيش ليه داعي يقطّع سلسلة في ورشة فيها ناس شغالة."
+      }
+    },
+    hints: [
+      "بص على الباب الخلفي: مكسور ولا متفتح من جوه؟ ده يحدد الفاعل من جوه الورشة ولا من بره.",
+      "فيه حاجة على الأرض جانب الباب بتقولك مين كان واقف هناك.",
+      "حمادة قال إنه مشي ١٢ — مين يقدر يقول غير كده؟ اسأل القهوجي."
+    ]
+  });
+
+  /* ---------- ٣) ورقة الامتحان ---------- */
+  C.push({
+    id: "exam", tag: "قضية ٣", ic: "paper", art: "school",
+    title: "ورقة الامتحان",
+    place: "غرفة المدرسين — مدرسة، فسحة الظهر",
+    brief: "ورقة امتحان العلوم للصف الثالث كانت في درج مقفول في غرفة المدرسين. بين ١٢:٤٠ و١:١٠ الدرج اتفتح والورقة اختفت.",
+    spots: [
+      { ev: "drawer", x: 160, y: 134, label: "الدرج" },
+      { ev: "copier", x: 235, y: 145, label: "ماكينة التصوير" },
+      { ev: "window", x: 63, y: 70, label: "الشباك" },
+      { ev: "cup", x: 54, y: 170, label: "كوباية على الترابيزة" },
+      { ev: "keyboard", x: 314, y: 72, label: "لوحة المفاتيح" },
+      { ev: "phone", x: 116, y: 170, label: "موبايل على الترابيزة" }
+    ],
+    evidence: {
+      drawer: { ic: "drawer", name: "الدرج", desc: "الدرج اتفتح بمفتاحه، مفيش أي كسر ولا خدوش على القفل. يعني اللي فتحه معاه مفتاح." },
+      copier: { ic: "printer", name: "ماكينة التصوير", desc: "عداد الماكينة مطبوع عليه آخر العمليات. اقراه.", doc: { title: "عداد ماكينة التصوير — غرفة المدرسين", lines: ["١١:٥٠ — ٤٤ نسخة (امتحان العربي)", "١٢:٣٥ — ٢ نسخة (أوراق إدارية)", "١٢:٥٥ — ١ نسخة", "١:٢٠ — ٦ نسخ (ملخصات)"] } },
+      window: { ic: "window", name: "الشباك", desc: "الشباك مقفول من جوه والستارة مسحوبة. محدش دخل من بره." },
+      cup: { ic: "cup", name: "كوباية شاي", desc: "كوباية شاي بتاعت أ. هدى على الترابيزة، لسه سخنة الساعة ١:١٥." },
+      keyboard: { ic: "key", name: "لوحة المفاتيح", desc: "جدول مفاتيح غرفة المدرسين: نسخة عند أ. سمير ونسخة عند أ. هدى — وهي كمان اللي بتقفل وتفتح الغرفة كل يوم." },
+      phone: { ic: "phone", name: "رسالة على الموبايل", desc: "موبايل أ. هدى على الترابيزة، وآخر رسالة من ابنها. اقرا الرسالة.", doc: { title: "رسائل — موبايل أ. هدى", lines: ["الابن ١٢:١٨ — «ماما الامتحان بكرة وأنا مش حافظ حاجة»", "الابن ١٢:٣١ — «ماما لو مجبتيش الأسئلة مش هعرف أنجح»", "أ. هدى ١٢:٣٤ — «سيبها عليا»"] } }
+    },
+    suspects: [
+      { id: "hoda", name: "أ. هدى", role: "مدرسة في المدرسة — ابنها في نفس الصف", ini: "ه" },
+      { id: "karim", name: "كريم", role: "طالب في الصف الثالث", ini: "ك" },
+      { id: "ragab", name: "عم رجب", role: "عامل المدرسة", ini: "ر" }
+    ],
+    witSay: {
+      hoda: "أنا عندي ٤ فصول النهاردة. لو فيه ورقة ضاعت، مش معناها إن حد من المدرسين خدها.",
+      karim: "أنا كنت في الحوش طول الفسحة. أنا مش عارف حتى الغرفة فين.",
+      ragab: "أنا بغسل السلالم من الصبح. أنا مبدخلش غرفة المدرسين أصلاً."
+    },
+    stmts: {
+      hoda: [
+        { id: "hd1", txt: "أنا قعدت في الفصل اللي جنب من ١٢:٣٠ لـ ١:٢٠، ومش دخلت غرفة المدرسين خالص.", breakBy: "cup",
+          reveal: "كوباية شايها على ترابيزة غرفة المدرسين ولسه سخنة ١:١٥ — يعني كانت قاعدة في الغرفة في نفس وقت السرقة." },
+        { id: "hd2", txt: "وأنا مش عارفة الدرج بيتقفل إزاي أصلاً. المفاتيح كلها مع أ. سمير.", breakBy: "keyboard",
+          reveal: "لوحة المفاتيح فيها نسخة معاها هي كمان — وأ. هدى هي اللي بتفتح وتقفل الغرفة. الدرج اتفتح بمفتاح، مش بكسر." }
+      ],
+      karim: [
+        { id: "kr1", txt: "أنا كنت في الحوش مع أصحابي طول الفسحة، ومحدش شافني طلعت." },
+        { id: "kr2", txt: "وأنا أصلاً مبعرفش غرفة المدرسين فين." }
+      ],
+      ragab: [
+        { id: "rg1", txt: "أنا كنت بغسل سلم الدور الأرضي من ١٢:٣٠ لـ ١:٣٠، والناس شايفاني." },
+        { id: "rg2", txt: "ومفاتيح غرفة المدرسين مش معايا خالص." }
+      ]
+    },
+    motives: [
+      { id: "m_son", txt: "ابنها في نفس الصف ومحتاج الأسئلة" },
+      { id: "m_sell", txt: "عايزة تبيع الورقة" },
+      { id: "m_grudge", txt: "خلاف مع أ. سمير" }
+    ],
+    solution: {
+      culprit: "hoda", motive: "m_son",
+      chain: [
+        "الدرج اتفتح بمفتاح من غير كسر، والشباك مقفول من جوه: الفاعل معاه مفتاح ومكانش جاي من بره.",
+        "لوحة المفاتيح: النسخة التانية مع أ. هدى، وهي اللي بتقفل وتفتح الغرفة.",
+        "ماكينة التصوير طلعت نسخة واحدة ١٢:٥٥ — وكوباية شايّها لسه سخنة في الغرفة ١:١٥، يعني كانت هناك في الوقت ده بالظبط.",
+        "والرسالة على موبايلها من ابنها هي الدافع."
+      ],
+      clears: {
+        karim: "كريم كان في الحوش مع أصحابه طول الفسحة، ومش معاه مفتاح ولا دخل الغرفة.",
+        ragab: "عم رجب كان بيغسل سلم الدور الأرضي والناس شايفاه، ومفاتيح الغرفة مش معاه."
+      }
+    },
+    hints: [
+      "الدرج مفتوح من غير كسر — يعني مين معاه مفتاح؟",
+      "ماكينة التصوير سجلت وقت. قارن الوقت بالكوباية اللي على الترابيزة.",
+      "الموبايل اللي على الترابيزة فيه رسالة بتقول الدافع."
+    ]
+  });
+
+  window.DET_CASES_A = C;
+})();
+
+/* ================= خبير التحقيق — القضايا ٤–٦ ================= */
+(function () {
+  const C = [];
+
+  /* ---------- ٤) صندوق الجمعية ---------- */
+  C.push({
+    id: "shop", tag: "قضية ٤", ic: "lock", art: "shop",
+    title: "صندوق الجمعية",
+    place: "غرفة ورا محل البقالة — بعد المغرب",
+    brief: "صندوق جمعية الحارة فيه ٣١,٥٠٠ جنيه، وكان في درج مكتب الغرفة. بين ٦:٠٠ و٨:٠٠ الصندوق اتفتح والفلوس اختفت. الصندوق نفسه مش مكسور، ومفتاحه في مكانه.",
+    spots: [
+      { ev: "safe", x: 178, y: 138, label: "الصندوق" },
+      { ev: "drawer", x: 125, y: 139, label: "درج المكتب" },
+      { ev: "soap", x: 96, y: 141, label: "حاجة في الحمام" },
+      { ev: "key", x: 66, y: 158, label: "علاقة المفاتيح" },
+      { ev: "ledger", x: 246, y: 152, label: "دفتر الجمعية" },
+      { ev: "backdoor", x: 318, y: 130, label: "الباب الخلفي" },
+      { ev: "trash", x: 40, y: 150, label: "كيس زبالة" },
+      { ev: "lock2", x: 200, y: 132, label: "قفل الغرفة" }
+    ],
+    evidence: {
+      safe: { ic: "lock", name: "الصندوق المعدني", desc: "الصندوق مقفول بمفتاحه، مفيش كسر ولا خدوش على القفل ولا على المفصلات. اللي فتحه كان معاه مفتاح سليم." },
+      drawer: { ic: "drawer", name: "درج المكتب", desc: "الدرج مفتوح. جواه ظرف فاضي مكتوب عليه «جمعية الحارة»، والمفتاح الاحتياطي للصندوق موجود في مكانه، وفي ورق تاني. اقرا الورق.", doc: { title: "ورق في درج المكتب", lines: ["عقد موتوسيكل — شركة النور للتقسيط", "العميل: وليد صابر", "المقدم: ٦,٠٠٠ جنيه (مدفوع)", "القسط الأول: ٤,٠٠٠ جنيه", "آخر ميعاد للقسط الأول: بكرة", "ملاحظة: في حالة التأخير يتسحب الموتوسيكل"] } },
+      soap: { ic: "cup", name: "قطعة صابون", desc: "قطعة صابون غسيل على حوض الحمام، محفور فيها أثر مفتاح بشكل واضح بعمق. الصابون ده من النوع اللي بيتجاب للمحل بالكرتونة، ومحدش بيستخدمه غير في الحمام ده." },
+      key: { ic: "key", name: "علاقة المفاتيح", desc: "مفتاح الصندوق الأصلي معلّق في مكانه، ومفتاح الغرفة كمان. مفيش مفتاح ناقص. بس على مفتاح الصندوق طبقة صابون ناشفة خفيفة." },
+      ledger: { ic: "book", name: "دفتر الجمعية", desc: "دفتر بأسماء المشتركين ومبالغهم. اقرا آخر صفحة.", doc: { title: "دفتر جمعية الحارة — آخر صفحة", lines: ["إجمالي التحصيل: ٣١,٥٠٠ جنيه", "صابر: ٦ أشهر مدفوعة", "فتحي: ٦ أشهر مدفوعة", "استلم دور فتحي: الشهر اللي فات", "ملاحظة بخط صابر: «الفلوس في الصندوق لحد آخر الشهر»"] } },
+      backdoor: { ic: "door", name: "الباب الخلفي", desc: "الباب الخلفي اللي بيفتح على الزقاق مقفول بالترباس من جوه. محدش خرج منه." },
+      trash: { ic: "paper", name: "ورقة في كيس الزبالة", desc: "ورقة مطبوعة من ورشة مفاتيح في الزقاق، مرمية مع فتافيت صابون. اقرا الورقة نفسها.", doc: { title: "ورشة الزقاق لصناعة المفاتيح", lines: ["طلب: نسخة مفتاح صندوق", "الطريقة: من قالب", "المطلوب: ٣٠ جنيه", "استلمت: النهاردة ٦:٤٠ م", "الاسم: وليد", "توقيع الورشة: س.ع"] } },
+      lock2: { ic: "lock", name: "قفل باب الغرفة", desc: "قفل باب الغرفة سليم ومقفول من بره بمفتاحه. الغرفة اتقفلت بعد ما اللي كان جوه خرج." }
+    },
+    suspects: [
+      { id: "saber", name: "صابر", role: "صاحب البقالة وأمين الصندوق", ini: "ص" },
+      { id: "fathy", name: "فتحي", role: "شريك في المحل", ini: "ف" },
+      { id: "walid", name: "وليد", role: "ابن صابر — ١٩ سنة", ini: "و" }
+    ],
+    witnesses: [
+      { id: "keyshop", name: "عم سليمان", role: "صانع مفاتيح في الزقاق", ini: "س" }
+    ],
+    witSay: {
+      saber: "الجمعية دي أمانة عشرين بيت في الحارة. أنا اللي بفتح الصندوق وبقفله، ومحدش ليه عندي حاجة.",
+      fathy: "أنا شريك في المحل بقالي ١٢ سنة. أنا مليش في الجمعية، أنا بدفع شهري وبس.",
+      walid: "أنا مش فاضي للكلام ده، أنا كنت بره طول اليوم.",
+      keyshop: "أنا بعمل مفاتيح من ٣٠ سنة. أي مفتاح بيتفتح، لازم حد يمسكه الأول."
+    },
+    stmts: {
+      saber: [
+        { id: "sb1", txt: "أنا قفلت الصندوق الساعة ٥:٥٥ وعلّقت المفتاح على العلاقة زي كل يوم، ونزلت المحل." },
+        { id: "sb2", txt: "ومحدش بيدخل الغرفة دي غيري أنا وفتحي ووليد، وأنا اللي بفتح الدرج." }
+      ],
+      fathy: [
+        { id: "ft1", txt: "أنا كنت في المخزن بفك بضاعة من ٦ لـ ٧:٣٠، والمخزن ملاصق للغرفة دي. سمعت صوت الدرج بيتفتح بس افتكرته صابر." },
+        { id: "ft2", txt: "وأنا مليش دعوة بالصندوق، ولا عمري مسكت مفتاحه." }
+      ],
+      walid: [
+        { id: "wl1", txt: "أنا كنت بره المحل من ٦ لحد ٩، راجع البيت متأخر. مش موجود في الحكاية دي.", breakBy: "trash",
+          reveal: "وليد كذب. ورقة ورشة المفاتيح في الزبالة مكتوب فيها اسمه الساعة ٦:٤٠ في الزقاق — يعني كان جنب المحل في وقت الفتح." },
+        { id: "wl2", txt: "وأنا عمري ما دخلت حمام المحل، أنا بستخدم حمام البيت فوق.", breakBy: "soap",
+          reveal: "قطعة الصابون اللي في حمام المحل محفور فيها أثر المفتاح. يعني اللي أخد القالب كان في الحمام ده، والصابون نفسه من كراتين المحل." },
+        { id: "wl3", txt: "وأنا مش محتاج فلوس. أبويا بيديني كل اللي أعوزه.", breakBy: "drawer",
+          reveal: "في درج المكتب عقد موتوسيكل باسم وليد: القسط الأول ٤,٠٠٠ جنيه آخر ميعاد بكرة. ده اللي كان محتاج الفلوس." }
+      ],
+      keyshop: [
+        { id: "ks1", txt: "جه عندي شاب صغير بيقول عايز نسخة مفتاح، وطلع من جيبه قالب صابون. قلتله أنا مبعملش كده. راح لواحد تاني في الزقاق." },
+        { id: "ks2", txt: "القالب كان واضح جداً، حد ضغط المفتاح في الصابون وهو دافي. الحكاية دي عايزة حد مسك المفتاح بنفسه." }
+      ]
+    },
+    motives: [
+      { id: "m_moto", txt: "عليه قسط موتوسيكل ٤,٠٠٠ جنيه آخر ميعاد بكرة" },
+      { id: "m_debt", txt: "عليه دين لصاحبه" },
+      { id: "m_travel", txt: "عايز يسافر" },
+      { id: "m_buy", txt: "عايز يشتري موبايل جديد" }
+    ],
+    solution: {
+      culprit: "walid", motive: "m_moto",
+      chain: [
+        "الصندوق مش مكسور واتفتح بمفتاحه، والمفتاح الأصلي موجود في مكانه — يعني حد عمل نسخة من المفتاح ورجّعه.",
+        "في حمام المحل قطعة صابون محفور فيها أثر المفتاح: ده القالب اللي اتعملت منه النسخة، وعم سليمان بيقول إن القالب بيتعمل لما حد يمسك المفتاح بنفسه.",
+        "ورقة ورشة المفاتيح في الزبالة: نسخة مفتاح صندوق، ٦:٤٠ م، باسم وليد.",
+        "وليد قال إنه كان بره من ٦ لـ ٩، والورقة بتحطه في الزقاق ٦:٤٠ — والقسط اللي في درج المكتب هو الدافع."
+      ],
+      clears: {
+        saber: "صابر معاه المفتاح الأصلي وبيستخدمه كل يوم، ومش محتاج يعمل نسخة. والدرج اللي فيه الفلوس مفتوح بمفتاحه هو كمان، وهو كان قدام الناس في المحل.",
+        fathy: "فتحي شريك ومساهم في الجمعية واستلم دوره الشهر اللي فات، ومفيش عليه أي قسط ولا ورقة بتطلب منه فلوس."
+      }
+    },
+    hints: [
+      "الصندوق مش مكسور — يبقى المفتاح اتنسخ. فين القالب؟",
+      "الحمام فيه حاجة بتشيل أثر المفتاح. والزبالة فيها ورقة بتقول مين عمل النسخة.",
+      "واجه وليد بالورقة، بالصابون، وبالعقد اللي في الدرج."
+    ]
+  });
+
+  /* ---------- ٥) حريقة المخزن ---------- */
+  C.push({
+    id: "fire", tag: "قضية ٥", ic: "cig", art: "store",
+    title: "حريقة المخزن",
+    place: "مخزن محل أدوات كهربائية — قبل الفجر",
+    brief: "حريقة صغيرة في ركن المخزن اتصفت قبل ما توصل للبضاعة. صاحب المحل بيقول ماس كهربائي من سلك قديم. الحريقة بدأت في كراتين فاضية تحت الرف.",
+    spots: [
+      { ev: "wire", x: 124, y: 66, label: "سلك الكهرباء" },
+      { ev: "oil", x: 196, y: 196, label: "بقعة على الأرض" },
+      { ev: "match", x: 110, y: 148, label: "علبة على الترابيزة" },
+      { ev: "crate1", x: 34, y: 96, label: "كراتين محروقة" },
+      { ev: "can", x: 246, y: 206, label: "عبوة جانب الباب" },
+      { ev: "window", x: 312, y: 44, label: "الشباك" },
+      { ev: "shelf", x: 196, y: 60, label: "حاجة على الرف" },
+      { ev: "door", x: 64, y: 128, label: "الباب الجانبي" }
+    ],
+    evidence: {
+      wire: { ic: "tool", name: "سلك الكهرباء", desc: "السلك اللي نازل للركن سليم تماماً. الطرف بتاعه مش منصهر ولا مسود، والبلاستيك حواليه سليم. الكهرباء ما لمستش النار." },
+      oil: { ic: "cup", name: "بقعة على الأرض", desc: "بقعة سايلة تحت الكراتين، ريحتها تنر قوي. الأرض حوالين البقعة محروقة من فوقها بس، مش من تحتها." },
+      match: { ic: "cig", name: "علبة كبريت", desc: "علبة كبريت على ترابيزة قريبة من الكراتين. جواها عود واحد محروق والباقي كامل، وجنبها عود محروق مرمي على الأرض." },
+      crate1: { ic: "book", name: "كراتين محروقة", desc: "الكراتين محروقة من تحت لفوق، والقاع بتاعها اتفحّم أكتر من السقف. يعني النار بدأت من الأرض، مش من حاجة وقعت من فوق." },
+      can: { ic: "tool", name: "عبوة تنر", desc: "عبوة تنر فاضية مرمية جانب الباب الجانبي، غطاها مفتوح. اقرا الاستيكر.", doc: { title: "استيكر العبوة", lines: ["تنر صناعي — ٤ لتر", "قابل للاشتعال — يبعد عن مصادر الحرارة", "من مخزن المحل — صنف رقم ٢٢", "الدفعة: ١١ / ٢٠٢٦"] } },
+      window: { ic: "window", name: "الشباك", desc: "الشباك مقفول من جوه بمسمار، والزجاج مسود من بره بس — يعني الدخان خرج من جوه. محدش دخل من هنا." },
+      shelf: { ic: "book", name: "دفتر الجرد", desc: "دفتر الجرد على الرف فوق مكان الحريقة. اقرا آخر جردين.", doc: { title: "جرد مخزن محل النور للأدوات", lines: ["جرد ١١ / ٢٠٢٦: كل الأصناف مطابقة", "جرد ١٣ / ٢٠٢٦: سلك ٢ مم — ناقص ٦,٤٠٠ جنيه", "ملاحظة بخط صاحب المحل: «العجز ده لازم يتظبط قبل آخر الشهر»", "توقيع الجرد: حسونة (أمين المخزن)"] } },
+      door: { ic: "door", name: "الباب الجانبي", desc: "الباب الجانبي مفتوح على آخره، والترباس بتاعه مخلوع من جوه بضربة. اللي خرج منه كان جوه المخزن." }
+    },
+    suspects: [
+      { id: "hassouna", name: "حسونة", role: "أمين المخزن — ٨ سنين في المحل", ini: "ح" },
+      { id: "abdelaal", name: "عبد العال", role: "صاحب المحل", ini: "ع" },
+      { id: "madbouly", name: "مدبولي", role: "جار — صاحب محل تاني في نفس الشارع", ini: "م" }
+    ],
+    witSay: {
+      hassouna: "أنا آخر واحد بيقفل المخزن كل يوم. المخزن ده بيتي التاني، وأنا عارف كل كرتونة فيه.",
+      abdelaal: "أنا اشتريت المحل ده بالمشقة اللي فوقه. السلك قديم من أيام اللي قبلي، وأنا قلت لهم يغيروه.",
+      madbouly: "أنا ساكن قصاد المخزن بالظبط. النار شفتها من شباكي، وأنا اللي اتصلت بالمطافي."
+    },
+    stmts: {
+      hassouna: [
+        { id: "hs1", txt: "أنا قفلت المخزن الساعة ١١ بالليل وروحت، ومحدش دخل بعده غيري الصبح.", breakBy: "door",
+          reveal: "الباب الجانبي مفتوح والترباس مخلوع من جوه بضربة — يعني اللي خرج منه كان جوه المخزن بعد ما اتقفل." },
+        { id: "hs2", txt: "والجرد سليم زي ما قلت لعبد العال. مفيش حاجة ناقصة في المخزن.", breakBy: "shelf",
+          reveal: "دفتر الجرد بيقول ناقص ٦,٤٠٠ جنيه سلك في جرد ١٣، ومكتوب بخط عبد العال إن العجز لازم يتظبط. حسونة هو اللي وقّع الجرد." },
+        { id: "hs3", txt: "وأنا عمري ما شربت ولا دخنت في المخزن، والتنر محطوط في الركن البعيد.", breakBy: "can",
+          reveal: "عبوة التنر فاضية ومرمية جانب الباب الجانبي اللي محدش بيستخدمه، ومفتوحة — التنر مكانه الرف، مش جانب الباب." }
+      ],
+      abdelaal: [
+        { id: "ao1", txt: "الحريقة دي ماس كهربائي، السلك قديم وأنا قلت لهم يغيروه من سنة.", breakBy: "wire",
+          reveal: "السلك سليم تماماً: الطرف مش منصهر والبلاستيك حواليه سليم. الكهرباء ما لمستش النار." }
+      ],
+      madbouly: [
+        { id: "mb1", txt: "أنا شفت الدخان من شباكي ٢:٤٠ ونزلت على طول، ولقيت الباب الجانبي مفتوح." },
+        { id: "mb2", txt: "ومحمد ابن حسونة كان واقف على الناصية، بس أنا مشفتش حسونة نفسه." }
+      ]
+    },
+    motives: [
+      { id: "m_gap", txt: "عليه عجز جرد ٦,٤٠٠ جنيه ولازم يتظبط" },
+      { id: "m_ins", txt: "عايز ياخد تعويض التأمين" },
+      { id: "m_price", txt: "عايز يبيع المحل" }
+    ],
+    solution: {
+      culprit: "hassouna", motive: "m_gap",
+      chain: [
+        "النار بدأت من تحت الكراتين مش من فوق، والسلك الكهربائي في الركن سليم من غير صهر — يعني مش ماس كهربائي.",
+        "على الأرض بقعة تنر سايلة تحت الكراتين، وعبوة تنر فاضية مرمية جانب الباب الجانبي: التنر هو اللي ولّع، والعلبة اتنقلت من الرف للباب.",
+        "علبة كبريت فيها عود واحد محروق بس، والباب الجانبي مخلوع من جوه: اللي عمل الحريقة كان جوه وقفل وراه.",
+        "والدافع في دفتر الجرد: عجز ٦,٤٠٠ جنيه موقّع عليه حسونة، ومكتوب إنه لازم يتظبط قبل آخر الشهر."
+      ],
+      clears: {
+        abdelaal: "عبد العال خسر بضاعة في الحريقة، وهو نفسه اللي كتب على الجرد إن العجز لازم يتظبط — يعني اللي بيطالب بالعجز هو المتضرر منه.",
+        madbouly: "مدبولي كان في بيته قصاد المخزن، وهو اللي اتصل بالمطافي وشاف الدخان من شباكه."
+      }
+    },
+    hints: [
+      "بص على السلك الأول: لو الكهرباء هي السبب، السلك مش هيفضل سليم.",
+      "فيه سايل على الأرض تحت الكراتين، وعبوة فاضية جانب باب محدش بيستخدمه.",
+      "دفتر الجرد فوق الرف بيقول حاجة عن فلوس ناقصة."
+    ]
+  });
+
+  /* ---------- ٦) الروشتة المزورة ---------- */
+  C.push({
+    id: "rx", tag: "قضية ٦", ic: "paper", art: "pharmacy",
+    title: "الروشتة المزورة",
+    place: "صيدلية الحارة — آخر النهار",
+    brief: "روشتة دخلت الصيدلية وخدت بيها ٤ عبوات دوا غالي، والختم عليها ختم الصيدلية. أ. نبيل بيقول إنه صرفها بنفسه، لكن العدد مش مطابق للكاش.",
+    spots: [
+      { ev: "rx", x: 143, y: 145, label: "الروشتة" },
+      { ev: "stamp", x: 222, y: 146, label: "الختم" },
+      { ev: "oldrx", x: 183, y: 144, label: "روشتة قديمة" },
+      { ev: "cash", x: 150, y: 123, label: "درج الكاش" },
+      { ev: "shelf", x: 48, y: 90, label: "رف الدوا" },
+      { ev: "drawer", x: 196, y: 123, label: "دفتر الصرف" },
+      { ev: "door", x: 324, y: 132, label: "باب الصيدلية" },
+      { ev: "bin", x: 262, y: 196, label: "ورق في الزبالة" }
+    ],
+    evidence: {
+      rx: { ic: "paper", name: "الروشتة المزورة", desc: "الروشتة اللي اتصرف عليها الدوا. اقرا نصها بالكامل وقارن الختم والتوقيع.", doc: { title: "روشتة — د. شريف الجندي", lines: ["المريض: سامح إبراهيم — ٣٤ سنة", "التشخيص: التهاب حاد", "دوا رقم ١: حقنة ٣ مرات يومياً", "دوا رقم ٢: كبسولات — علبتين", "دوا رقم ٣: شراب — عبوة", "ختم العيادة + توقيع: ش.ج", "ملاحظة: الختم مطبوع بحبر أزرق، مقاسه ٣ سم"] } },
+      oldrx: { ic: "paper", name: "روشتة قديمة من نفس الدكتور", desc: "روشتة أصلية من نفس الدكتور، من شهر. قارن الختم والخط.", doc: { title: "روشتة — د. شريف الجندي (شهر فات)", lines: ["المريض: هالة محمود", "دوا: كبسولات — علبة", "ختم العيادة + توقيع: ش.ج", "ملاحظة: الختم بحبر أزرق، مقاسه ٥ سم", "الخط: الدال بتتكتب مستقيمة، والسين سنة صغيرة فوقها"] } },
+      stamp: { ic: "key", name: "الختم المستخدم", desc: "الختم اللي على الروشتة الجديدة مقاسه ٣ سم، والأصلي ٥ سم. الحبر أزرق بس الحدود مش حادة زي الختم الحقيقي — ده ختم معمول بالمسطرة والقزاز، مش ختم العيادة." },
+      cash: { ic: "money", name: "درج الكاش", desc: "إيراد اليوم ناقص ٤٤٠ جنيه عن اللي متسجل في دفتر الصرف. الفلوس اللي دخلت أقل من قيمة الـ٤ عبوات بسعر البيع." },
+      shelf: { ic: "book", name: "رف الدوا", desc: "صنف الكبسولات اللي في الروشتة فاضي من الرف. علبتين كانوا موجودين الصبح، ومفيش قيد استلام من المخزن النهاردة." },
+      drawer: { ic: "book", name: "دفتر الصرف", desc: "دفتر الصرف اليومي. اقرا القيود.", doc: { title: "دفتر صرف صيدلية الحارة — النهاردة", lines: ["١:٢٠ — ٢ عبوة شراب — البائع: نبيل", "٤:٤٥ — ١ كبسولات — البائع: نبيل", "٦:١٠ — ٤ عبوات (روشتة د. الجندي) — البائع: تامر", "٧:٣٠ — ٢ حقنة — البائع: نبيل", "قفل الدرج: ٩:٠٠ — نبيل"] } },
+      door: { ic: "door", name: "باب الصيدلية", desc: "الباب الزجاجي مقفول، والجرس بتاعه شغال. مفيش أثر كسر ولا حد دخل بعد القفل." },
+      bin: { ic: "paper", name: "ورق في الزبالة", desc: "ورقة مطبوعة بخط اليد في سلة الزبالة، تحت المنضدة. اقراها وقارن الخط بالروشتة.", doc: { title: "ورقة في سلة الزبالة", lines: ["«أحمد السوق — ٤ عبوات كبسولات — ٩٠٠ جنيه»", "«الشراب: ٣٥٠»", "«الحقن: خلصت»", "«فلوس تامر اللي فاضلة: ٤٤٠»", "ملاحظة الخط: الدال مكتوبة مايلة، والسين سنة صغيرة فوقها"] } }
+    },
+    suspects: [
+      { id: "nabil", name: "أ. نبيل", role: "صاحب الصيدلية", ini: "ن" },
+      { id: "tamer", name: "تامر", role: "مساعد الصيدلي", ini: "ت" },
+      { id: "ziad", name: "زياد", role: "مندوب شركة أدوية", ini: "ز" }
+    ],
+    witSay: {
+      nabil: "الصيدلية دي عمري. أنا اللي فاتحها ١٤ سنة، ومحدش بيصرف روشتة من غير ما أمر عليها.",
+      tamer: "أنا مساعد جديد، بشتغل على الكاشير وبس. الورق والروشتات مش شغلي.",
+      ziad: "أنا بجيب بضاعة للصيدليات في الشارع. أنا داخل وخارج وبس."
+    },
+    stmts: {
+      nabil: [
+        { id: "nb1", txt: "أنا اللي بصرف الروشتات الغالية بنفسي، ومحدش بيصرف غيري.", breakBy: "drawer",
+          reveal: "دفتر الصرف بيقول إن الروشتة دي اتصرفت الساعة ٦:١٠ باسم تامر، مش باسم نبيل." },
+        { id: "nb2", txt: "والختم في الدرج المقفول، ومحدش بيلمسه غيري." },
+        { id: "nb3", txt: "والدوا اللي في الروشتة كان موجود، أنا شوفت العلبتين الصبح." }
+      ],
+      tamer: [
+        { id: "tm1", txt: "أنا مكنتش في الصيدلية الساعة ٦، كنت بره بجيب أكل.", breakBy: "drawer",
+          reveal: "دفتر الصرف مسجل باسم تامر قيد الساعة ٦:١٠ على نفس الروشتة. يعني كان واقف على الكاشير في الوقت ده." },
+        { id: "tm2", txt: "وأنا مليش في الورق ولا بعرف أكتب زي الدكاترة، أنا ببيع وبس.", breakBy: "bin",
+          reveal: "الورقة اللي في الزبالة بخط تامر: نفس الميل في الدال ونفس السنة الصغيرة اللي في خط الروشتة — وهو كاتب فيها أسعار البيع وأسماء السوق." }
+      ],
+      ziad: [
+        { id: "zd1", txt: "أنا بجيب بضاعة للصيدلية وبس. أنا مبدخلش ورا الكاشير ولا بمسك روشتات." },
+        { id: "zd2", txt: "وزيارتي النهاردة كانت ١١ الصبح، ومشيت قبل ١٢." }
+      ]
+    },
+    motives: [
+      { id: "m_sell", txt: "بيبيع الدوا في السوق بضعف السعر" },
+      { id: "m_debt", txt: "عليه فلوس لمحل تاني" },
+      { id: "m_son", txt: "عايز الدوا لحد قريبه" }
+    ],
+    solution: {
+      culprit: "tamer", motive: "m_sell",
+      chain: [
+        "الختم اللي على الروشتة مقاسه ٣ سم والأصلي ٥ سم، وحدوده مش حادة: يعني مش ختم الصيدلية، ده ختم معمول بالمسطرة.",
+        "دفتر الصرف بيقول إن الروشتة اتصرفت ٦:١٠ باسم تامر — وتامر قال إنه كان بره في الوقت ده.",
+        "رف الكبسولات فاضي، وإيراد اليوم ناقص ٤٤٠ جنيه عن الدفتر: الدوا خرج من غير فلوس.",
+        "والورقة اللي في الزبالة بخط تامر فيها أسعار بيع الأدوية في السوق واسم «أحمد السوق» — ده الدافع."
+      ],
+      clears: {
+        nabil: "نبيل ماسك الكاشير من ٤:٤٥ لحد القفل ٩:٠٠، والختم الأصلي في الدرج المقفول عنده، ومفيش قيد صرف باسمه على الروشتة دي.",
+        ziad: "زياد المندوب زيارته كانت ١١ الصبح ومشي قبل ١٢، ومش بيقرب من الكاشير ولا بيمسك روشتات."
+      }
+    },
+    hints: [
+      "قارن مقاس الختم على الروشتة الجديدة بالختم اللي على الروشتة القديمة.",
+      "دفتر الصرف مكتوب فيه اسم البائع والوقت لكل عملية. قارن ده بكلام الناس.",
+      "الورقة اللي في الزبالة بخط حد من اللي في الصيدلية — قارن الخط."
+    ]
+  });
+
+  window.DET_CASES_B = C;
+})();
+
+/* ================= خبير التحقيق — القضايا ٧–١٠ ================= */
+(function () {
+  const C = [];
+
+  /* ---------- ٧) عداد الكيلومتر ---------- */
+  C.push({
+    id: "odo", tag: "قضية ٧", ic: "wheel", art: "garage",
+    title: "عداد الكيلومتر",
+    place: "جراج العمارة — الفجر",
+    brief: "تاكسي الشركة اللي في الجراج اتاخد بالليل واترجّع. شنطة التحصيل اللي جواه فاضية، والفلوس ١٨,٠٠٠ جنيه اختفت. السواق بيقول العربية ما اتحركتش من مكانها.",
+    spots: [
+      { ev: "odo", x: 160, y: 143, label: "عداد العربية" },
+      { ev: "tank", x: 326, y: 112, label: "خرطوم البنزين" },
+      { ev: "ticket", x: 40, y: 148, label: "ورق في الركن" },
+      { ev: "hood", x: 186, y: 138, label: "كبوت العربية" },
+      { ev: "bag", x: 214, y: 160, label: "شنطة العربية" },
+      { ev: "canister", x: 300, y: 150, label: "جركن في الركن" },
+      { ev: "wheel", x: 258, y: 168, label: "عجلة العربية" },
+      { ev: "board", x: 82, y: 74, label: "لوحة الجراج" }
+    ],
+    evidence: {
+      odo: { ic: "wheel", name: "عداد الكيلومتر", desc: "عداد العربية بيقرا ٤٨,٢١٣ كم. اقرا ورقة التسليم اللي جنبه في الدرج وقارن.", doc: { title: "عداد العربية — قراءة", lines: ["العداد دلوقتي: ٤٨,٢١٣ كم", "ورقة تسليم أمس ٩:٠٠ م: ٤٨,١٧١ كم", "الفرق: ٤٢ كم", "ملاحظة: العداد سليم ومفيش أثر فك"] } },
+      tank: { ic: "tool", name: "خرطوم البنزين", desc: "خرطوم البنزين في الركن نضيف، والجركن اللي جنبه مليان. في العربية تذكرة من محطة الشارع. اقراها.", doc: { title: "تذكرة محطة الشارع", lines: ["١٢ لتر بنزين ٩٢", "التاريخ: النهاردة", "الوقت: ٦:٢٠ ص", "السيارة: تاكسي — لوحة ٤٢٧", "الدفع: كاش"] } },
+      ticket: { ic: "paper", name: "ورق في الركن", desc: "أوراق تحصيل الشركة مركونة في الركن. اقرا آخر ورقة.", doc: { title: "كشف تحصيل — شركة النور", lines: ["المحصل: سيد عبد الحميد (سواق)", "إجمالي التحصيل النهاردة: ١٨,٠٠٠ جنيه", "التسليم للخزنة: آخر الليل", "ملاحظة بخط اليد: «الشنطة في العربية لحد الصبح»", "توقيع الاستلام: ————"] } },
+      hood: { ic: "tool", name: "كبوت العربية", desc: "الكبوت فيه خبطة جديدة في الركن الشمال، والدهان اتقشر. التراب اللي على الخبطة من نوع تراب الشارع، مش تراب الجراج." },
+      bag: { ic: "lock", name: "شنطة العربية", desc: "شنطة الفلوس في الشنطة الخلفية، مقفولها متكسر ومفتوحة. جواها كيس فاضي وشريط مطاطي، ومفيش أي فلوس." },
+      canister: { ic: "tool", name: "جركن في الركن", desc: "جركن بنزين ٢٠ لتر في الركن، مقفول ومليان لآخره. الجركن ده بيستخدم لما العربية تخلص بنزين في الجراج." },
+      wheel: { ic: "wheel", name: "عجلة العربية", desc: "العجلة الشمال ورا مركّبة من الاحتياطي، والعجلة الأصلية مرمية جانب العربية فيها بنشر كبير وجنبها طوب. البنشر حصل بره الجراج." },
+      board: { ic: "board", name: "لوحة الجراج", desc: "لوحة عليها أسماء السواقين ومواعيد الورديات. مكتوب: «سيد — وردية ليل»، وتحتها بخط تاني «سيد مشي ٩:٠٥ م»." }
+    },
+    suspects: [
+      { id: "sayed", name: "سيد", role: "سواق التاكسي — محصل الشركة", ini: "س" },
+      { id: "abbas", name: "عم عباس", role: "أمين الجراج — ٧٠ سنة", ini: "ع" },
+      { id: "ramadan", name: "رمضان", role: "سواق تاني في نفس الجراج", ini: "ر" }
+    ],
+    witnesses: [
+      { id: "pump", name: "عامل المحطة", role: "محطة بنزين الشارع — وردية الفجر", ini: "م" }
+    ],
+    witSay: {
+      sayed: "أنا سلمت العربية ٩ ونمت. أنا راجل كبير على الحكايات دي، والشغل بتاعي كله مظبوط.",
+      abbas: "أنا قافل الجراج بنفسي كل ليلة. اللي بيدخل بعد ١٠ لازم يبقى معاه مفتاح.",
+      ramadan: "أنا كنت في مشواري بالعربية التانية لحد ٢ الصبح، وعباس شايفني.",
+      pump: "أنا بفتح المحطة ٦ الصبح. اللي بياخد بنزين في الوقت ده قليل، وبفتكره."
+    },
+    stmts: {
+      sayed: [
+        { id: "sy1", txt: "أنا سلمت العربية ٩:٠٥ ونمت في البيت. العربية ما اتحركتش من الجراج خالص.", breakBy: "odo",
+          reveal: "العداد كان ٤٨,١٧١ وقت التسليم وبقى ٤٨,٢١٣ — العربية مشيت ٤٢ كم بعد ما سيد سلمها." },
+        { id: "sy2", txt: "وأنا مش بحط بنزين من محطة الشارع، أنا بحط من الجركن اللي في الجراج.", breakBy: "tank",
+          reveal: "في العربية تذكرة من محطة الشارع الساعة ٦:٢٠ الصبح لنفس العربية، والجركن في الجراج لسه مليان لآخره." },
+        { id: "sy3", txt: "وأنا مش عارف حاجة عن الشنطة، الشنطة كانت مقفولة وسليمة لما سلمت.", breakBy: "bag",
+          reveal: "قفل الشنطة متكسر من بره، والكيس اللي جواها اتفتح. الشنطة اتفتحت بعد ما العربية مشيت ٤٢ كم، مش وهي واقفة." }
+      ],
+      abbas: [
+        { id: "ab1", txt: "أنا استلمت مفتاح التاكسي من سيد ٩:٠٥ وعلّقته على اللوحة زي كل ليلة، ومحدش أخده بعد كده.", breakBy: "board",
+          reveal: "خطاف مفتاح التاكسي على اللوحة فاضي — المفتاح مش معلّق خالص. يعني سيد مش سلمه، وخده معاه." }
+      ],
+      ramadan: [
+        { id: "rm1", txt: "أنا كنت في مشوار بالعربية التانية من ١٠ لـ ٢، ورجعت الجراج ونمت على طول." },
+        { id: "rm2", txt: "وسيد صاحبي، بس أنا مشفتوش بعد ما مشي." }
+      ],
+      pump: [
+        { id: "pm1", txt: "أنا فتحت المحطة ٦ الصبح. جه تاكسي لوحة ٤٢٧ وخد ١٢ لتر، والسواق كان لابس كاب أزرق." },
+        { id: "pm2", txt: "والسواق ده كان مستعجل جداً، وبيتكلم في التليفون وبيقول «أنا جاي أهو»." }
+      ]
+    },
+    motives: [
+      { id: "m_cash", txt: "فلوس التحصيل ١٨,٠٠٠ جنيه كانت في إيده وفي الشنطة" },
+      { id: "m_rent", txt: "عليه إيجار متأخر" },
+      { id: "m_fight", txt: "خلاف مع صاحب الشركة" }
+    ],
+    solution: {
+      culprit: "sayed", motive: "m_cash",
+      chain: [
+        "العداد زاد ٤٢ كم بعد التسليم، وسيد قال إن العربية ما اتحركتش: العربية خرجت فعلاً بالليل.",
+        "في العربية تذكرة بنزين من محطة الشارع ٦:٢٠ الصبح، وعامل المحطة وصف العربية ورقم لوحتها والسواق بالكاب الأزرق.",
+        "الكبوت مخبوط من تراب الشارع والعجلة الاحتياطية مركبة ببنشر حصل بره الجراج — العربية عملت مشوار طويل.",
+        "قفل شنطة الفلوس متكسر من بره، وكشف التحصيل بيقول ١٨,٠٠٠ جنيه كانوا في الشنطة لحد الصبح: ده الدافع."
+      ],
+      clears: {
+        abbas: "عم عباس قافل الجراج ونيم جانب البوابة، ومفتاح العربية كان مع سيد أصلاً — عباس مش محتاج يعمل حاجة زي دي.",
+        ramadan: "رمضان كان في مشوار بالعربية التانية من ١٠ لـ ٢، والعداد اللي زاد كان بتاع عربية سيد."
+      }
+    },
+    hints: [
+      "العداد بيقول كل حاجة. قارن رقمه بورقة التسليم.",
+      "العربية خدت بنزين من بره — مين شافها؟",
+      "الكبوت والعجلة بيقولوا إن العربية خرجت مشوار طويل، مش لفة صغيرة."
+    ]
+  });
+
+  /* ---------- ٨) الاستوديو ---------- */
+  C.push({
+    id: "leak", tag: "قضية ٨", ic: "phone", art: "studio",
+    title: "التسريب",
+    place: "استوديو تسجيل صغير — بعد نص الليل",
+    brief: "أغنية لسه ما نزلتش اتسربت على النت قبل نزولها بأسبوع. التسجيل كان في الاستوديو، ومحدش كان بيعرف الميعاد غير اللي شغالين فيه.",
+    spots: [
+      { ev: "desk", x: 136, y: 138, label: "جهاز التسجيل" },
+      { ev: "mic", x: 196, y: 118, label: "المايك" },
+      { ev: "mixer", x: 229, y: 160, label: "الميكسر" },
+      { ev: "window", x: 286, y: 61, label: "الشباك" },
+      { ev: "cable", x: 296, y: 148, label: "موبايل على الترابيزة" },
+      { ev: "paper", x: 46, y: 152, label: "ورق الحجز" },
+      { ev: "headset", x: 206, y: 138, label: "سماعة" },
+      { ev: "door", x: 340, y: 150, label: "باب الاستوديو" }
+    ],
+    evidence: {
+      desk: { ic: "printer", name: "جهاز التسجيل", desc: "جهاز التسجيل مفتوح على سجل الملفات، ومحاضرة على الشاشة. اقرا السجل.", doc: { title: "سجل الجهاز — آخر ١٢ ساعة", lines: ["١٠:٤٠ — حفظ: نسخة عمل.mp3", "١١:٥٢ — فتح: نسخة نهائية.mp3", "١١:٥٨ — رفع خارجي (الملف: نسخة نهائية.mp3) — المستخدم: mazen", "١٢:٠٥ — خروج USB", "محاضرة على الشاشة من mazen: «الملف نزل قبل الأسبوع ده؟ ٣٠٠٠ جنيه»"] } },
+      mic: { ic: "tool", name: "المايك", desc: "المايك في مكانه على الحاملة، سليم ومفيش حد لمسه. الكابل بتاعه متوصل عادي." },
+      mixer: { ic: "board", name: "الميكسر", desc: "الميكسر مظبوط على إعدادات الماستر النهائي، واللمبات كلها طافية. آخر تسجيل كان من الجهاز مباشرة مش من الميكسر." },
+      window: { ic: "window", name: "الشباك", desc: "الشباك مقفول، ومنه بيبان مصنع الغزل اللي في آخر الشارع. صافرة المصنع بتضرب ٦ الصبح و٢ الظهر، وصوتها بيوصل للاستوديو بالظبط." },
+      cable: { ic: "phone", name: "موبايل على الترابيزة", desc: "موبايل مازن مهندس الصوت على الترابيزة، ومفتوح على رسالة صوتية بعتها لصاحبه. اقرا نص الرسالة.", doc: { title: "رسالة صوتية — من مازن، ١٢:١٠ ص", lines: ["«أنا لسه في الاستوديو، الشغل خلص خلاص»", "في الخلفية: صافرة مصنع + صوت عربية نقل", "المدة: ١٨ ثانية", "المستلم: أحمد (صاحبه)"] } },
+      paper: { ic: "paper", name: "ورق الحجز", desc: "دفتر حجز الاستوديو. اقرا سطور آخر يوم.", doc: { title: "دفتر حجز استوديو النغم", lines: ["٩:٠٠ م — ١٢:٠٠ ص: تسجيل أغنية (المهندس: مازن)", "١١:٤٠ — تمديد نص ساعة (بخط فؤاد)", "١٢:٣٠ ص — قفل الاستوديو (بخط فؤاد)"] } },
+      headset: { ic: "phone", name: "سماعة", desc: "سماعة على الترابيزة، طرفها مرمي على الأرض. سلكها سليم، ومفيش عليها أي أثر." },
+      door: { ic: "door", name: "باب الاستوديو", desc: "الباب مقفول بمفتاحه، ومفيش أثر كسر. مفتاح الاستوديو مع فؤاد ومازن بس." }
+    },
+    suspects: [
+      { id: "fouad", name: "فؤاد", role: "صاحب الاستوديو", ini: "ف" },
+      { id: "mazen", name: "مازن", role: "مهندس الصوت", ini: "م" },
+      { id: "kareem", name: "كريم", role: "المطرب صاحب الأغنية", ini: "ك" }
+    ],
+    witSay: {
+      fouad: "الاستوديو ده شغلي وعمري. الملف كان على الجهاز، والجهاز في أوضة مقفولة.",
+      mazen: "أنا بعمل الشغل وبمشي. الملفات دي مش بتاعتي عشان أبيعها.",
+      kareem: "الأغنية دي تعبي. أنا مستحيل أحرقها بنفسي قبل ما تنزل."
+    },
+    stmts: {
+      fouad: [
+        { id: "fd1", txt: "أنا قفلت الاستوديو ١١ ومحدش فضل جوه، ورحت نمت.", breakBy: "paper",
+          reveal: "دفتر الحجز مكتوب فيه تمديد لحد ١٢:٣٠ بخط فؤاد نفسه، والقفل اتسجل ١٢:٣٠ — يعني الاستوديو فضل شغال بعد ١١." },
+        { id: "fd2", txt: "وأنا اللي برفع الملفات على النت، مفيش حد غيري بيعمل كده." }
+      ],
+      mazen: [
+        { id: "mz1", txt: "أنا مشيت ١١:٣٠ وروحت البيت على طول، ومشفتش حاجة.", breakBy: "cable",
+          reveal: "الرسالة الصوتية اللي بعتها مازن الساعة ١٢:١٠ فيها صافرة مصنع الغزل — والمصنع ده جانب الاستوديو بس، صافرته بتوصل للاستوديو. يعني كان لسه هنا ١٢:١٠." },
+        { id: "mz2", txt: "وأنا مش بعرف أرفع ملفات على النت، الشغل ده بتاع فؤاد.", breakBy: "desk",
+          reveal: "سجل الجهاز بيقول إن الرفع اتعمل باسم المستخدم mazen الساعة ١١:٥٨ — نفس اللي بعت الرسالة الصوتية." }
+      ],
+      kareem: [
+        { id: "kr1", txt: "أنا سجلت الأغنية وسيبت الاستوديو ١٠:٣٠، ومش رجعت تاني." },
+        { id: "kr2", txt: "وأنا مش عارف حتى إزاي الملف بيتحول لملف تاني، ده شغل مازن." }
+      ]
+    },
+    motives: [
+      { id: "m_money", txt: "عرضوا عليه ٣٠٠٠ جنيه مقابل الملف قبل نزوله" },
+      { id: "m_fame", txt: "عايز يبان إنه هو اللي عمل الأغنية" },
+      { id: "m_grudge", txt: "زعلان من فؤاد على الحساب" }
+    ],
+    solution: {
+      culprit: "mazen", motive: "m_money",
+      chain: [
+        "سجل الجهاز بيقول إن الملف النهائي اترفع على النت ١١:٥٨ باسم المستخدم mazen — يعني الرفع مش من فؤاد.",
+        "مازن قال إنه مشي ١١:٣٠، والرسالة الصوتية اللي بعتها ١٢:١٠ فيها صافرة مصنع الغزل اللي جانب الاستوديو بس — كان لسه جوه.",
+        "دفتر الحجز بيقول الاستوديو فضل شغال لحد ١٢:٣٠ بتمديد بخط فؤاد، والباب مقفول بمفتاح من غير كسر — يعني اللي رفع الملف كان جوه بمفتاحه.",
+        "والمحاضرة اللي على شاشة الجهاز من mazen نفسه بتقول: الملف نزل قبل الأسبوع؟ ٣٠٠٠ جنيه."
+      ],
+      clears: {
+        fouad: "فؤاد مفتاحه معاه وقفل الاستوديو ١٢:٣٠، لكن سجل الجهاز بيقول الرفع باسم mazen، والمحاضرة اللي على الشاشة من mazen.",
+        kareem: "كريم ساب الاستوديو ١٠:٣٠، ومعندوش مفتاح ولا حساب على الجهاز، والأغنية بتاعته هو اللي اتسربت."
+      }
+    },
+    hints: [
+      "سجل الجهاز بيقول مين رفع الملف وبإمتى.",
+      "الرسالة الصوتية فيها صوت في الخلفية — فين الصوت ده بيتسمع؟",
+      "دفتر الحجز بيقول الاستوديو قفل امتى فعلاً."
+    ]
+  });
+
+  /* ---------- ٩) الفاتورة الناقصة ---------- */
+  C.push({
+    id: "inv", tag: "قضية ٩", ic: "paper", art: "office",
+    title: "الفاتورة الناقصة",
+    place: "محل أدوات مكتبية — آخر النهار",
+    brief: "كاشير المحل بيقول إنه سلم درج الفلوس وفيه ٩,٤٠٠ جنيه. صاحب المحل عدّهم ولقى ٤,٤٠٠ بس. مفيش كسر ولا باب مفتوح، والدفتر شكله مظبوط.",
+    spots: [
+      { ev: "book", x: 151, y: 137, label: "دفتر الفواتير" },
+      { ev: "cash", x: 255, y: 140, label: "درج الفلوس" },
+      { ev: "slip", x: 213, y: 137, label: "ورقة على الترابيزة" },
+      { ev: "drawer", x: 96, y: 143, label: "درج الكاشير" },
+      { ev: "shelf", x: 52, y: 92, label: "الرف" },
+      { ev: "till", x: 206, y: 156, label: "ماكينة الفكة" },
+      { ev: "door", x: 336, y: 130, label: "باب المحل" },
+      { ev: "floor", x: 140, y: 196, label: "حاجة على الأرض" }
+    ],
+    evidence: {
+      book: { ic: "book", name: "دفتر الفواتير", desc: "دفتر فواتير بكربون، الأرقام متسلسلة. اقرا آخر الأرقام وقارن.", doc: { title: "دفتر فواتير مكتبة النور", lines: ["٢٤٤ — ٣٥٠ جنيه — ٦:٠٥ م", "٢٤٥ — ٩٠٠ جنيه — ٦:٢٠ م", "٢٤٦ — ٢٧٥ جنيه — ٦:٤٠ م", "٢٤٨ — ٤٠٠ جنيه — ٧:١٠ م", "٢٤٩ — ١٢٠ جنيه — ٧:٢٥ م", "ملاحظة: الفاتورة ٢٤٧ مش موجودة في الدفتر"] } },
+      cash: { ic: "money", name: "درج الفلوس", desc: "درج الفلوس فيه ٤,٤٠٠ جنيه بالعد. إجمالي اليوم في الدفتر ٤,٠٤٥ جنيه، يعني الدرج فيه ٣٥٥ جنيه زيادة عن المسجل، وناقص ٥,٠٠٠ عن اللي الكاشير قال إنه سلمه." },
+      slip: { ic: "paper", name: "ورقة على الترابيزة", desc: "ورقة مرتجع محبوسة تحت الترابيزة. اقراها.", doc: { title: "وصل مرتجع — مكتبة النور", lines: ["التاريخ: النهاردة", "المبلغ: ٥,٠٠٠ جنيه", "البيان: «مرتجع بضاعة — أوراق تصوير»", "توقيع الاستلام: محروس", "ملاحظة: الوصل مش مسجل في دفتر الفواتير"] } },
+      drawer: { ic: "drawer", name: "درج الكاشير", desc: "درج الكاشير مفتوح بمفتاحه. جواه مفتاح الدرج الكبير، ورول كربون فاضي، وقلم جاف، وورقة مطوية. اقرا الورقة.", doc: { title: "ورقة مطوية في درج الكاشير", lines: ["محل الجملة — إخطار مطالبة", "المطلوب من: محروس عبد الله", "المبلغ: ٥,٠٠٠ جنيه", "السبب: بضاعة مستلمة على الحساب", "آخر ميعاد: نهاية الأسبوع"] } },
+      shelf: { ic: "book", name: "الرف", desc: "رف الأوراق: ١٠ رزم أوراق تصوير ناقصة من أصل ٢٠ في الجرد. مفيش فاتورة بيع ليهم." },
+      till: { ic: "printer", name: "ماكينة الفكة", desc: "ماكينة الفكة فيها ٢٤٠ جنيه فكة، ومفيش عليها أي أثر. الماكينة مش بتسجل عمليات، بس الفكة بتخلص مع البيع الكتير." },
+      door: { ic: "door", name: "باب المحل", desc: "الباب مقفول، ومفيش أثر كسر في القفل. المحل مفتوح من ٩ الصبح لـ ١٠ بالليل." },
+      floor: { ic: "paper", name: "ورقة على الأرض", desc: "قصاصة ورق كربون أزرق مدعوسة على الأرض جانب الترابيزة، عليها أثر كتابة مقلوب: «٢٤٧ — ٥,٠٠٠»." }
+    },
+    suspects: [
+      { id: "mahrous", name: "محروس", role: "الكاشير — ٣ سنين في المحل", ini: "م" },
+      { id: "anwar", name: "عم أنور", role: "صاحب المحل", ini: "أ" },
+      { id: "atef", name: "عاطف", role: "عامل المخزن", ini: "ع" }
+    ],
+    witSay: {
+      mahrous: "أنا بعدّ الفلوس كل يوم مرتين. أنا سلمت الدرج وفيه ٩,٤٠٠ وعدّيت قدام صاحب المحل.",
+      anwar: "المحل ده عمري كله. أنا بعدّ الفلوس بنفسي في آخر اليوم، والنتيجة دي غريبة عليّا.",
+      atef: "أنا بنقل بضاعة وبس. أنا مبدخلش على الكاشير ولا بفتح درج."
+    },
+    stmts: {
+      mahrous: [
+        { id: "mh1", txt: "كل عملية بيع بسجلها في الدفتر وبطلع فاتورة كربون للزبون. مفيش حاجة بتخرج من غير فاتورة.", breakBy: "book",
+          reveal: "أرقام الفواتير في الدفتر متسلسلة من ٢٤٤ لـ ٢٤٩، بس الفاتورة ٢٤٧ مش موجودة — يعني فيه عملية بيع اتشالت من الدفتر." },
+        { id: "mh2", txt: "والمرتجع بتاع أوراق التصوير أنا سجلته في الدفتر أول ما رجع.", breakBy: "slip",
+          reveal: "وصل المرتجع بتوقيع محروس نفسه، ومكتوب عليه إنه مش مسجل في دفتر الفواتير. الـ٥,٠٠٠ جنيه رجعوا ومحدش سجلهم." },
+        { id: "mh3", txt: "وأنا مفتحتش درج الفلوس بعد ما سلمته لعم أنور.", breakBy: "floor",
+          reveal: "قصاصة الكربون على الأرض عليها أثر «٢٤٧ — ٥,٠٠٠» مقلوب — يعني الفاتورة اتكتبت واتقطعت واتشالت في المحل نفسه." }
+      ],
+      anwar: [
+        { id: "an1", txt: "أنا مبدخلش على الكاشير ولا بلمس الدرج، أنا بحاسب آخر اليوم وبس." }
+      ],
+      atef: [
+        { id: "at1", txt: "أنا كنت في المخزن من ٥ لـ ٨ بجرد الأوراق، وعاطف شايفني." },
+        { id: "at2", txt: "والنقص في رزم الأوراق ده بسبب الجرد نفسه، مش سرقة." }
+      ]
+    },
+    motives: [
+      { id: "m_debt", txt: "عليه ٥,٠٠٠ جنيه لمحل جملة ومحتاج يقفلهم" },
+      { id: "m_school", txt: "محتاج فلوس لمصاريف ولاده" },
+      { id: "m_phone", txt: "عايز يشتري موبايل" }
+    ],
+    solution: {
+      culprit: "mahrous", motive: "m_debt",
+      chain: [
+        "أرقام الفواتير متسلسلة، والرقم ٢٤٧ ناقص من الدفتر — فيه عملية بيع اتشالت بالكامل.",
+        "قصاصة الكربون على الأرض عليها أثر الفاتورة ٢٤٧ بمبلغ ٥,٠٠٠ جنيه، ووصل المرتجع بنفس المبلغ بتوقيع محروس مش مسجل في الدفتر.",
+        "درج الفلوس فيه ٣٥٥ جنيه زيادة عن المسجل، وناقص ٥,٠٠٠ عن اللي محروس قال إنه سلمه: الفلوس خرجت من الفاتورة اللي اتشالت.",
+        "والرف ناقص ١٠ رزم أوراق من غير فاتورة — البضاعة خرجت مع نفس العملية."
+      ],
+      clears: {
+        anwar: "عم أنور مبيلمسش الدرج ولا بيدخل على الكاشير، والفلوس اللي ناقصة ناقصة من إجمالي اليوم اللي هو نفسه عدّه.",
+        atef: "عاطف كان في المخزن من ٥ لـ ٨ بجرد الأوراق، ومش معاه مفتاح الدرج ولا بيمسك دفتر الفواتير."
+      }
+    },
+    hints: [
+      "بص على أرقام الفواتير في الدفتر: متسلسلة كلها؟",
+      "الورقة اللي على الأرض عليها أثر كربون — اقرا الرقم.",
+      "وصل المرتجع مكتوب فيه مبلغ كبير. هل هو مسجل في الدفتر؟"
+    ]
+  });
+
+  /* ---------- ١٠) المظروف المفتوح ---------- */
+  C.push({
+    id: "env", tag: "قضية ١٠", ic: "folder", art: "post",
+    title: "المظروف المفتوح",
+    place: "مكتب استقبال عمارة — الصبح",
+    brief: "مظروف جاي بالبريد فيه شيك ٥,٠٠٠ جنيه وصل مفتوح والشيك مش جواه. المظروف ملزوق تاني، وشكله مقفول. موظفة الاستقبال بتقول إنها سلمته مقفول زي ما هو.",
+    spots: [
+      { ev: "env", x: 162, y: 142, label: "المظروف" },
+      { ev: "glue", x: 211, y: 141, label: "شريط لاصق" },
+      { ev: "kettle", x: 264, y: 140, label: "براد الشاي" },
+      { ev: "postbox", x: 315, y: 137, label: "صندوق البريد" },
+      { ev: "papers", x: 200, y: 160, label: "ورق على الترابيزة" },
+      { ev: "door", x: 116, y: 130, label: "باب الشقة" },
+      { ev: "shelf", x: 60, y: 110, label: "رف المكاتب" },
+      { ev: "stamp", x: 246, y: 152, label: "ختم الاستلام" }
+    ],
+    evidence: {
+      env: { ic: "folder", name: "المظروف", desc: "المظروف مقفول بشريط لاصق شفاف على الحرف العلوي، واللزق الأصلي تحته مبلول ومرتخي. اقرا اللي مكتوب عليه.", doc: { title: "المظروف — البيانات", lines: ["المرسل: شركة الأمل — قسم الحسابات", "المرسل إليه: أ. سمير فتحي — شقة ٤", "ختم البريد: ١١:٢٠ ص", "مكتوب بخط اليد على الضهر: «بيه شيك»", "حالة الحرف: مبلول ومرتخي + شريط لاصق فوقه"] } },
+      glue: { ic: "tool", name: "شريط لاصق", desc: "رول شريط لاصق شفاف في درج الاستقبال، عرضه ٢ سم — نفس عرض الشريط اللي على المظروف بالظبط. الرول ناقص لفة كاملة، وجنبه ورقة مطالبة. اقراها.", doc: { title: "ورقة في درج الاستقبال", lines: ["معرض الأجهزة — إخطار مطالبة", "المطلوب من: سلمى إبراهيم", "المبلغ: ٤,٠٠٠ جنيه", "السبب: جهاز كهربائي بالتقسيط", "آخر ميعاد: بكرة"] } },
+      kettle: { ic: "cup", name: "براد الشاي", desc: "براد شاي كهربائي على ترابيزة الاستقبال، لسه فيه مية دافية. جنبه كوباية فاضية." },
+      postbox: { ic: "lock", name: "صندوق البريد", desc: "صندوق بريد العمارة مفتوح بمفتاحه، ومفيش أثر كسر. المفتاح معلّق في درج الاستقبال." },
+      papers: { ic: "paper", name: "ورق على الترابيزة", desc: "دفتر استلام البريد اليومي. اقرا آخر سطرين.", doc: { title: "دفتر استلام بريد العمارة", lines: ["١٠:٥٠ — مظروف شركة الأمل — سلمه: موزع البريد — استلمت: سلمى", "١١:٤٠ — تسليم لشقة ٤ — سلمى", "١٢:١٠ — الشيك مش موجود (شكوى أ. سمير)"] } },
+      door: { ic: "door", name: "باب الشقة", desc: "باب شقة ٤ مقفول، والجرس شغال. مفيش أثر كسر ولا محاولة فتح." },
+      shelf: { ic: "book", name: "رف المكاتب", desc: "رف ورا مكتب الاستقبال فيه ظروف العمارة الفاضية وعلب كرتون. مفيش حاجة غريبة." },
+      stamp: { ic: "key", name: "ختم الاستلام", desc: "ختم الاستلام اليومي على دفتر البريد: «سلمى — ١١:٤٠». الختم بحبر أزرق عادي، ومفيش عليه أي أثر." }
+    },
+    suspects: [
+      { id: "salma", name: "سلمى", role: "موظفة استقبال العمارة", ini: "س" },
+      { id: "fathy2", name: "عم فتحي", role: "موزع البريد — ١٥ سنة على نفس الخط", ini: "ف" },
+      { id: "hany", name: "هاني", role: "عامل الصيانة في العمارة", ini: "ه" }
+    ],
+    witSay: {
+      salma: "أنا شايلة مكتب الاستقبال لوحدي من ٨ الصبح. البريد بيوصل عليّا وأنا بوزعه.",
+      fathy2: "أنا على الخط ده من ١٥ سنة، والناس كلها تعرفني. أنا بسلم وبمشي.",
+      hany: "أنا عامل الصيانة هنا. أنا في القبو والدور التاني طول اليوم."
+    },
+    stmts: {
+      salma: [
+        { id: "sl1", txt: "المظروف وصل ١٠:٥٠ وأنا استلمته من موزع البريد وطلعته لشقة ٤ على طول مقفول زي ما هو.", breakBy: "env",
+          reveal: "المظروف متلزق بشريط لاصق شفاف فوق لزق مبلول ومرتخي — يعني اتفتح بالبخار واتقفل تاني بشريط، مش زي ما وصل." },
+        { id: "sl2", txt: "وأنا معنديش شريط لاصق في المكتب أصلاً، ولا بستخدم حاجة زي دي.", breakBy: "glue",
+          reveal: "رول شريط لاصق شفاف عرضه ٢ سم في درج الاستقبال، ونفس العرض اللي على المظروف، والرول ناقص لفة كاملة." },
+        { id: "sl3", txt: "وأنا سلمت المظروف لشقة ٤ الساعة ١١:٤٠ ووقعت في الدفتر.", breakBy: "papers",
+          reveal: "دفتر الاستلام مكتوب فيه إن التسليم لشقة ٤ كان ١١:٤٠، لكن الشكوى اتسجلت ١٢:١٠ — والشريط والبراد كانوا مستخدمين في الاستقبال في الوقت ده." }
+      ],
+      fathy2: [
+        { id: "ft1", txt: "أنا سلمت المظروف ١٠:٥٠ لموظفة الاستقبال وطلعت، والباب كان مقفول عليّا." },
+        { id: "ft2", txt: "وأنا على الخط ده من ١٥ سنة ومحصلش معايا حاجة زي دي." }
+      ],
+      hany: [
+        { id: "hn1", txt: "أنا كنت في الدور التاني بصلح ماسورة من ١٠ لـ ١، والساكن شايفني." },
+        { id: "hn2", txt: "ومفاتيح الشقق مش معايا، أنا معايا مفتاح غرفة الكهربا وبس." }
+      ]
+    },
+    motives: [
+      { id: "m_debt", txt: "عليها ٤٠٠٠ جنيه لمحل ومحتاجة تسدد" },
+      { id: "m_sick", txt: "محتاجة فلوس لعلاج والدتها" },
+      { id: "m_grudge", txt: "زعلانة من ساكن شقة ٤ على خلاف قديم" }
+    ],
+    solution: {
+      culprit: "salma", motive: "m_debt",
+      chain: [
+        "المظروف اتفتح بالبخار: اللزق الأصلي مبلول ومرتخي، والحرف اتقفل تاني بشريط لاصق شفاف.",
+        "رول الشريط في درج الاستقبال بنفس عرض الشريط اللي على المظروف، وناقص لفة كاملة — والشريط مش موجود في مكتب الاستقبال غير عند سلمى.",
+        "صندوق بريد العمارة مفتوح بمفتاحه المعلّق في درج الاستقبال، والبراد الكهربائي على ترابيزتها لسه فيه مية دافية: البخار والشريط كانوا في إيدها.",
+        "والدافع في درجها: إخطار مطالبة بـ٤,٠٠٠ جنيه آخر ميعاد بكرة."
+      ],
+      clears: {
+        fathy2: "عم فتحي سلم المظروف ١٠:٥٠ لموظفة الاستقبال وطلع، ومعندوش مفتاح صندوق البريد ولا وصول لمكتب الاستقبال.",
+        hany: "هاني كان في الدور التاني بيصلح ماسورة من ١٠ لـ ١، والساكن شايفه، ومفاتيح الشقق مش معاه."
+      }
+    },
+    hints: [
+      "المظروف مقفول — بس إزاي؟ بص على الحرف نفسه.",
+      "اللزق المبلول محتاج حاجة تولّد بخار. فيه إيه على ترابيزة الاستقبال؟",
+      "دور على الشريط اللاصق في درج الاستقبال وقارن عرضه."
+    ]
+  });
+
+  window.DET_CASES_C = C;
+})();
+
+
+(function(){
+  window.DET_DATA = {
+    CASES: [].concat(window.DET_CASES_A, window.DET_CASES_B, window.DET_CASES_C),
+    ART: Object.assign({}, window.DET_ART_OLD, window.DET_ART_NEW)
+  };
+})();
 </script>
 <script>/* ===== خبير التحقيق (محرك) ===== */
+/* ================= خبير التحقيق — الشاشات ================= */
+window.DET_MAKE_UI = function (env) {
+  const { esc, ico, CASES, ART, DIFFS, solvedMap, diffId, diffObj, hintBudget } = env;
+  const G = new Proxy({}, { get: (t, k) => env.G[k], set: (t, k, v) => { env.G[k] = v; return true; }, has: (t, k) => k in env.G }),
+    cur = env.cur, evCount = env.evCount, foundContra = env.foundContra,
+    totalContra = env.totalContra, contraFor = env.contraFor;
+
+  const topbar = (title, extra) => '<div class="det-topbar"><button class="back" data-act="back">‹ رجوع</button>' +
+    (title ? '<div style="font-weight:900;font-size:13.5px;color:#f0c75e">' + esc(title) + "</div>" : "") + (extra || "") + "</div>";
+
+  function renderMenu() {
+    const sv = solvedMap();
+    const n = CASES.filter(c => sv[c.id]).length;
+    let h = '<div class="det-topbar"><button class="back" data-act="games">‹ رجوع</button>' +
+      '<div class="det-chips"><span class="det-chip">محلولة ' + n + "/" + CASES.length + "</span></div></div>";
+    h += '<div class="det-h">' + ico("search") + " خبير التحقيق</div>";
+    h += '<div class="det-sub">قضايا صغيرة، مشهد وأدلة وشهود.<br>الفاعل بيتحدد بالاستنتاج — مش بالحظ.</div>';
+    h += '<div class="det-diffrow">' + DIFFS.map(d =>
+      '<button class="det-diff' + (d.id === diffId() ? " on" : "") + '" data-diff="' + d.id + '">' + d.label + "</button>").join("") + "</div>";
+    h += '<div class="det-sub" style="margin-top:-8px">' + esc(diffObj().note) + "</div>";
+    CASES.forEach(c => {
+      h += '<button class="det-casecard" data-case="' + c.id + '">' +
+        '<div class="cc-ico">' + ico(c.ic) + "</div>" +
+        '<div><div class="cc-t">' + esc(c.title) + '</div><div class="cc-d">' + esc(c.place) + "</div></div>" +
+        '<div class="cc-badge' + (sv[c.id] ? "" : " todo") + '">' + (sv[c.id] ? "✓ محلولة" : "لم تُحل") + "</div>" +
+        "</button>";
+    });
+    h += '<div class="det-note">كل قضية حوالي ٥ دقايق. دوس على أي دليل أو أي شاهد عشان تقرا النص كامل. تقدر تغلط — وهنقولك ليه غلط، وتقدر تجرب تاني.</div>';
+    return h;
+  }
+
+  function renderCase() {
+    const c = cur();
+    const marks = (env.marks(c) || {});
+    let h = topbar("",
+      '<div class="det-chips"><span class="det-chip">' + esc(c.tag) + '</span><span class="det-chip">أدلة ' + evCount() + "/" + c.spots.length + "</span>" +
+      '<span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
+    h += '<div class="det-h">' + esc(c.title) + "</div>";
+    h += '<div class="det-sub">' + esc(c.place) + "</div>";
+    h += '<div class="det-hintbox" style="margin:0 0 10px">' + esc(c.brief) + "</div>";
+    h += '<div class="det-scene">' + env.art(c.art) + c.spots.map(s => {
+      const p = marks[s.ev] || [s.x, s.y];
+      return '<button class="det-spot' + (G.ev[s.ev] ? " found" : "") + '" data-spot="' + s.ev + '" aria-label="' + esc(s.label) + '"' +
+        ' style="left:' + (p[0] / 360 * 100).toFixed(2) + "%;top:" + (p[1] / 250 * 100).toFixed(2) + '%"></button>';
+    }).join("") + "</div>";
+    h += '<div class="det-scenecap">دوس على الدواير الدهبية تفتّش المكان — والدوس تاني على أي دليل معاك بيفتح نصه كامل</div>';
+    h += '<div class="det-nav">' +
+      '<button class="det-navbtn" data-go="ev">' + ico("search") + " الأدلة<small>" + evCount() + " دليل</small></button>" +
+      '<button class="det-navbtn" data-go="wit">' + ico("users") + " الشهود<small>" + (c.suspects.length + (c.witnesses || []).length) + " أشخاص</small></button>" +
+      '<button class="det-navbtn gold" data-go="acc">' + ico("target") + " الاستنتاج<small>مين الفاعل؟</small></button>" +
+      "</div>";
+    if (G.hintUsed < hintBudget()) {
+      h += '<button class="det-navbtn" data-act="hint" style="width:100%;margin-top:8px;font-size:13px">' + ico("bulb") + " تلميح (" + (hintBudget() - G.hintUsed) + ")</button>";
+    }
+    if (G.hint) h += '<div class="det-hintbox">' + ico("bulb") + " " + esc(G.hint) + "</div>";
+    return h;
+  }
+
+  function renderEvidence() {
+    const c = cur();
+    const got = c.spots.map(s => s.ev).filter(e => G.ev[e]);
+    let h = topbar("دفتر الأدلة", '<div class="det-chips"><span class="det-chip">' + got.length + "/" + c.spots.length + "</span></div>");
+    h += '<div class="det-h">' + ico("search") + " الأدلة اللي معاك</div>";
+    if (!got.length) h += '<div class="det-note" style="text-align:center">لسه مفيش أدلة. ارجع للمشهد وفتّش المكان.</div>';
+    got.forEach(id => {
+      const e = c.evidence[id];
+      h += '<button class="det-card ev evbtn" data-evd="' + id + '"><div class="ev-ico">' + ico(e.ic) + '</div><div><div class="det-ev-name">' + esc(e.name) +
+        '</div><div class="det-ev-desc">' + esc(e.desc) + '</div><div class="det-ev-more">اقرا التفاصيل كاملة ›</div></div></button>';
+    });
+    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للمشهد</button></div>';
+    return h;
+  }
+
+  function renderEvDetail() {
+    const c = cur(), e = c.evidence[G.evSel];
+    if (!e) return renderEvidence();
+    let h = topbar("دليل", '<div class="det-chips"><span class="det-chip">' + esc(c.tag) + "</span></div>");
+    h += '<div class="det-evd"><div class="det-evd-h"><span class="det-evd-ico">' + ico(e.ic) + "</span><span>" + esc(e.name) + "</span></div>";
+    if (e.doc) {
+      h += '<div class="det-doc"><div class="det-doc-h">' + esc(e.doc.title) + "</div>" +
+        e.doc.lines.map(l => '<div class="det-doc-l">' + esc(l) + "</div>").join("") + "</div>";
+    }
+    h += '<div class="det-evd-sub">ملاحظة المحقق</div><div class="det-evd-desc">' + esc(e.desc) + "</div></div>";
+    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع</button></div>';
+    return h;
+  }
+
+  function personRow(s, badge, attr) {
+    return '<button class="det-person" ' + attr + '="' + s.id + '"><div class="pp">' + esc(s.ini) + '</div>' +
+      '<div><div class="pn">' + esc(s.name) + '</div><div class="pr">' + esc(s.role) + "</div></div>" +
+      (badge ? '<div class="pn-badge">' + badge + "</div>" : "") + "</button>";
+  }
+
+  function renderWit() {
+    const c = cur();
+    let h = topbar("الشهود", '<div class="det-chips"><span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
+    h += '<div class="det-h">' + ico("users") + " كلام الشهود</div>";
+    h += '<div class="det-sub">دوس على أي شخص تقرا إفادته كاملة. لو معاك دليل بيكسر كلامه، واجهه بيه.</div>';
+    c.suspects.forEach(s => {
+      const n = contraFor(s.id);
+      h += personRow(s, n ? n + " تعارض" : "", "data-wit");
+    });
+    (c.witnesses || []).forEach(s => {
+      const n = contraFor(s.id);
+      h += personRow(s, n ? n + " تعارض" : "شاهد", "data-wit");
+    });
+    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للمشهد</button></div>';
+    return h;
+  }
+
+  function renderWit1(sid) {
+    const c = cur();
+    const s = c.suspects.concat(c.witnesses || []).find(x => x.id === sid);
+    const list = c.stmts[sid] || [];
+    const say = (c.witSay || {})[sid];
+    let h = topbar("إفادة " + s.name, '<div class="det-chips"><span class="det-chip">' + contraFor(sid) + " تعارض</span></div>");
+    h += '<div class="det-person" style="cursor:default"><div class="pp">' + esc(s.ini) + '</div><div><div class="pn">' + esc(s.name) +
+      '</div><div class="pr">' + esc(s.role) + "</div></div></div>";
+    if (say) h += '<div class="det-say">«' + esc(say) + "»</div>";
+    list.forEach(st => {
+      const broken = !!G.contra[st.id];
+      h += '<div class="det-stmt' + (broken ? " broken" : "") + '"><div class="txt">«' + esc(st.txt) + "»</div>";
+      if (broken) h += '<div class="det-reveal">' + ico("check") + " " + esc(st.reveal) + "</div>";
+      else h += '<button class="btnface" data-face="' + st.id + '">' + ico("search") + " واجهه بدليل أو بشهادة</button>";
+      h += "</div>";
+    });
+    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للشهود</button></div>';
+    return h;
+  }
+
+  function renderAcc() {
+    const c = cur();
+    const needMotive = diffId() !== "easy", needContra = diffId() === "hard";
+    let h = topbar("الاستنتاج", '<div class="det-chips"><span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
+    h += '<div class="det-h">' + ico("target") + " مين الفاعل؟</div>";
+    h += '<div class="det-sub">اختار اللي الأدلة بتقول عليه — مش اللي شكله مريب.</div>';
+    c.suspects.forEach(s => {
+      h += '<button class="det-pick' + (G.suspect === s.id ? " det-sel" : "") + '" data-suspect="' + s.id + '">' +
+        '<div class="pk-n">' + esc(s.name) + '</div><div class="pk-d">' + esc(s.role) + "</div></button>";
+    });
+    if (needMotive) {
+      h += '<div class="det-h" style="font-size:17px;margin-top:14px">وبدافع إيه؟</div>';
+      c.motives.forEach(m => {
+        h += '<button class="det-pick' + (G.motive === m.id ? " det-sel" : "") + '" data-motive="' + m.id + '">' +
+          '<div class="pk-d" style="color:#e2e2ea;font-size:13px">' + esc(m.txt) + "</div></button>";
+      });
+    }
+    if (needContra) h += '<div class="det-note">في المستوى الصعب: لازم تكون كسرت كلام الفاعل بتعارضين على الأقل قبل ما تقفل القضية.</div>';
+    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="judge">اقفل القضية</button></div>';
+    h += '<div class="det-nav"><button class="det-navbtn" data-act="back">رجوع للمشهد</button></div>';
+    return h;
+  }
+
+  function renderRes() {
+    const c = cur(), r = G.result;
+    const acc = Math.max(10, 100 - G.wrongFace * 7 - G.wrongAcc * 20);
+    let h = "";
+    if (r.pass) {
+      h += '<div class="det-verdict"><div class="vbig">' + ico("check") + '</div><div class="vt">قفلت القضية</div>' +
+        '<div class="vs">الفاعل: ' + esc(c.suspects.find(s => s.id === c.solution.culprit).name) + " — دقة استنتاجك " + acc + "%</div></div>";
+    } else {
+      h += '<div class="det-verdict bad"><div class="vbig">' + ico("x") + '</div><div class="vt">' +
+        (r.culpritOk ? "الفاعل صح، بس الدافع غلط" : "لأ… مش هو") + '</div><div class="vs">' +
+        (r.culpritOk ? "الأدلة بتقول دافع تاني خالص." : esc(c.solution.clears[G.suspect] || "")) + "</div></div>";
+      h += '<div class="det-card" style="border-color:rgba(240,199,94,.7)"><div class="det-ev-name">الفاعل الصح: ' +
+        esc(c.suspects.find(s => s.id === c.solution.culprit).name) + '</div><div class="det-ev-desc">' +
+        esc(c.suspects.find(s => s.id === c.solution.culprit).role) + "</div></div>";
+    }
+    h += '<div class="det-h" style="font-size:17px">الحل كامل</div>';
+    h += '<div class="det-chain">' + c.solution.chain.map((t, i) =>
+      '<div class="row"><div class="n">' + (i + 1) + "</div><div>" + esc(t) + "</div></div>").join("") + "</div>";
+    h += '<div class="det-h" style="font-size:15px;margin-top:6px">ليه مش التانيين؟</div>';
+    Object.keys(c.solution.clears).forEach(k => {
+      const s = c.suspects.find(x => x.id === k);
+      h += '<div class="det-card"><div class="det-ev-name">' + esc(s.name) + '</div><div class="det-ev-desc">' + esc(c.solution.clears[k]) + "</div></div>";
+    });
+    if (r.pass) h += '<div class="det-nav"><button class="det-navbtn gold" data-act="menu">قضايا تانية</button></div>';
+    else h += '<div class="det-nav"><button class="det-navbtn gold" data-act="retry">جرّب القضية تاني</button>' +
+      '<button class="det-navbtn" data-act="menu">القايمة</button></div>';
+    return h;
+  }
+
+  function renderSheet() {
+    const c = cur();
+    const got = c.spots.map(s => s.ev).filter(e => G.ev[e]);
+    const heard = env.heardList(c);
+    let h = '<div class="det-sheet" data-act="closesheet"><div class="sheet-in" data-stop="1">' +
+      '<div class="sheet-h">واجهه بإيه؟</div>';
+    h += '<div class="sheet-sec">أدلة معاك</div>';
+    if (!got.length) h += '<div class="det-note" style="text-align:center">مفيش أدلة في إيدك.</div>';
+    got.forEach(id => {
+      const e = c.evidence[id];
+      h += '<div class="sheet-row"><button class="det-pick" data-ev="' + id + '"><div class="pk-n">' + ico(e.ic) + " " + esc(e.name) + "</div></button>" +
+        '<button class="readbtn" data-evread="' + id + '">اقرا</button></div>';
+    });
+    if (heard.length) {
+      h += '<div class="sheet-sec">شهادات سمعتها</div>';
+      heard.forEach(st => {
+        const who = env.whoSaid(st.id);
+        h += '<div class="sheet-row"><button class="det-pick" data-ev="st:' + st.id + '"><div class="pk-n">' + ico("users") + " " + esc(who) +
+          '</div><div class="pk-d">«' + esc(st.txt) + "»</div></button></div>";
+      });
+    }
+    h += '<button class="det-pick" data-act="closesheet" style="text-align:center;border-color:rgba(224,96,96,.5)">إلغاء</button>';
+    h += "</div></div>";
+    return h;
+  }
+
+  function render() {
+    const body = document.getElementById("detBody");
+    if (!body) return;
+    let h = '<div class="det-wrap">';
+    if (!G.on) h += renderMenu();
+    else if (G.view === "res") h += renderRes();
+    else if (G.view === "ev") h += renderEvidence();
+    else if (G.view === "evd") h += renderEvDetail();
+    else if (G.view === "wit") h += renderWit();
+    else if (G.view === "wit1") h += renderWit1(G.sid);
+    else if (G.view === "acc") h += renderAcc();
+    else h += renderCase();
+    h += "</div>";
+    if (env.sheetOpen()) h += renderSheet();
+    body.innerHTML = h;
+    body.scrollTop = 0;
+    const w = document.querySelector("#det .det-wrap");
+    if (w && w.scrollIntoView) w.scrollIntoView({ block: "start" });
+  }
+
+  return { render, renderSheet };
+};
+
 /* ================= خبير التحقيق — المحرك ================= */
 window.DET = (function () {
   const $ = id => document.getElementById(id);
@@ -14573,16 +15565,13 @@ window.DET = (function () {
     window: '<rect x="4" y="4" width="16" height="16" rx="1.2"/><path d="M12 4v16M4 12h16"/>',
     phone: '<rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.8 18.4h2.4"/>',
     clock: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2V12l3.4 2.2"/>',
-    folder: '<path d="M3.6 6.4h6l1.8 2.4h9v9.6H3.6z"/>'
+    folder: '<path d="M3.6 6.4h6l1.8 2.4h9v9.6H3.6z"/>',
+    money: '<rect x="2.8" y="6.6" width="18.4" height="11" rx="1.8"/><circle cx="12" cy="12" r="2.8"/><path d="M6.4 9.6v4.8M17.6 9.6v4.8"/>'
   };
   const ico = n => '<svg class="det-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || ICONS.search) + "</svg>";
 
   const B = () => window.MEZO || null;
-  const showScreen = id => {
-    const b = B();
-    if (b && b.show) return b.show(id);
-    document.querySelectorAll(".screen").forEach(e => e.classList.toggle("on", e.id === id));
-  };
+  const showScreen = id => { const b = B(); if (b && b.show) return b.show(id); document.querySelectorAll(".screen").forEach(e => e.classList.toggle("on", e.id === id)); };
   const toast = t => { const b = B(); if (b && b.toast) b.toast(t); };
   const snd = (f, d, ty, v, w) => { const b = B(); if (b && b.snd) b.snd(f, d, ty, v, w); };
   const click = () => snd(520, 0.05, "sine", 0.05);
@@ -14595,233 +15584,85 @@ window.DET = (function () {
   const DIFFS = [
     { id: "easy", label: "سهل", note: "تلميحات، والدافع مش مطلوب" },
     { id: "medium", label: "متوسط", note: "تلميح واحد، ولازم تحدد الدافع" },
-    { id: "hard", label: "صعب", note: "من غير تلميحات، ولازم تكسر كلام الفاعل بالأدلة" }
+    { id: "hard", label: "صعب", note: "من غير تلميحات، ولازم تكسر كلام الفاعل بتعارضين" }
   ];
   const diffId = () => { const d = localStorage.getItem(DIFF_KEY); return DIFFS.some(x => x.id === d) ? d : "easy"; };
   const diffObj = () => DIFFS.find(x => x.id === diffId());
   const hintBudget = () => (diffId() === "easy" ? 3 : diffId() === "medium" ? 1 : 0);
 
-  let G = null;
+  let G = { on: false, view: "menu" };
   let sheet = null;
   const caseOf = id => CASES.find(c => c.id === id);
-  const cur = () => (G ? caseOf(G.id) : null);
+  const cur = () => caseOf(G.id);
   const allStmts = c => Object.keys(c.stmts).reduce((a, k) => a.concat(c.stmts[k]), []);
   const totalContra = c => allStmts(c).filter(s => s.breakBy).length;
-  const foundContra = () => Object.keys(G.contra).length;
-  const contraFor = sid => (cur().stmts[sid] || []).filter(s => s.breakBy && G.contra[s.id]).length;
+  const foundContra = () => Object.keys(G.contra || {}).length;
+  const contraFor = sid => ((cur().stmts[sid] || []).filter(s => s.breakBy && G.contra[s.id])).length;
   const stmtById = id => allStmts(cur()).find(s => s.id === id);
   const evCount = () => Object.keys(G.ev).length;
+  const allPeople = c => c.suspects.concat(c.witnesses || []);
+  const ownerOf = sid => { const c = cur(); return allPeople(c).find(p => (c.stmts[p.id] || []).some(s => s.id === sid)); };
+  const whoSaid = sid => { const p = ownerOf(sid); return p ? p.name : ""; };
 
-  /* ---------------- views ---------------- */
-  function topbar(title, extra) {
-    return '<div class="det-topbar"><button class="back" data-act="back">‹ رجوع</button>' +
-      (title ? '<div style="font-weight:900;font-size:13.5px;color:#f0c75e">' + esc(title) + "</div>" : "") +
-      (extra || "") + "</div>";
-  }
-
-  function renderMenu() {
-    const sv = solvedMap();
-    const n = CASES.filter(c => sv[c.id]).length;
-    let h = '<div class="det-topbar"><button class="back" data-act="games">‹ رجوع</button>' +
-      '<div class="det-chips"><span class="det-chip">محلولة ' + n + "/" + CASES.length + "</span></div></div>";
-    h += '<div class="det-h">' + ico("search") + " خبير التحقيق</div>";
-    h += '<div class="det-sub">قضايا صغيرة، مشهد وأدلة وشهود.<br>الفاعل بيتحدد بالاستنتاج — مش بالحظ.</div>';
-    h += '<div class="det-diffrow">' + DIFFS.map(d =>
-      '<button class="det-diff' + (d.id === diffId() ? " on" : "") + '" data-diff="' + d.id + '">' + d.label + "</button>").join("") + "</div>";
-    h += '<div class="det-sub" style="margin-top:-8px">' + esc(diffObj().note) + "</div>";
-    CASES.forEach(c => {
-      h += '<button class="det-casecard" data-case="' + c.id + '">' +
-        '<div class="cc-ico">' + ico(c.ic) + "</div>" +
-        '<div><div class="cc-t">' + esc(c.title) + '</div><div class="cc-d">' + esc(c.place) + "</div></div>" +
-        '<div class="cc-badge' + (sv[c.id] ? "" : " todo") + '">' + (sv[c.id] ? "✓ محلولة" : "لم تُحل") + "</div>" +
-        "</button>";
-    });
-    h += '<div class="det-note">كل قضية حوالي ٥ دقايق. تقدر تغلط — وهنقولك ليه غلط، وتقدر تجرب تاني.</div>';
-    return h;
-  }
-
-  function renderCase() {
-    const c = cur();
-    let h = topbar("",
-      '<div class="det-chips"><span class="det-chip">' + esc(c.tag) + '</span><span class="det-chip">أدلة ' + evCount() + "/" + c.spots.length + "</span>" +
-      '<span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
-    h += '<div class="det-h">' + esc(c.title) + "</div>";
-    h += '<div class="det-sub">' + esc(c.place) + "</div>";
-    h += '<div class="det-hintbox" style="margin:0 0 10px">' + esc(c.brief) + "</div>";
-    h += '<div class="det-scene">' + ART[c.art]() + c.spots.map(s =>
-      '<button class="det-spot' + (G.ev[s.ev] ? " found" : "") + '" data-spot="' + s.ev + '" aria-label="' + esc(s.label) + '"' +
-      ' style="left:' + (s.x / 360 * 100).toFixed(2) + "%;top:" + (s.y / 250 * 100).toFixed(2) + '%"></button>').join("") + "</div>";
-    h += '<div class="det-scenecap">دوس على الدواير الدهبية تفتّش المكان</div>';
-    h += '<div class="det-nav">' +
-      '<button class="det-navbtn" data-go="ev">' + ico("search") + " الأدلة<small>" + evCount() + " دليل</small></button>" +
-      '<button class="det-navbtn" data-go="wit">' + ico("users") + " الشهود<small>" + c.suspects.length + " أشخاص</small></button>" +
-      '<button class="det-navbtn gold" data-go="acc">' + ico("target") + " الاستنتاج<small>مين الفاعل؟</small></button>" +
-      "</div>";
-    if (G.hintUsed < hintBudget()) {
-      h += '<button class="det-navbtn" data-act="hint" style="width:100%;margin-top:8px;font-size:13px">' + ico("bulb") + " تلميح (" + (hintBudget() - G.hintUsed) + ")</button>";
+  const artCache = {};
+  function artOf(name) {
+    if (!artCache[name]) {
+      const a = ART[name] ? ART[name]() : "";
+      artCache[name] = (typeof a === "string") ? { svg: a, marks: {} } : (a || { svg: "", marks: {} });
     }
-    if (G.hint) h += '<div class="det-hintbox">' + ico("bulb") + " " + esc(G.hint) + "</div>";
-    return h;
+    return artCache[name];
   }
+  const artSvg = name => artOf(name).svg;
+  const artMarks = c => artOf(c.art).marks || {};
 
-  function renderEvidence() {
-    const c = cur();
-    const got = c.spots.map(s => s.ev).filter(e => G.ev[e]);
-    let h = topbar("دفتر الأدلة", '<div class="det-chips"><span class="det-chip">' + got.length + "/" + c.spots.length + "</span></div>");
-    h += '<div class="det-h">' + ico("search") + " الأدلة اللي معاك</div>";
-    if (!got.length) h += '<div class="det-note" style="text-align:center">لسه مفيش أدلة. ارجع للمشهد وفتّش المكان.</div>';
-    got.forEach(id => {
-      const e = c.evidence[id];
-      h += '<div class="det-card ev"><div class="ev-ico">' + ico(e.ic) + '</div><div><div class="det-ev-name">' + esc(e.name) +
-        '</div><div class="det-ev-desc">' + esc(e.desc) + "</div></div></div>";
+  function heardList(c) {
+    const out = [];
+    allStmts(c).forEach(st => {
+      if (!G.heard[st.id]) return;
+      if (st.breakBy && G.contra[st.id]) return;
+      const owner = allPeople(c).find(p => (c.stmts[p.id] || []).some(s => s.id === st.id));
+      if (!owner || owner.id === G.sid) return;
+      out.push(st);
     });
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للمشهد</button></div>';
-    return h;
+    return out;
   }
 
-  function renderWit() {
-    const c = cur();
-    let h = topbar("الشهود", '<div class="det-chips"><span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
-    h += '<div class="det-h">' + ico("users") + " كلام الشهود</div>";
-    h += '<div class="det-sub">كل واحد بيحكي حكايته. لو معاك دليل بيكسر كلامه، واجهه بيه.</div>';
-    c.suspects.forEach(s => {
-      const n = contraFor(s.id);
-      h += '<button class="det-person" data-wit="' + s.id + '"><div class="pp">' + esc(s.ini) + '</div>' +
-        '<div><div class="pn">' + esc(s.name) + '</div><div class="pr">' + esc(s.role) + "</div></div>" +
-        (n ? '<div class="pn-badge">' + n + " تعارض</div>" : "") + "</button>";
-    });
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للمشهد</button></div>';
-    return h;
-  }
-
-  function renderWit1(sid) {
-    const c = cur();
-    const s = c.suspects.find(x => x.id === sid);
-    const list = c.stmts[sid] || [];
-    let h = topbar("كلام " + s.name, '<div class="det-chips"><span class="det-chip">' + contraFor(sid) + " تعارض</span></div>");
-    h += '<div class="det-person" style="cursor:default"><div class="pp">' + esc(s.ini) + '</div><div><div class="pn">' + esc(s.name) +
-      '</div><div class="pr">' + esc(s.role) + "</div></div></div>";
-    list.forEach(st => {
-      const broken = !!G.contra[st.id];
-      h += '<div class="det-stmt' + (broken ? " broken" : "") + '"><div class="txt">«' + esc(st.txt) + "»</div>";
-      if (broken) h += '<div class="det-reveal">' + ico("check") + " " + esc(st.reveal) + "</div>";
-      else h += '<button class="btnface" data-face="' + st.id + '">' + ico("search") + " واجهه بدليل</button>";
-      h += "</div>";
-    });
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="back">رجوع للشهود</button></div>';
-    return h;
-  }
-
-  function renderAcc() {
-    const c = cur();
-    const needMotive = diffId() !== "easy";
-    const needContra = diffId() === "hard";
-    let h = topbar("الاستنتاج", '<div class="det-chips"><span class="det-chip red">تعارضات ' + foundContra() + "/" + totalContra(c) + "</span></div>");
-    h += '<div class="det-h">' + ico("target") + " مين الفاعل؟</div>";
-    h += '<div class="det-sub">اختار اللي الأدلة بتقول عليه — مش اللي شكله مريب.</div>';
-    c.suspects.forEach(s => {
-      h += '<button class="det-pick' + (G.suspect === s.id ? " det-sel" : "") + '" data-suspect="' + s.id + '">' +
-        '<div class="pk-n">' + esc(s.name) + '</div><div class="pk-d">' + esc(s.role) + "</div></button>";
-    });
-    if (needMotive) {
-      h += '<div class="det-h" style="font-size:17px;margin-top:14px">وبدافع إيه؟</div>';
-      c.motives.forEach(m => {
-        h += '<button class="det-pick' + (G.motive === m.id ? " det-sel" : "") + '" data-motive="' + m.id + '">' +
-          '<div class="pk-d" style="color:#e2e2ea;font-size:13px">' + esc(m.txt) + "</div></button>";
-      });
-    }
-    if (needContra) h += '<div class="det-note">في المستوى الصعب: لازم تكون كسرت كلام الفاعل بتعارضين على الأقل قبل ما تقفل القضية.</div>';
-    h += '<div class="det-nav"><button class="det-navbtn gold" data-act="judge">اقفل القضية</button></div>';
-    h += '<div class="det-nav"><button class="det-navbtn" data-act="back">رجوع للمشهد</button></div>';
-    return h;
-  }
-
-  function renderRes() {
-    const c = cur(), r = G.result;
-    const acc = Math.max(10, 100 - G.wrongFace * 7 - G.wrongAcc * 20);
-    let h = "";
-    if (r.pass) {
-      h += '<div class="det-verdict"><div class="vbig">' + ico("check") + '</div><div class="vt">قفلت القضية</div>' +
-        '<div class="vs">الفاعل: ' + esc(c.suspects.find(s => s.id === c.solution.culprit).name) +
-        " — دقة استنتاجك " + acc + "%</div></div>";
-    } else {
-      h += '<div class="det-verdict bad"><div class="vbig">' + ico("x") + '</div><div class="vt">' +
-        (r.culpritOk ? "الفاعل صح، بس الدافع غلط" : "لأ… مش هو") + '</div><div class="vs">' +
-        (r.culpritOk ? "الأدلة بتقول دافع تاني خالص." : esc(c.solution.clears[G.suspect] || "")) + "</div></div>";
-      h += '<div class="det-card" style="border-color:rgba(240,199,94,.7)"><div class="det-ev-name">الفاعل الصح: ' +
-        esc(c.suspects.find(s => s.id === c.solution.culprit).name) + '</div><div class="det-ev-desc">' +
-        esc(c.suspects.find(s => s.id === c.solution.culprit).role) + "</div></div>";
-    }
-    h += '<div class="det-h" style="font-size:17px">الحل كامل</div>';
-    h += '<div class="det-chain">' + c.solution.chain.map((t, i) =>
-      '<div class="row"><div class="n">' + (i + 1) + "</div><div>" + esc(t) + "</div></div>").join("") + "</div>";
-    h += '<div class="det-h" style="font-size:15px;margin-top:6px">ليه مش التانيين؟</div>';
-    Object.keys(c.solution.clears).forEach(k => {
-      const s = c.suspects.find(x => x.id === k);
-      h += '<div class="det-card"><div class="det-ev-name">' + esc(s.name) + '</div><div class="det-ev-desc">' + esc(c.solution.clears[k]) + "</div></div>";
-    });
-    if (r.pass) {
-      h += '<div class="det-nav"><button class="det-navbtn gold" data-act="menu">قضايا تانية</button></div>';
-    } else {
-      h += '<div class="det-nav"><button class="det-navbtn gold" data-act="retry">جرّب القضية تاني</button>' +
-        '<button class="det-navbtn" data-act="menu">القايمة</button></div>';
-    }
-    return h;
-  }
-
-  function renderSheet() {
-    const c = cur();
-    const got = c.spots.map(s => s.ev).filter(e => G.ev[e]);
-    let h = '<div class="det-sheet" data-act="closesheet"><div class="sheet-in" data-stop="1">' +
-      '<div class="sheet-h">واجهه بأنهي دليل؟</div>';
-    if (!got.length) h += '<div class="det-note" style="text-align:center">مفيش أدلة في إيدك.</div>';
-    got.forEach(id => {
-      const e = c.evidence[id];
-      h += '<button class="det-pick" data-ev="' + id + '"><div class="pk-n">' + ico(e.ic) + " " + esc(e.name) + "</div></button>";
-    });
-    h += '<button class="det-pick" data-act="closesheet" style="text-align:center;border-color:rgba(224,96,96,.5)">إلغاء</button>';
-    h += "</div></div>";
-    return h;
-  }
-
-  function render() {
-    const body = $("detBody");
-    if (!body) return;
-    let h = '<div class="det-wrap">';
-    if (!G) h += renderMenu();
-    else if (G.view === "res") h += renderRes();
-    else if (G.view === "ev") h += renderEvidence();
-    else if (G.view === "wit") h += renderWit();
-    else if (G.view === "wit1") h += renderWit1(G.sid);
-    else if (G.view === "acc") h += renderAcc();
-    else h += renderCase();
-    h += "</div>";
-    if (sheet) h += renderSheet();
-    body.innerHTML = h;
-    body.scrollTop = 0;
-  }
+  const env = {
+    esc, ico, CASES, ART, DIFFS, solvedMap, diffId, diffObj, hintBudget,
+    get G() { return G; }, cur, evCount, foundContra, totalContra, contraFor,
+    art: artSvg, marks: artMarks, heardList, whoSaid,
+    sheetOpen: () => !!sheet
+  };
+  const UI = window.DET_MAKE_UI(env);
+  const render = () => UI.render();
 
   /* ---------------- actions ---------------- */
   function startCase(id) {
-    G = { id: id, ev: {}, contra: {}, wrongFace: 0, wrongAcc: 0, suspect: null, motive: null, view: "case", hintUsed: 0, hint: "", sid: null, result: null };
+    G = { on: true, id: id, ev: {}, contra: {}, heard: {}, wrongFace: 0, wrongAcc: 0, suspect: null, motive: null,
+      view: "case", hintUsed: 0, hint: "", sid: null, evSel: null, evdBack: null, result: null };
     sheet = null;
     snd(520, 0.06, "sine", 0.05);
     render();
   }
 
+  function openEv(id, back) {
+    G.evSel = id; G.view = "evd"; G.evdBack = back || "case"; sheet = null; click(); render();
+  }
+
   function spot(evId) {
     const c = cur();
-    if (G.ev[evId]) { toast("الدليل ده معاك: " + c.evidence[evId].name); return; }
+    if (G.ev[evId]) { openEv(evId, "case"); return; }
     G.ev[evId] = 1;
     good();
-    toast("دليل جديد: " + c.evidence[evId].name);
+    toast("دليل جديد: " + c.evidence[evId].name + " — دوس عليه تاني تقرا نصه");
+    G.evSel = evId; G.view = "evd"; G.evdBack = "case"; sheet = null;
     render();
   }
 
-  function tryBreak(stmtId, evId) {
+  function tryBreak(stmtId, ref) {
     const st = stmtById(stmtId);
     if (!st || G.contra[stmtId]) return;
-    if (st.breakBy === evId) {
+    if (st.breakBy === ref) {
       G.contra[stmtId] = 1;
       snd(523, 0.09, "sine", 0.07); snd(784, 0.12, "sine", 0.07, 0.1);
       toast("تعارض! كلامه اتكسر");
@@ -14831,7 +15672,7 @@ window.DET = (function () {
     } else {
       G.wrongFace++;
       bad();
-      toast("الدليل ده مش بيكسر كلامه");
+      toast("ده مش بيكسر كلامه");
     }
     sheet = null;
     render();
@@ -14852,8 +15693,7 @@ window.DET = (function () {
     if (diffId() !== "easy" && !G.motive) { toast("اختار الدافع كمان"); return; }
     if (diffId() === "hard" && contraFor(sol.culprit) < 2) {
       toast("لسه مش معاك اللي يثبت كلامك — واجه كلام المشتبهين بالأدلة الأول");
-      bad();
-      return;
+      bad(); return;
     }
     const culpritOk = G.suspect === sol.culprit;
     const motiveOk = G.motive === sol.motive;
@@ -14868,41 +15708,56 @@ window.DET = (function () {
 
   function act(a) {
     click();
-    if (a === "games") { G = null; showScreen("games"); return; }
+    if (a === "games") { G = { on: false, view: "menu" }; showScreen("games"); return; }
     if (a === "back") {
-      if (!G) { showScreen("games"); return; }
-      if (G.view === "wit1") { G.view = "wit"; render(); return; }
+      if (!G.on) { showScreen("games"); return; }
+      if (G.view === "evd") {
+        if (G.evdBack === "sheet" && G.sheetStmt) { G.view = "wit1"; G.evdBack = null; sheet = { stmtId: G.sheetStmt }; render(); return; }
+        G.view = G.evdBack || "case"; G.evdBack = null; render(); return;
+      }
+      if (G.view === "wit1") { G.view = "wit"; G.sid = null; render(); return; }
       if (G.view === "ev" || G.view === "wit" || G.view === "acc") { G.view = "case"; render(); return; }
-      G = null; render(); return;
+      G = { on: false, view: "menu" }; render(); return;
     }
-    if (a === "menu") { G = null; render(); return; }
+    if (a === "menu") { G = { on: false, view: "menu" }; sheet = null; render(); return; }
     if (a === "retry") { startCase(G.id); return; }
     if (a === "hint") { hint(); return; }
     if (a === "judge") { judge(); return; }
     if (a === "closesheet") { sheet = null; render(); return; }
   }
 
+  function openWit(sid) {
+    G.view = "wit1"; G.sid = sid;
+    (cur().stmts[sid] || []).forEach(s => { G.heard[s.id] = 1; });
+    click(); render();
+  }
+
   function onClick(ev) {
-    const t = ev.target.closest("[data-spot],[data-case],[data-diff],[data-go],[data-wit],[data-face],[data-ev],[data-suspect],[data-motive],[data-act]");
+    const t = ev.target.closest("[data-spot],[data-case],[data-diff],[data-go],[data-wit],[data-face],[data-ev],[data-evread],[data-evd],[data-suspect],[data-motive],[data-act]");
     if (!t) return;
     if (t.hasAttribute("data-stop")) return;
     if (t.hasAttribute("data-spot")) { spot(t.getAttribute("data-spot")); return; }
     if (t.hasAttribute("data-case")) { startCase(t.getAttribute("data-case")); return; }
     if (t.hasAttribute("data-diff")) { localStorage.setItem(DIFF_KEY, t.getAttribute("data-diff")); click(); render(); return; }
     if (t.hasAttribute("data-go")) { G.view = t.getAttribute("data-go"); click(); render(); return; }
-    if (t.hasAttribute("data-wit")) { G.view = "wit1"; G.sid = t.getAttribute("data-wit"); click(); render(); return; }
+    if (t.hasAttribute("data-wit")) { openWit(t.getAttribute("data-wit")); return; }
+    if (t.hasAttribute("data-evd")) { openEv(t.getAttribute("data-evd"), "ev"); return; }
     if (t.hasAttribute("data-face")) { sheet = { stmtId: t.getAttribute("data-face") }; click(); render(); return; }
-    if (t.hasAttribute("data-ev")) { const sid = sheet && sheet.stmtId; sheet = null; if (sid) tryBreak(sid, t.getAttribute("data-ev")); return; }
+    if (t.hasAttribute("data-evread")) {
+      G.sheetStmt = sheet && sheet.stmtId;
+      openEv(t.getAttribute("data-evread"), "sheet"); return;
+    }
+    if (t.hasAttribute("data-ev")) {
+      const sid = sheet && sheet.stmtId; sheet = null;
+      if (sid) tryBreak(sid, t.getAttribute("data-ev"));
+      return;
+    }
     if (t.hasAttribute("data-suspect")) { G.suspect = t.getAttribute("data-suspect"); click(); render(); return; }
     if (t.hasAttribute("data-motive")) { G.motive = t.getAttribute("data-motive"); click(); render(); return; }
     if (t.hasAttribute("data-act")) { act(t.getAttribute("data-act")); return; }
   }
 
-  function open() {
-    G = null; sheet = null;
-    render();
-    showScreen("det");
-  }
+  function open() { G = { on: false, view: "menu" }; sheet = null; render(); showScreen("det"); }
 
   function init() {
     const el = $("det");
@@ -14912,7 +15767,8 @@ window.DET = (function () {
   return {
     open: open, init: init,
     _start: startCase, _state: () => G, _cases: () => CASES, _spot: spot, _break: tryBreak,
-    _judge: judge, _act: act, _render: render
+    _judge: judge, _act: act, _render: render, _openWit: openWit, _openEv: openEv,
+    _sheet: () => sheet, _setSheet: s => { sheet = s; }
   };
 })();
 

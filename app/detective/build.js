@@ -2,14 +2,13 @@
 const fs = require("fs");
 const path = require("path");
 
-const SRC = process.argv[2] || "/downloads/kira/v48/assets/index.html";
-const OUT = process.argv[3] || "/downloads/kira/build/index.det.html";
+const SRC = process.argv[2];
+const OUT = process.argv[3];
 const dir = __dirname;
 
 let html = fs.readFileSync(SRC, "utf8");
-const css = fs.readFileSync(path.join(dir, "det.css"), "utf8");
-const data = fs.readFileSync(path.join(dir, "det_data.js"), "utf8");
-const core = fs.readFileSync(path.join(dir, "det.js"), "utf8");
+const read = f => fs.readFileSync(path.join(dir, f), "utf8");
+const css = read("det.css");
 
 const report = [];
 
@@ -51,8 +50,18 @@ html = html.replace(hOld, 'if (_detTile) _detTile.onclick = () => { if (window.D
 report.push("handler wired");
 
 /* 6) السكربتات قبل </body> */
-const scripts = "\n<script>/* ===== خبير التحقيق (بيانات) ===== */\n" + data + "\n</script>\n" +
-  "<script>/* ===== خبير التحقيق (محرك) ===== */\n" + core + "\nif (window.DET) DET.init();\n</script>\n";
+const data = ['det_art_old.js', 'det_art.js', 'det_cases_a.js', 'det_cases_b.js', 'det_cases_c.js'].map(read).join("\n");
+const merge = `
+(function(){
+  window.DET_DATA = {
+    CASES: [].concat(window.DET_CASES_A, window.DET_CASES_B, window.DET_CASES_C),
+    ART: Object.assign({}, window.DET_ART_OLD, window.DET_ART_NEW)
+  };
+})();`;
+const ui = read("det_ui.js");
+const core = read("det.js");
+const scripts = "\n<script>/* ===== خبير التحقيق (بيانات) ===== */\n" + data + "\n" + merge + "\n</script>\n" +
+  "<script>/* ===== خبير التحقيق (محرك) ===== */\n" + ui + "\n" + core + "\nif (window.DET) DET.init();\n</script>\n";
 const bodyEnd = html.lastIndexOf("</body>");
 html = html.slice(0, bodyEnd) + scripts + html.slice(bodyEnd);
 report.push("scripts inserted");
