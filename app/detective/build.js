@@ -50,12 +50,12 @@ html = html.replace(hOld, 'if (_detTile) _detTile.onclick = () => { if (window.D
 report.push("handler wired");
 
 /* 6) السكربتات قبل </body> */
-const data = ['det_art_old.js', 'det_art.js', 'det_cases_a.js', 'det_cases_b.js', 'det_cases_c.js'].map(read).join("\n");
+const data = ['det_rich.js', 'det_scenes_a.js', 'det_scenes_b.js', 'det_cases_a.js', 'det_cases_b.js', 'det_cases_c.js'].map(read).join("\n");
 const merge = `
 (function(){
   window.DET_DATA = {
     CASES: [].concat(window.DET_CASES_A, window.DET_CASES_B, window.DET_CASES_C),
-    ART: Object.assign({}, window.DET_ART_OLD, window.DET_ART_NEW)
+    ART: Object.assign({}, window.DET_ART_RICH_A, window.DET_ART_RICH_B)
   };
 })();`;
 const ui = read("det_ui.js");
