@@ -18,6 +18,16 @@ fi
   git rev-parse HEAD
 )
 
+echo "== JDK =="
+for d in /usr/lib/jvm/*17*; do
+  if [ -x "$d/bin/java" ]; then
+    export JAVA_HOME="$d"
+    export PATH="$JAVA_HOME/bin:$PATH"
+    break
+  fi
+done
+java -version 2>&1 | head -n 2 || true
+
 echo "== 2/5 Android SDK =="
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
