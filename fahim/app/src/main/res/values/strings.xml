@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فهيم</string>
+    <string name="avatar_letter">ف</string>
+    <string name="status_offline">مصري • شغال أوفلاين</string>
+    <string name="badge_no_net">بدون نت</string>
+
+    <string name="status_need_model">فهيم محتاج الموديل عشان يشتغل. نزّله مرة واحدة (حوالي 1 جيجا) وبعد كده بيشتغل أوفلاين خالص.</string>
+    <string name="status_downloading">بنزّل الموديل… %1$d%%</string>
+    <string name="status_copying">بينسخ الملف…</string>
+    <string name="status_loading">فهيم بيصحى…</string>
+    <string name="status_load_failed">الموديل مشتغلش: %1$s</string>
+    <string name="status_download_failed">التنزيل مكملش. جرّب تاني، أو هات ملف GGUF من الموبايل.</string>
+
+    <string name="btn_download">نزّل الموديل</string>
+    <string name="btn_pick">عندي ملف GGUF</string>
+
+    <string name="hint_setup">نزّل الموديل الأول</string>
+    <string name="hint_type">اكتب رسالتك…</string>
+    <string name="fahim_hello">اكتب وأنا أرد.</string>
+
+    <string name="cd_wallpaper">خلفية الشات</string>
+    <string name="cd_send">إرسال</string>
+    <string name="cd_mic">تسجيل صوتي</string>
+
+    <string name="wallpaper_title">خلفية الشات</string>
+    <string name="wallpaper_none">بدون خلفية</string>
+    <string name="wallpaper_from_phone">من صور الموبايل</string>
+    <string name="wallpaper_error">الصورة مش مقروءة</string>
+    <string name="mic_todo">الصوت لسه مش شغال في النسخة دي</string>
+    <string name="empty_input">اكتب حاجة الأول</string>
+</resources>

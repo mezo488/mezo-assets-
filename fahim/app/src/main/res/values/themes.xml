@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Base.Theme.AiChatSample" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/kira_red</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/kira_red</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">@color/kira_gold</item>
+        <item name="colorOnSecondary">@color/kira_bg</item>
+        <item name="android:windowBackground">@color/kira_bg</item>
+        <item name="android:statusBarColor">@color/kira_bg_dark</item>
+        <item name="android:navigationBarColor">@color/kira_bg_dark</item>
+        <item name="android:textColorHint">@color/kira_text_dim</item>
+    </style>
+
+    <style name="Theme.AiChatSample" parent="Base.Theme.AiChatSample" />
+</resources>

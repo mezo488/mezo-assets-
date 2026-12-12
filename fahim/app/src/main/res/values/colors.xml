@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kira_bg">#0A0A0E</color>
+    <color name="kira_bg_dark">#07070A</color>
+    <color name="kira_surface">#15151C</color>
+    <color name="kira_gold">#D4AF37</color>
+    <color name="kira_red">#B31B22</color>
+    <color name="kira_red_dark">#7A0E13</color>
+    <color name="kira_text">#EDE7DA</color>
+    <color name="kira_text_muted">#9C9284</color>
+    <color name="kira_text_dim">#6C6357</color>
+    <color name="kira_green">#38C172</color>
+    <color name="kira_hairline">#33D4AF37</color>
+    <color name="kira_scrim">#06060A</color>
+</resources>
