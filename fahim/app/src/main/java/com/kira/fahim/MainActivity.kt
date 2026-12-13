@@ -332,7 +332,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.wallpaper_title)
             .setItems(labels) { _, which ->
                 if (which == 0) {
-                    clearWallpaper()
+                    clearChatWallpaper()
                 } else {
                     pickWallpaper.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -342,7 +342,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun clearWallpaper() {
+    private fun clearChatWallpaper() {
         prefs.edit().putString(KEY_WALLPAPER, "none").apply()
         chatBg.setImageDrawable(null)
         chatBg.visibility = View.GONE
@@ -411,7 +411,7 @@ class MainActivity : AppCompatActivity() {
         if (file.exists()) {
             BitmapFactory.decodeFile(file.path)?.let { showWallpaperBitmap(it) }
         } else {
-            clearWallpaper()
+            clearChatWallpaper()
         }
     }
 
