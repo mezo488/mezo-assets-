@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">فهيم</string>
+    <string name="app_name">Kira AI</string>
     <string name="avatar_letter">ف</string>
     <string name="status_offline">مصري • شغال أوفلاين</string>
     <string name="badge_no_net">بدون نت</string>
@@ -17,7 +17,8 @@
 
     <string name="hint_setup">نزّل الموديل الأول</string>
     <string name="hint_type">اكتب رسالتك…</string>
-    <string name="fahim_hello">اكتب وأنا أرد.</string>
+    <string name="fahim_hello">اكتب وأنا أرد يا %1$s.</string>
+    <string name="fahim_hello_plain">اكتب وأنا أرد.</string>
 
     <string name="cd_wallpaper">خلفية الشات</string>
     <string name="cd_send">إرسال</string>
@@ -29,4 +30,10 @@
     <string name="wallpaper_error">الصورة مش مقروءة</string>
     <string name="mic_todo">الصوت لسه مش شغال في النسخة دي</string>
     <string name="empty_input">اكتب حاجة الأول</string>
+
+    <string name="name_title">اسمك إيه؟</string>
+    <string name="name_subtitle">اكتب اسمك، وأنا هأناديك بيه في الشات.</string>
+    <string name="name_hint">الاسم</string>
+    <string name="name_continue">يلا نبدأ</string>
+    <string name="name_empty">اكتب اسمك الأول</string>
 </resources>

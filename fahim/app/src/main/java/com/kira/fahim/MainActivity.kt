@@ -1,12 +1,15 @@
 package com.kira.fahim
 
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
@@ -48,6 +51,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var chatBg: ImageView
     private lateinit var chatScrim: View
     private lateinit var micBtn: ImageButton
+    private lateinit var splashImage: ImageView
+    private lateinit var nameGate: View
+    private lateinit var nameInput: EditText
+    private lateinit var nameContinue: Button
 
     // Inference engine (llama.cpp through the :lib module)
     private lateinit var engine: InferenceEngine
@@ -79,6 +86,13 @@ class MainActivity : AppCompatActivity() {
         chatBg = findViewById(R.id.chat_bg)
         chatScrim = findViewById(R.id.chat_scrim)
         micBtn = findViewById(R.id.mic_btn)
+        splashImage = findViewById(R.id.splash_image)
+        nameGate = findViewById(R.id.name_gate)
+        nameInput = findViewById(R.id.name_input)
+        nameContinue = findViewById(R.id.name_continue)
+
+        setupSplash()
+        setupNameGate()
 
         findViewById<View>(R.id.wallpaper_btn).setOnClickListener { openWallpaperSheet() }
         micBtn.setOnClickListener {
@@ -257,7 +271,7 @@ class MainActivity : AppCompatActivity() {
         try {
             withContext(Dispatchers.IO) {
                 engine.loadModel(file.path)
-                engine.setSystemPrompt(SYSTEM_PROMPT)
+                engine.setSystemPrompt(systemPromptFor(userName()))
             }
             onModelReady()
         } catch (t: Throwable) {
@@ -276,7 +290,13 @@ class MainActivity : AppCompatActivity() {
         userInputEt.isEnabled = true
         userInputEt.hint = getString(R.string.hint_type)
         if (messages.isEmpty()) {
-            messages.add(Message(UUID.randomUUID().toString(), getString(R.string.fahim_hello), false))
+            val name = userName()
+            val hello = if (name == null) {
+                getString(R.string.fahim_hello_plain)
+            } else {
+                getString(R.string.fahim_hello, name)
+            }
+            messages.add(Message(UUID.randomUUID().toString(), hello, false))
             messageAdapter.notifyItemInserted(messages.size - 1)
         }
     }
@@ -321,6 +341,88 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
+        }
+    }
+
+    // ------------------------------------------------------------ launch screen
+
+    private fun setupSplash() {
+        val shownAt = SystemClock.uptimeMillis()
+        // Cover the screen without stretching, anchored to the bottom, so the gold
+        // line at the foot of the art is never cropped. Only empty sky is lost.
+        splashImage.addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+            val view = v as ImageView
+            val d = view.drawable ?: return@addOnLayoutChangeListener
+            val vw = (r - l).toFloat()
+            val vh = (b - t).toFloat()
+            if (vw <= 0f || vh <= 0f || d.intrinsicWidth <= 0 || d.intrinsicHeight <= 0) {
+                return@addOnLayoutChangeListener
+            }
+            val scale = maxOf(vw / d.intrinsicWidth, vh / d.intrinsicHeight)
+            val dx = (vw - d.intrinsicWidth * scale) / 2f
+            val dy = vh - d.intrinsicHeight * scale
+            view.imageMatrix = Matrix().apply {
+                setScale(scale, scale)
+                postTranslate(dx, dy)
+            }
+        }
+        splashImage.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                splashImage.viewTreeObserver.removeOnPreDrawListener(this)
+                val elapsed = SystemClock.uptimeMillis() - shownAt
+                splashImage.postDelayed({ hideSplash() }, maxOf(0L, MIN_SPLASH_MS - elapsed))
+                return true
+            }
+        })
+    }
+
+    private fun hideSplash() {
+        if (splashImage.visibility != View.VISIBLE) return
+        splashImage.animate().alpha(0f).setDuration(220).withEndAction {
+            splashImage.visibility = View.GONE
+            if (nameGate.visibility == View.VISIBLE) nameInput.requestFocus()
+        }.start()
+    }
+
+    // ------------------------------------------------------------- first run name
+
+    private fun setupNameGate() {
+        if (userName() != null) {
+            nameGate.visibility = View.GONE
+            return
+        }
+        nameGate.visibility = View.VISIBLE
+        nameContinue.setOnClickListener {
+            val entered = nameInput.text.toString().trim()
+            if (entered.isEmpty()) {
+                Toast.makeText(this, getString(R.string.name_empty), Toast.LENGTH_SHORT).show()
+                return
+            }
+            prefs.edit().putString(KEY_USER_NAME, entered).apply()
+            hideNameGate()
+            applyUserName(entered)
+        }
+    }
+
+    private fun hideNameGate() {
+        nameGate.animate().alpha(0f).setDuration(200).withEndAction {
+            nameGate.visibility = View.GONE
+            nameGate.alpha = 1f
+        }.start()
+    }
+
+    private fun userName(): String? =
+        prefs.getString(KEY_USER_NAME, null)?.trim()?.takeIf { it.isNotEmpty() }
+
+    private fun applyUserName(name: String) {
+        if (messages.size == 1 && !messages[0].isUser) {
+            messages[0] = Message(messages[0].id, getString(R.string.fahim_hello, name), false)
+            messageAdapter.notifyItemChanged(0)
+        }
+        if (isModelReady && ::engine.isInitialized) {
+            lifecycleScope.launch(Dispatchers.Default) {
+                runCatching { engine.setSystemPrompt(systemPromptFor(name)) }
+            }
         }
     }
 
@@ -455,6 +557,10 @@ class MainActivity : AppCompatActivity() {
 
         private const val PREFS_NAME = "fahim"
         private const val KEY_WALLPAPER = "wallpaper"
+        private const val KEY_USER_NAME = "user_name"
+
+        // Keep the launch screen up at least this long, then hand over to the app.
+        private const val MIN_SPLASH_MS = 900L
 
         private const val DIRECTORY_MODELS = "models"
         private const val DIRECTORY_WALLPAPERS = "wallpapers"
@@ -467,7 +573,13 @@ class MainActivity : AppCompatActivity() {
         private const val MODEL_URL =
             "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 
-        private val SYSTEM_PROMPT = """
+        private fun systemPromptFor(name: String?): String {
+            val who = if (name == null) {
+                "- اللي بيكلمك متسجلش اسمه لسه، فمتخترعش اسم ومتناديهوش باسم."
+            } else {
+                "- اللي بيكلمك اسمه $name. ناديه باسمه لو الكلام يسمح."
+            }
+            return """
             انت فهيم، مصري ابن بلد، بتتكلم عامية مصرية، دمك خفيف.
 
             قواعدك:
@@ -478,7 +590,9 @@ class MainActivity : AppCompatActivity() {
             - ممنوع Markdown أو نجوم أو رموز أو قوايم مرقمة. كلام عادي زي اللي في الشارع.
             - متكررش نفس الرفض بنفس الجملة.
             - لو مش عارف حاجة قول إنك مش عارف.
-            - اللي بيكلمك اسمه كيرا. متقولش إنك كيرا ولا إنك مبرمج.
-        """.trimIndent()
+            $who
+            متقولش إنك كيرا ولا إنك مبرمج.
+            """.trimIndent()
+        }
     }
 }
