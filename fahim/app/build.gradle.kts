@@ -22,8 +22,21 @@ android {
         }
     }
 
+    signingConfigs {
+        // Fixed debug-grade key committed to the repo, so every CI build is signed
+        // with the same certificate and each APK installs as an update over the last.
+        create("fahim") {
+            storeFile = rootProject.file("keystore/fahim-release.p12")
+            storeType = "PKCS12"
+            storePassword = "kirafahim2026"
+            keyAlias = "fahim"
+            keyPassword = "kirafahim2026"
+        }
+    }
+
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("fahim")
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(
