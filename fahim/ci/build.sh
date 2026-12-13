@@ -66,15 +66,44 @@ java -version || true
 echo "== 5/5 publish =="
 APK="$(ls -1 app/build/outputs/apk/debug/*.apk | head -n 1)"
 ls -la "$APK"
-cp "$APK" "$REPO_DIR/Fahim-latest.apk"
-cd "$REPO_DIR"
-git config user.name "Fahim Bot"
-git config user.email "actions@users.noreply.github.com"
-git add Fahim-latest.apk
-if git diff --cached --quiet; then
-  echo "APK unchanged"
+SIZE="$(du -h "$APK" | cut -f1)"
+
+# The APK is bigger than GitHub's 100 MB repo file limit, so publish it as a
+# release asset instead of committing it to the repository.
+B64="$(git config --list | sed -n 's/^http\..*\.extraheader=[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]: *[Bb][Aa][Ss][Ii][Cc] *\(.*\)$/\1/p' | head -n 1)"
+TOKEN=""
+if [ -n "$B64" ]; then
+  TOKEN="$(printf '%s' "$B64" | base64 -d 2>/dev/null | cut -d: -f2)"
+fi
+
+TAG="fahim-0.1-${GITHUB_RUN_NUMBER:-$(date -u +%Y%m%d%H%M)}"
+TITLE="Fahim 0.1 debug"
+NOTES="Fahim debug APK. Build $TAG from ${GITHUB_SHA:-local}, size $SIZE."
+
+if command -v gh >/dev/null 2>&1 && [ -n "$TOKEN" ]; then
+  export GH_TOKEN="$TOKEN"
+  if gh release create "$TAG" "$APK#Fahim-debug.apk" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"; then
+    echo "release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+  else
+    echo "release upload failed - APK still in the run's workspace"
+  fi
+elif [ -n "$TOKEN" ]; then
+  API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+  REL="$(curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+    -d "{\"tag_name\":\"$TAG\",\"name\":\"$TITLE\",\"body\":\"$NOTES\"}" "$API/releases" \
+    | sed -n 's/.*"id": *\([0-9]*\).*/\1/p' | head -n 1)"
+  if [ -n "$REL" ]; then
+    if curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
+      --data-binary @"$APK" \
+      "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/$REL/assets?name=Fahim-debug.apk" >/dev/null; then
+      echo "release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+    else
+      echo "release upload failed - APK still in the run's workspace"
+    fi
+  else
+    echo "release create failed - APK still in the run's workspace"
+  fi
 else
-  git commit -m "Fahim APK $(date -u +%Y-%m-%dT%H:%MZ)"
-  git push || echo "push failed - APK still in the run's workspace"
+  echo "no token for release upload - APK still in the run's workspace"
 fi
 echo "DONE"
