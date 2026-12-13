@@ -396,7 +396,7 @@ class MainActivity : AppCompatActivity() {
             val entered = nameInput.text.toString().trim()
             if (entered.isEmpty()) {
                 Toast.makeText(this, getString(R.string.name_empty), Toast.LENGTH_SHORT).show()
-                return
+                return@setOnClickListener
             }
             prefs.edit().putString(KEY_USER_NAME, entered).apply()
             hideNameGate()
