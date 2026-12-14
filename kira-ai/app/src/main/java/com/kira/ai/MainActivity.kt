@@ -1,4 +1,4 @@
-package com.kira.fahim
+package com.kira.ai
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
                     instanceFollowRedirects = true
                     connectTimeout = 30_000
                     readTimeout = 60_000
-                    setRequestProperty("User-Agent", "FahimApp/0.1")
+                    setRequestProperty("User-Agent", "KiraAI/0.2")
                 }
                 try {
                     val code = conn.responseCode
@@ -292,9 +292,9 @@ class MainActivity : AppCompatActivity() {
         if (messages.isEmpty()) {
             val name = userName()
             val hello = if (name == null) {
-                getString(R.string.fahim_hello_plain)
+                getString(R.string.kira_hello_plain)
             } else {
-                getString(R.string.fahim_hello, name)
+                getString(R.string.kira_hello, name)
             }
             messages.add(Message(UUID.randomUUID().toString(), hello, false))
             messageAdapter.notifyItemInserted(messages.size - 1)
@@ -416,7 +416,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyUserName(name: String) {
         if (messages.size == 1 && !messages[0].isUser) {
-            messages[0] = Message(messages[0].id, getString(R.string.fahim_hello, name), false)
+            messages[0] = Message(messages[0].id, getString(R.string.kira_hello, name), false)
             messageAdapter.notifyItemChanged(0)
         }
         if (isModelReady && ::engine.isInitialized) {
@@ -555,7 +555,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private val TAG = MainActivity::class.java.simpleName
 
-        private const val PREFS_NAME = "fahim"
+        private const val PREFS_NAME = "kira_ai"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_USER_NAME = "user_name"
 
@@ -566,7 +566,7 @@ class MainActivity : AppCompatActivity() {
         private const val DIRECTORY_WALLPAPERS = "wallpapers"
         private const val MAX_WALLPAPER_WIDTH = 1440f
 
-        private const val MODEL_FILE = "fahim-qwen2.5-1.5b-q4_k_m.gguf"
+        private const val MODEL_FILE = "kira-ai-qwen2.5-1.5b-q4_k_m.gguf"
         private const val MIN_MODEL_BYTES = 50_000_000L
 
         // Qwen2.5-1.5B-Instruct, Q4_K_M (about 1.04 GiB), Apache-2.0.
@@ -580,7 +580,7 @@ class MainActivity : AppCompatActivity() {
                 "- اللي بيكلمك اسمه $name. ناديه باسمه لو الكلام يسمح."
             }
             return """
-            انت فهيم، مصري ابن بلد، بتتكلم عامية مصرية، دمك خفيف.
+            انت Kira AI، مصري ابن بلد، بتتكلم عامية مصرية، دمك خفيف.
 
             قواعدك:
             - ردود قصيرة على قد السؤال، من غير لف ودوران.

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds the Fahim debug APK on a GitHub Actions runner and publishes it to the
+# Builds the Kira AI debug APK on a GitHub Actions runner and publishes it to the
 # repository root so it is downloadable from GitHub Pages.
 set -euo pipefail
 
-FAHIM_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-REPO_DIR="$(cd "$FAHIM_DIR/.." && pwd)"
-cd "$FAHIM_DIR"
+KIRA_AI_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_DIR="$(cd "$KIRA_AI_DIR/.." && pwd)"
+cd "$KIRA_AI_DIR"
 
 echo "== 1/5 llama.cpp =="
 if [ ! -d llama.cpp ]; then
@@ -76,13 +76,19 @@ if [ -n "$B64" ]; then
   TOKEN="$(printf '%s' "$B64" | base64 -d 2>/dev/null | cut -d: -f2)"
 fi
 
-TAG="fahim-0.1-${GITHUB_RUN_NUMBER:-$(date -u +%Y%m%d%H%M)}"
-TITLE="Fahim 0.1 debug"
-NOTES="Fahim debug APK. Build $TAG from ${GITHUB_SHA:-local}, size $SIZE."
+TAG="kira-ai-0.2"
+TITLE="Kira AI 0.2"
+NOTES="Kira AI 0.2 APK. Build $TAG from ${GITHUB_SHA:-local}, size $SIZE."
+
+# A re-run of the same version replaces the existing release instead of failing
+# on a duplicate tag.
+if command -v gh >/dev/null 2>&1 && [ -n "$TOKEN" ]; then
+  gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
+fi
 
 if command -v gh >/dev/null 2>&1 && [ -n "$TOKEN" ]; then
   export GH_TOKEN="$TOKEN"
-  if gh release create "$TAG" "$APK#Fahim-debug.apk" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"; then
+  if gh release create "$TAG" "$APK#kira-ai.apk" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"; then
     echo "release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
   else
     echo "release upload failed - APK still in the run's workspace"
@@ -95,7 +101,7 @@ elif [ -n "$TOKEN" ]; then
   if [ -n "$REL" ]; then
     if curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
       --data-binary @"$APK" \
-      "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/$REL/assets?name=Fahim-debug.apk" >/dev/null; then
+      "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/$REL/assets?name=kira-ai.apk" >/dev/null; then
       echo "release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
     else
       echo "release upload failed - APK still in the run's workspace"

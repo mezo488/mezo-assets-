@@ -1,4 +1,4 @@
-package com.kira.fahim
+package com.kira.ai
 
 import android.view.LayoutInflater
 import android.view.View

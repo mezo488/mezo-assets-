@@ -4,17 +4,17 @@ plugins {
 }
 
 android {
-    namespace = "com.kira.fahim"
+    namespace = "com.kira.ai"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.kira.fahim"
+        applicationId = "com.kira.ai"
 
         minSdk = 33
         targetSdk = 36
 
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -25,18 +25,18 @@ android {
     signingConfigs {
         // Fixed debug-grade key committed to the repo, so every CI build is signed
         // with the same certificate and each APK installs as an update over the last.
-        create("fahim") {
-            storeFile = rootProject.file("keystore/fahim-release.p12")
+        create("kira") {
+            storeFile = rootProject.file("keystore/kira-release.p12")
             storeType = "PKCS12"
-            storePassword = "kirafahim2026"
-            keyAlias = "fahim"
-            keyPassword = "kirafahim2026"
+            storePassword = "kiraai2026"
+            keyAlias = "kira"
+            keyPassword = "kiraai2026"
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("fahim")
+            signingConfig = signingConfigs.getByName("kira")
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(

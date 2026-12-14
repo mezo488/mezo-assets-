@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Fahim"
+rootProject.name = "Kira AI"
 include(":app")
 include(":lib")
