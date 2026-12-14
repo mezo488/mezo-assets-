@@ -76,9 +76,9 @@ if [ -n "$B64" ]; then
   TOKEN="$(printf '%s' "$B64" | base64 -d 2>/dev/null | cut -d: -f2)"
 fi
 
-TAG="kira-ai-0.2"
-TITLE="Kira AI 0.2"
-NOTES="Kira AI 0.2 APK. Build $TAG from ${GITHUB_SHA:-local}, size $SIZE."
+TAG="kira-ai-0.3"
+TITLE="Kira AI 0.3"
+NOTES="Kira AI 0.3 APK (minSdk 24). Build $TAG from ${GITHUB_SHA:-local}, size $SIZE."
 
 # A re-run of the same version replaces the existing release instead of failing
 # on a duplicate tag.
